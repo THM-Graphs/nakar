@@ -3,7 +3,10 @@
 <div align="center">
 <img src="docs/media/appicon.png" width="200px">
 <h1>NAKAR</h1>
+<p><b>N</b>etwork-based <b>A</b>ccess to <b>K</b>nowledge Graphs, <b>A</b>ssets & <b>R</b>elations</p>
 </div>
+
+---
 
 NAKAR is a collaborative application for exploring graph data in real time.
 
