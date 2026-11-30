@@ -35,10 +35,10 @@ export function ScenarioEditor(props: {
             <Form.Label>Description</Form.Label>
             <MDEditor
               value={props.value.description}
-              onChange={(e) => {
+              onChange={(e: string) => {
                 props.onChange({
                   ...props.value,
-                  description: e ?? "",
+                  description: e,
                 });
               }}
             />

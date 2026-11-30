@@ -93,8 +93,8 @@ export function AddEditNoteModal() {
           </Stack>
           <MDEditor
             value={content}
-            onChange={(e) => {
-              setContent(e ?? "");
+            onChange={(e: string) => {
+              setContent(e);
             }}
           />
         </Stack>
