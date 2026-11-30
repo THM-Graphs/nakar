@@ -1,4 +1,4 @@
-FROM neo4j:2026.10.2-community
+FROM neo4j:2026-community
 
 ENV NEO4J_PLUGINS="[\"apoc\", \"graph-data-science\"]"
 ENV NEO4J_browser_post__connect__cmd="play https://guides.neo4j.com/sandbox/pole/index.html"
