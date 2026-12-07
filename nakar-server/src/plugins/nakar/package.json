@@ -1,0 +1,17 @@
+{
+  "name": "nakar",
+  "private": true,
+  "exports": {
+    "./strapi-admin": {
+      "import": "./admin/src/index.ts"
+    },
+    "./strapi-server": {
+      "require": "./server/src/index.js"
+    }
+  },
+  "strapi": {
+    "kind": "plugin",
+    "name": "nakar",
+    "displayName": "NAKAR"
+  }
+}

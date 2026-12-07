@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
+import { ExternalGraphDatabaseReportService } from '../external-database-report/ExternalGraphDatabaseReportService';
 import { SchemaFactoryService } from '../schema/SchemaFactoryService';
 import { DatabaseEventsService } from '../database-events/DatabaseEventsService';
 import { DatabaseService } from '../database/DatabaseService';
 import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
-import { ExternalGraphDatabaseReportService } from '../external-database-report/ExternalGraphDatabaseReportService';
 import { AuthController } from '../http/routes/auth/AuthController';
 import { StartController } from '../http/routes/start/StartController';
 import { RoomController } from '../http/routes/room/RoomController';

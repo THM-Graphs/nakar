@@ -4,7 +4,6 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
   globalIgnores([
-    './src/admin',
     './types/generated',
     './dist',
     './config',
@@ -17,7 +16,11 @@ export default defineConfig([
     extends: [eslint.configs.recommended, tseslint.configs.all],
     languageOptions: {
       parserOptions: {
-        project: ['tsconfig.eslint.json', 'tsconfig.configs.json'],
+        project: [
+          'tsconfig.eslint.json',
+          'tsconfig.configs.json',
+          'src/plugins/tsconfig.json',
+        ],
       },
     },
     rules: {
@@ -147,6 +150,12 @@ export default defineConfig([
   },
   {
     files: ['eslint.config.mjs'],
+    rules: {
+      '@typescript-eslint/naming-convention': 'off',
+    },
+  },
+  {
+    files: ['**/*.tsx'],
     rules: {
       '@typescript-eslint/naming-convention': 'off',
     },

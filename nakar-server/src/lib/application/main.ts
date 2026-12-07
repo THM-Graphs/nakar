@@ -21,6 +21,10 @@ import type { AddressInfo } from 'node:net';
 
 let nestApp: NestExpressApplication | null = null;
 
+export function getNestApplication(): NestExpressApplication | null {
+  return nestApp;
+}
+
 function emitAppStarted(app: NestExpressApplication): void {
   const monitoringService: MonitoringService = app.get(MonitoringService);
   const strapiService: StrapiService = app.get(StrapiService);

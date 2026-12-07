@@ -1,320 +1,267 @@
 import { Injectable } from '@nestjs/common';
-import type { OnModuleInit } from '@nestjs/common';
-import type { Logger } from '@strapi/logger';
 import type { Modules } from '@strapi/strapi';
+import { DatabaseService } from '../database/DatabaseService';
+import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
+import type { ExternalGraphDatabaseCredentials } from '../external-database/data/ExternalGraphDatabaseCredentials';
 import { SMap } from '../../packages/map/Map';
 import { SSet } from '../../packages/set/Set';
-import { DatabaseService } from '../database/DatabaseService';
-import { createChildLogger } from '../logger/createChildLogger';
-import type { ExternalGraphDatabaseCredentials } from '../external-database/data/ExternalGraphDatabaseCredentials';
-import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
-import type { ReportDatabase } from './ReportDatabase';
-import type { ReportDatabaseCollection } from './ReportDatabaseCollection';
-import type { ReportDatabaseCollectionError } from './ReportDatabaseCollectionError';
-import type { ReportDatabaseResult } from './ReportDatabaseResult';
+import type { DatabaseReport } from './DatabaseReport';
+import type { DatabaseReportCollectionError } from './DatabaseReportCollectionError';
+import type { DatabaseReportDatabase } from './DatabaseReportDatabase';
+import type { DatabaseReportEntry } from './DatabaseReportEntry';
+import type { ReportConnection } from './ReportConnection';
 
 @Injectable()
-export class ExternalGraphDatabaseReportService implements OnModuleInit {
-  private readonly _logger: Logger = createChildLogger(this);
+export class ExternalGraphDatabaseReportService {
+  private _pendingReport: Promise<DatabaseReport> | null = null;
 
   public constructor(
     private readonly _database: DatabaseService,
-    private readonly _externalGraphDatabase: ExternalGraphDatabaseService,
+    private readonly _graphDatabase: ExternalGraphDatabaseService,
   ) {}
 
-  public onModuleInit(): void {
-    this.logReport().catch((error: unknown): void => {
-      this._logger.error('Could not create database connection report.');
-      this._logger.error(error);
+  public async createReport(): Promise<DatabaseReport> {
+    this._pendingReport ??= this._createReport().finally((): void => {
+      this._pendingReport = null;
     });
+    return await this._pendingReport;
   }
 
-  public async logReport(): Promise<void> {
-    const collection: ReportDatabaseCollection = await this._collectDatabases();
-    const results: ReportDatabaseResult[] = await this._testDatabases(
-      collection.databases,
-    );
-    this._logResults(results, collection.errors);
-  }
-
-  private async _collectDatabases(): Promise<ReportDatabaseCollection> {
-    const errors: ReportDatabaseCollectionError[] = [];
+  private async _createReport(): Promise<DatabaseReport> {
     let projects: Modules.Documents.Result<'api::project.project'>[];
-
     try {
-      projects = await this._database.getProjects();
-    } catch (error: unknown) {
-      errors.push({
-        projectLabel: null,
-        databaseLabel: null,
-        connectionUrl: null,
-        error: error instanceof Error ? error.message : String(error),
+      projects = await strapi.documents('api::project.project').findMany({
+        status: 'published',
+        sort: 'title:asc',
       });
-      return { databases: [], errors };
+    } catch (error: unknown) {
+      return {
+        createdAt: new Date().toISOString(),
+        entries: [],
+        errors: [
+          {
+            projectLabel: null,
+            database: null,
+            connectionUrl: null,
+            error: this._errorMessage(error),
+          },
+        ],
+      };
     }
 
-    this._logger.info(
-      `Will collect database connections for ${projects.length.toString()} projects.`,
-    );
-
-    const databases: ReportDatabase[] = (
+    const errors: DatabaseReportCollectionError[] = [];
+    const connections: ReportConnection[] = (
       await Promise.all(
         projects.map(
           async (
             project: Modules.Documents.Result<'api::project.project'>,
-          ): Promise<ReportDatabase[]> => {
-            const projectLabel: string = `${project.title ?? 'Untitled project'} (${project.documentId})`;
-
-            try {
-              const connections: Modules.Documents.Result<'api::database-connection.database-connection'>[] =
-                await this._database.getDatabaseConnectionsOfProject(project);
-
-              const projectDatabases: (ReportDatabase | null)[] =
-                await Promise.all(
-                  connections.map(
-                    async (
-                      connection: Modules.Documents.Result<'api::database-connection.database-connection'>,
-                    ): Promise<ReportDatabase | null> => {
-                      const databaseLabel: string = `${connection.title ?? 'Untitled database'} (${connection.documentId})`;
-
-                      try {
-                        const database: Modules.Documents.Result<'api::database-connection.database-connection'> =
-                          await this._database.getDatabase(
-                            connection.documentId,
-                          );
-                        const credentials: ExternalGraphDatabaseCredentials =
-                          this._externalGraphDatabase.parseCredentials(
-                            database,
-                          );
-
-                        return {
-                          projectLabels: [projectLabel],
-                          databaseLabels: [databaseLabel],
-                          credentials,
-                        };
-                      } catch (error: unknown) {
-                        errors.push({
-                          projectLabel,
-                          databaseLabel,
-                          connectionUrl: connection.connectionUrl ?? null,
-                          error:
-                            error instanceof Error
-                              ? error.message
-                              : String(error),
-                        });
-                        return null;
-                      }
-                    },
-                  ),
-                );
-              return projectDatabases.filter(
-                (database: ReportDatabase | null): database is ReportDatabase =>
-                  database != null,
-              );
-            } catch (error: unknown) {
-              errors.push({
-                projectLabel,
-                databaseLabel: null,
-                connectionUrl: null,
-                error: error instanceof Error ? error.message : String(error),
-              });
-              return [];
-            }
-          },
+          ): Promise<ReportConnection[]> =>
+            await this._collectProjectConnections(project, errors),
         ),
       )
     ).flat();
-
-    const uniqueDatabases: SMap<string, ReportDatabase> = new SMap<
+    const uniqueConnections: SMap<string, ReportConnection> = new SMap<
       string,
-      ReportDatabase
+      ReportConnection
     >();
-    for (const database of databases) {
-      try {
-        const key: string = this._externalGraphDatabase.equalityHashKey(
-          database.credentials,
-        );
-        const existingDatabase: ReportDatabase | undefined =
-          uniqueDatabases.get(key);
-
-        if (existingDatabase == null) {
-          // Keep the first connection's credentials, regardless of request completion order.
-          uniqueDatabases.set(key, database);
-        } else {
-          existingDatabase.projectLabels = new SSet([
-            ...existingDatabase.projectLabels,
-            ...database.projectLabels,
-          ]).toArray();
-          existingDatabase.databaseLabels = new SSet([
-            ...existingDatabase.databaseLabels,
-            ...database.databaseLabels,
-          ]).toArray();
+    for (const connection of connections) {
+      const credentials: ExternalGraphDatabaseCredentials =
+        connection.credentials;
+      const key: string = JSON.stringify([
+        credentials.databaseType,
+        credentials.connectionUrl,
+        credentials.username ?? '',
+        credentials.database,
+      ]);
+      const existing: ReportConnection | undefined = uniqueConnections.get(key);
+      if (existing == null) {
+        uniqueConnections.set(key, connection);
+      } else {
+        for (const label of connection.projectLabels) {
+          existing.projectLabels.add(label);
         }
-      } catch (error: unknown) {
-        errors.push({
-          projectLabel: database.projectLabels.join(', '),
-          databaseLabel: database.databaseLabels.join(', '),
-          connectionUrl: database.credentials.connectionUrl,
-          error: error instanceof Error ? error.message : String(error),
-        });
+        for (const reportDatabase of connection.databases.values()) {
+          existing.databases.set(reportDatabase.label, reportDatabase);
+        }
       }
     }
 
-    return { databases: uniqueDatabases.toValueArray(), errors };
-  }
-
-  private async _testDatabases(
-    databases: ReportDatabase[],
-  ): Promise<ReportDatabaseResult[]> {
-    this._logger.info(
-      `Will start connection tests for ${databases.length.toString()} unique databases.`,
+    const entries: DatabaseReportEntry[] = await Promise.all(
+      uniqueConnections
+        .toValueArray()
+        .map(
+          async (
+            connection: ReportConnection,
+          ): Promise<DatabaseReportEntry> => {
+            const credentials: ExternalGraphDatabaseCredentials =
+              connection.credentials;
+            const entry: DatabaseReportEntry = {
+              projectLabels: connection.projectLabels.toArray(),
+              databases: connection.databases.toValueArray(),
+              connectionUrl: this._displayConnectionUrl(
+                credentials.connectionUrl,
+              ),
+              databaseType: credentials.databaseType,
+              status: 'Reachable',
+              error: null,
+            };
+            try {
+              await this._graphDatabase.testConnection(credentials);
+              return entry;
+            } catch (error: unknown) {
+              return {
+                ...entry,
+                status: 'Unreachable',
+                error: this._errorMessage(
+                  error,
+                  credentials.connectionUrl,
+                  credentials.password,
+                ),
+              };
+            }
+          },
+        ),
     );
 
-    return await Promise.all(
-      databases.map(
-        async (database: ReportDatabase): Promise<ReportDatabaseResult> => {
-          const result: ReportDatabaseResult = {
-            projectLabels: database.projectLabels,
-            databaseLabels: database.databaseLabels,
-            connectionUrl: database.credentials.connectionUrl,
-            databaseType: database.credentials.databaseType,
-            status: '✅ Reachable',
-            error: null,
-          };
+    entries.sort(
+      (left: DatabaseReportEntry, right: DatabaseReportEntry): number =>
+        left.projectLabels
+          .join(', ')
+          .localeCompare(right.projectLabels.join(', ')) ||
+        left.databases
+          .map(
+            (databaseEntry: DatabaseReportDatabase): string =>
+              databaseEntry.label,
+          )
+          .join(', ')
+          .localeCompare(
+            right.databases
+              .map(
+                (databaseEntry: DatabaseReportDatabase): string =>
+                  databaseEntry.label,
+              )
+              .join(', '),
+          ),
+    );
+    errors.sort(
+      (
+        left: DatabaseReportCollectionError,
+        right: DatabaseReportCollectionError,
+      ): number =>
+        (left.projectLabel ?? '').localeCompare(right.projectLabel ?? '') ||
+        (left.database?.label ?? '').localeCompare(
+          right.database?.label ?? '',
+        ) ||
+        left.error.localeCompare(right.error),
+    );
+    return { createdAt: new Date().toISOString(), entries, errors };
+  }
 
+  private async _collectProjectConnections(
+    project: Modules.Documents.Result<'api::project.project'>,
+    errors: DatabaseReportCollectionError[],
+  ): Promise<ReportConnection[]> {
+    const projectLabel: string = `${project.title ?? 'Untitled project'} (${project.documentId})`;
+    let connections: Modules.Documents.Result<'api::database-connection.database-connection'>[];
+    try {
+      connections =
+        await this._database.getDatabaseConnectionsOfProject(project);
+    } catch (error: unknown) {
+      errors.push({
+        projectLabel,
+        database: null,
+        connectionUrl: null,
+        error: this._errorMessage(error),
+      });
+      return [];
+    }
+
+    const collected: (ReportConnection | null)[] = await Promise.all(
+      connections.map(
+        async (
+          connection: Modules.Documents.Result<'api::database-connection.database-connection'>,
+        ): Promise<ReportConnection | null> => {
+          const reportDatabase: DatabaseReportDatabase = {
+            label: `${connection.title ?? 'Untitled database'} (${connection.documentId})`,
+            browserUrl: this._getBrowserUrl(connection.browserUrl),
+          };
+          const connectionUrl: string | null = connection.connectionUrl ?? null;
           try {
-            await this._externalGraphDatabase.testConnection(
-              database.credentials,
-            );
-            return result;
-          } catch (error: unknown) {
+            const document: Modules.Documents.Result<'api::database-connection.database-connection'> =
+              await this._database.getDatabase(connection.documentId);
+            const credentials: ExternalGraphDatabaseCredentials =
+              this._graphDatabase.parseCredentials(document);
             return {
-              ...result,
-              status: '❌ Unreachable',
-              error: error instanceof Error ? error.message : String(error),
+              projectLabels: new SSet([projectLabel]),
+              databases: new SMap([[reportDatabase.label, reportDatabase]]),
+              credentials,
             };
+          } catch (error: unknown) {
+            errors.push({
+              projectLabel,
+              database: reportDatabase,
+              connectionUrl: this._displayConnectionUrl(connectionUrl),
+              error: this._errorMessage(error, connectionUrl),
+            });
+            return null;
           }
         },
       ),
     );
+    return collected.filter(
+      (connection: ReportConnection | null): connection is ReportConnection =>
+        connection != null,
+    );
   }
 
-  private _logResults(
-    results: ReportDatabaseResult[],
-    errors: ReportDatabaseCollectionError[],
-  ): void {
-    const statuses: ReportDatabaseResult['status'][] = [
-      '❌ Unreachable',
-      '✅ Reachable',
-    ];
-    const sections: string[] = ['## Database connection report'];
+  private _getBrowserUrl(browserUrl: string | null | undefined): string | null {
+    const url: URL | null = URL.parse(browserUrl ?? '');
+    if (
+      url == null ||
+      (url.protocol !== 'http:' && url.protocol !== 'https:')
+    ) {
+      return null;
+    }
+    return url.href;
+  }
 
-    if (errors.length > 0) {
-      const errorRows: string[][] = [...errors]
-        .sort(
-          (
-            left: ReportDatabaseCollectionError,
-            right: ReportDatabaseCollectionError,
-          ): number =>
-            (left.projectLabel ?? '').localeCompare(right.projectLabel ?? '') ||
-            (left.databaseLabel ?? '').localeCompare(
-              right.databaseLabel ?? '',
-            ) ||
-            left.error.localeCompare(right.error),
-        )
-        .map((error: ReportDatabaseCollectionError): string[] => [
-          error.projectLabel ?? '-',
-          error.databaseLabel ?? '-',
-          error.connectionUrl ?? '-',
-          error.error,
-        ]);
-      sections.push(
-        `### ⚠️ Collection errors (${errors.length.toString()})`,
-        this._formatTable(
-          ['Project', 'Database', 'Connection URL', 'Error'],
-          errorRows,
-        ),
+  private _displayConnectionUrl(connectionUrl: string | null): string | null {
+    const url: URL | null = URL.parse(connectionUrl ?? '');
+    if (url == null || url.hostname === '') {
+      return null;
+    }
+    if (
+      url.username === '' &&
+      url.password === '' &&
+      url.search === '' &&
+      url.hash === ''
+    ) {
+      return connectionUrl;
+    }
+    url.username = '';
+    url.password = '';
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  }
+
+  private _errorMessage(
+    error: unknown,
+    connectionUrl: string | null = null,
+    password: string | null = null,
+  ): string {
+    let message: string =
+      error instanceof Error ? error.message : String(error);
+    if (connectionUrl != null && connectionUrl !== '') {
+      message = message.replaceAll(
+        connectionUrl,
+        (): string =>
+          this._displayConnectionUrl(connectionUrl) ?? '[redacted URL]',
       );
     }
-
-    for (const status of statuses) {
-      const statusResults: ReportDatabaseResult[] = results
-        .filter(
-          (result: ReportDatabaseResult): boolean => result.status === status,
-        )
-        .sort(
-          (left: ReportDatabaseResult, right: ReportDatabaseResult): number =>
-            left.projectLabels
-              .join(', ')
-              .localeCompare(right.projectLabels.join(', ')) ||
-            left.databaseLabels
-              .join(', ')
-              .localeCompare(right.databaseLabels.join(', ')),
-        );
-
-      if (statusResults.length > 0) {
-        sections.push(
-          `### ${status} (${statusResults.length.toString()})`,
-          this._formatTable(
-            [
-              'Project',
-              'Database',
-              'Connection URL',
-              'Type',
-              'Status',
-              'Error',
-            ],
-            statusResults.map((result: ReportDatabaseResult): string[] => [
-              result.projectLabels.join(', '),
-              result.databaseLabels.join(', '),
-              result.connectionUrl ?? '-',
-              result.databaseType,
-              result.status,
-              result.error ?? '-',
-            ]),
-          ),
-        );
-      }
+    if (password != null && password !== '') {
+      message = message.replaceAll(password, '[redacted]');
     }
-
-    if (results.length === 0 && errors.length === 0) {
-      sections.push('No database connections found.');
-    }
-
-    this._logger.info(`\n${sections.join('\n\n')}`);
-  }
-
-  private _formatTable(headers: string[], rows: string[][]): string {
-    const normalizedRows: string[][] = [headers, ...rows].map(
-      (row: string[]): string[] =>
-        row.map((cell: string): string =>
-          cell
-            .replace(/\s+/gu, ' ')
-            .replaceAll('\\', '\\\\')
-            .replaceAll('|', '\\|'),
-        ),
-    );
-    const widths: number[] = normalizedRows.reduce(
-      (columnWidths: number[], row: string[]): number[] =>
-        row.map((cell: string, index: number): number =>
-          Math.max(columnWidths[index] ?? 3, cell.length),
-        ),
-      [],
-    );
-    const lines: string[] = normalizedRows.map(
-      (row: string[]): string =>
-        `| ${row
-          .map((cell: string, index: number): string =>
-            cell.padEnd(widths[index]),
-          )
-          .join(' | ')} |`,
-    );
-    lines.splice(
-      1,
-      0,
-      `| ${widths.map((width: number): string => '-'.repeat(width)).join(' | ')} |`,
-    );
-
-    return lines.join('\n');
+    return message;
   }
 }

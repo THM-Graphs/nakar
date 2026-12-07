@@ -95,14 +95,6 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     };
   }
 
-  public equalityHashKey(
-    credentials: ExternalGraphDatabaseCredentials,
-  ): string {
-    return this._getAdapter(credentials.databaseType).equalityHashKey(
-      credentials,
-    );
-  }
-
   public async executeQuery(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     query: string,

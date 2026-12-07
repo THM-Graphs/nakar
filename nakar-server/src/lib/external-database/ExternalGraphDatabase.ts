@@ -9,8 +9,6 @@ import type { ExternalGraphDatabaseQueryLimitConfig } from './data/ExternalGraph
 import type { ExternalGraphDatabaseStats } from './data/ExternalGraphDatabaseStats';
 
 export interface ExternalGraphDatabase {
-  equalityHashKey(credentials: ExternalGraphDatabaseCredentials): string;
-
   executeQuery(
     credentials: ExternalGraphDatabaseCredentials,
     query: string,

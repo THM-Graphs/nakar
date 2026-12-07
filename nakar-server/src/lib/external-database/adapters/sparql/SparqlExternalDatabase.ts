@@ -47,16 +47,6 @@ export class SparqlExternalDatabase implements ExternalGraphDatabase {
     this._logger = createChildLogger(this);
   }
 
-  public equalityHashKey(
-    credentials: ExternalGraphDatabaseCredentials,
-  ): string {
-    try {
-      return this._equalityHashKey(credentials);
-    } catch (error) {
-      return this._logAndRethrow(error);
-    }
-  }
-
   public async executeQuery(
     credentials: ExternalGraphDatabaseCredentials,
     query: string,
@@ -203,17 +193,6 @@ export class SparqlExternalDatabase implements ExternalGraphDatabase {
     } catch (error) {
       this._logAndRethrow(error);
     }
-  }
-
-  protected _equalityHashKey(
-    credentials: ExternalGraphDatabaseCredentials,
-  ): string {
-    return JSON.stringify([
-      credentials.databaseType,
-      credentials.connectionUrl,
-      credentials.username ?? '',
-      credentials.database,
-    ]);
   }
 
   protected async _loadConnectingRelationships(
