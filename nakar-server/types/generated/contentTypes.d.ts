@@ -114,6 +114,43 @@ export interface AdminApiTokenPermission extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface AdminAuditLog extends Struct.CollectionTypeSchema {
+  collectionName: 'strapi_audit_logs';
+  info: {
+    displayName: 'Audit Log';
+    pluralName: 'audit-logs';
+    singularName: 'audit-log';
+  };
+  options: {
+    draftAndPublish: false;
+    timestamps: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    action: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    date: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'admin::audit-log'> &
+      Schema.Attribute.Private;
+    payload: Schema.Attribute.JSON;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<'oneToOne', 'admin::user'>;
+  };
+}
+
 export interface AdminPermission extends Struct.CollectionTypeSchema {
   collectionName: 'admin_permissions';
   info: {
@@ -543,7 +580,7 @@ export interface ApiDatabaseConnectionDatabaseConnection
       Schema.Attribute.Private;
     database: Schema.Attribute.String;
     databaseType: Schema.Attribute.Enumeration<
-      ['neo4j', 'sparql', 'wikidata']
+      ['neo4j', 'sparql', 'wikidata', 'ramen']
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'neo4j'>;
@@ -562,6 +599,10 @@ export interface ApiDatabaseConnectionDatabaseConnection
     project: Schema.Attribute.Relation<'manyToOne', 'api::project.project'>;
     publishedAt: Schema.Attribute.DateTime;
     queries: Schema.Attribute.Relation<'oneToMany', 'api::query.query'>;
+    ramenEdgeTitleRules: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ramen-edge-title-rule.ramen-edge-title-rule'
+    >;
     title: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -799,7 +840,15 @@ export interface ApiQueryParameterQueryParameter
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     dataType: Schema.Attribute.Enumeration<
-      ['string', 'number', 'json', 'sparqlUri', 'urlPathSegment', 'startDateTime', 'endDateTime']
+      [
+        'string',
+        'number',
+        'json',
+        'sparqlUri',
+        'urlPathSegment',
+        'startDateTime',
+        'endDateTime',
+      ]
     > &
       Schema.Attribute.DefaultTo<'string'>;
     defaultValue: Schema.Attribute.String;
@@ -844,6 +893,41 @@ export interface ApiQueryQuery extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     query: Schema.Attribute.Text;
     scenario: Schema.Attribute.Relation<'manyToOne', 'api::scenario.scenario'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiRamenEdgeTitleRuleRamenEdgeTitleRule
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'ramen_edge_title_rules';
+  info: {
+    displayName: 'RAMEN Edge Title Rule';
+    pluralName: 'ramen-edge-title-rules';
+    singularName: 'ramen-edge-title-rule';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    annotationType: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    database: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::database-connection.database-connection'
+    > &
+      Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ramen-edge-title-rule.ramen-edge-title-rule'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    titleProperty: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1013,6 +1097,9 @@ export interface PluginContentReleasesRelease
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    failureReason: Schema.Attribute.Enumeration<
+      ['missed_schedule', 'failed_before_upgrade']
+    >;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1021,13 +1108,21 @@ export interface PluginContentReleasesRelease
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
+    releaseCondition: Schema.Attribute.Enumeration<
+      ['all_or_nothing', 'allow_partial']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'all_or_nothing'>;
     releasedAt: Schema.Attribute.DateTime;
     scheduledAt: Schema.Attribute.DateTime;
     status: Schema.Attribute.Enumeration<
-      ['ready', 'blocked', 'failed', 'done', 'empty']
+      ['ready', 'blocked', 'failed', 'done', 'partial', 'empty']
     > &
       Schema.Attribute.Required;
     timezone: Schema.Attribute.String;
+    totalPublishedEntries: Schema.Attribute.Integer;
+    totalSkippedEntries: Schema.Attribute.Integer;
+    totalUnpublishedEntries: Schema.Attribute.Integer;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1066,7 +1161,19 @@ export interface PluginContentReleasesReleaseAction
       'plugin::content-releases.release-action'
     > &
       Schema.Attribute.Private;
+    outcome: Schema.Attribute.Enumeration<
+      [
+        'published',
+        'unpublished',
+        'skipped_invalid',
+        'skipped_not_approved',
+        'skipped_error',
+        'skipped_held',
+        'skipped_missed',
+      ]
+    >;
     publishedAt: Schema.Attribute.DateTime;
+    reason: Schema.Attribute.JSON;
     release: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::content-releases.release'
@@ -1496,6 +1603,7 @@ declare module '@strapi/strapi' {
     export interface ContentTypeSchemas {
       'admin::api-token': AdminApiToken;
       'admin::api-token-permission': AdminApiTokenPermission;
+      'admin::audit-log': AdminAuditLog;
       'admin::permission': AdminPermission;
       'admin::role': AdminRole;
       'admin::session': AdminSession;
@@ -1512,6 +1620,7 @@ declare module '@strapi/strapi' {
       'api::project.project': ApiProjectProject;
       'api::query-parameter.query-parameter': ApiQueryParameterQueryParameter;
       'api::query.query': ApiQueryQuery;
+      'api::ramen-edge-title-rule.ramen-edge-title-rule': ApiRamenEdgeTitleRuleRamenEdgeTitleRule;
       'api::redirect.redirect': ApiRedirectRedirect;
       'api::room.room': ApiRoomRoom;
       'api::scenario-group.scenario-group': ApiScenarioGroupScenarioGroup;

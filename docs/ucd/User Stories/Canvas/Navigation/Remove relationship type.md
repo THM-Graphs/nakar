@@ -1,10 +1,17 @@
 ---
 Priority: ❗❗
-Description: As a 👤 KG Consumer, I want to remove all relationships of a given type because they are no longer relevant.
-Notes:
+Description: I want to remove all relationships of a given type because they are no longer relevant.
 Implemented: true
+Roles:
+  - "[[👔 Owner]]"
+  - "[[🧑‍💻 Collaborator]]"
+  - "[[🥷 Outsider]]"
+  - "[[🌐 Anonymous]]"
+Persona:
+  - "[[👁️ KG Consumer]]"
 ---
 
-## Bugs:
+## Acceptance criteria
 
-- Currently, all relationship IDs of the type are sent to the server. Create or use a new HTTP route to provide only the relationship type.
+- [x] The user can remove all canvas relationships with a chosen type.
+- [x] The client sends the relationship type to the server without collecting individual relationship IDs.

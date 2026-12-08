@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Modules } from '@strapi/types';
+import type { Modules } from '@strapi/strapi';
 import { Request } from 'express';
 
 @Injectable()
@@ -21,18 +21,17 @@ export class ScenarioGroupBelongsToProject implements CanActivate {
       throw new NotFoundException(`No project id provided.`);
     }
 
-    const scenarioGroup: Modules.Documents.Result<
-      'api::scenario-group.scenario-group',
-      { populate: { project: { populate: [] } } }
-    > | null = await strapi
-      .documents('api::scenario-group.scenario-group')
-      .findOne({
-        documentId: scenarioGroupId,
-        populate: { project: { populate: [] } },
+    const scenarioGroup: Modules.Documents.Result<'api::scenario-group.scenario-group'> | null =
+      await strapi.documents('api::scenario-group.scenario-group').findFirst({
+        filters: {
+          documentId: scenarioGroupId,
+          project: { documentId: projectId },
+        },
+        status: 'published',
       });
-
-    const isOkay: boolean = scenarioGroup?.project?.documentId === projectId;
-
-    return isOkay;
+    if (scenarioGroup == null) {
+      throw new NotFoundException();
+    }
+    return true;
   }
 }

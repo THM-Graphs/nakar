@@ -2,7 +2,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { StartPageDto } from './dto/StartPageDto';
 import { ApiResponse } from '@nestjs/swagger';
 import { GetStartPageRequestQueryDto } from './dto/GetStartPageRequestQueryDto';
-import type { Modules } from '@strapi/types';
+import type { Modules } from '@strapi/strapi';
 import { userCanSeeAndJoinRoom } from '../../../policies/userCanSeeAndJoinRoom';
 
 import { DatabaseService } from '../../../database/DatabaseService';
@@ -41,6 +41,7 @@ export class StartController {
       try {
         const room: Modules.Documents.Result<'api::room.room'> =
           await this._database.getRoom(recentRoomId);
+        await this._database.getProjectOfRoom(room);
         const allowed: boolean = await userCanSeeAndJoinRoom(
           user,
           room,

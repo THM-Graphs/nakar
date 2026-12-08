@@ -4,7 +4,6 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
   globalIgnores([
-    './src/admin',
     './types/generated',
     './dist',
     './docs',
@@ -18,7 +17,11 @@ export default defineConfig([
     extends: [eslint.configs.recommended, tseslint.configs.all],
     languageOptions: {
       parserOptions: {
-        project: ['tsconfig.eslint.json', 'tsconfig.configs.json'],
+        project: [
+          'tsconfig.eslint.json',
+          'tsconfig.configs.json',
+          'src/plugins/tsconfig.json',
+        ],
       },
     },
     rules: {
@@ -62,6 +65,12 @@ export default defineConfig([
         {
           selector: 'memberLike',
           modifiers: ['private'],
+          format: ['camelCase'],
+          leadingUnderscore: 'require',
+        },
+        {
+          selector: 'memberLike',
+          modifiers: ['protected'],
           format: ['camelCase'],
           leadingUnderscore: 'require',
         },
@@ -137,10 +146,17 @@ export default defineConfig([
           ],
         },
       ],
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off', // activate later
     },
   },
   {
     files: ['eslint.config.mjs'],
+    rules: {
+      '@typescript-eslint/naming-convention': 'off',
+    },
+  },
+  {
+    files: ['**/*.tsx'],
     rules: {
       '@typescript-eslint/naming-convention': 'off',
     },

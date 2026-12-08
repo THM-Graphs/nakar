@@ -1,15 +1,18 @@
 ---
-Description: As a 🛠️ KG Builder, I want to edit the room properties to change its published state.
+Description: I want to edit the room properties to change its published state.
 Priority: ❗
 Implemented: true
 Roles:
   - "[[👔 Owner]]"
   - "[[🧑‍💻 Collaborator]]"
-Notes:
-  - Title
-  - "Visibility: Private, Unlisted, Public"
-  - "Public: Show and promote on the start page"
-  - "Unlisted: Guests or non-collaborators can join using a direct link"
-  - "Private: Only owners and collaborators can enter the room"
+Persona:
+  - "[[🛠️ KG Builder]]"
 ---
 
+## Acceptance criteria
+
+- [x] An owner or collaborator can edit a room's title.
+- [x] The editor supports Private, Unlisted and Public visibility.
+- [x] Public rooms appear on the start page.
+- [x] Visitors can join unlisted rooms using a direct link.
+- [x] Private rooms only admit owners and collaborators.

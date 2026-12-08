@@ -1,6 +1,11 @@
 import type { LiveCanvasArgument } from '../live-canvas/graph/LiveCanvasArgument';
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import type { Modules } from '@strapi/types';
+import {
+  BadRequestException,
+  HttpException,
+  Injectable,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import type { Modules } from '@strapi/strapi';
 import { SMap } from '../../packages/map/Map';
 import { SSet } from '../../packages/set/Set';
 import type { ExternalGraphDatabaseCredentials } from './data/ExternalGraphDatabaseCredentials';
@@ -13,9 +18,11 @@ import { Neo4jExternalDatabase } from './adapters/neo4j/Neo4jExternalDatabase';
 import { SparqlExternalDatabase } from './adapters/sparql/SparqlExternalDatabase';
 import type { ExternalGraphDatabase } from './ExternalGraphDatabase';
 import type { ExternalGraphDatabaseStats } from './data/ExternalGraphDatabaseStats';
-import { match, P } from 'ts-pattern';
+import { match } from 'ts-pattern';
 import { ExternalGraphDatabaseType } from './data/ExternalGraphDatabaseType';
 import { WikidataExternalDatabase } from './adapters/wikidata/WikidataExternalDatabase';
+import { RamenExternalDatabase } from './adapters/ramen/RamenExternalDatabase';
+import { DatabaseService } from '../database/DatabaseService';
 
 @Injectable()
 export class ExternalGraphDatabaseService implements OnModuleDestroy {
@@ -24,7 +31,7 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     ExternalGraphDatabase
   >;
 
-  public constructor() {
+  public constructor(database: DatabaseService) {
     this._adapters = new SMap<
       ExternalGraphDatabaseType,
       ExternalGraphDatabase
@@ -35,37 +42,49 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     );
     this._adapters.set(
       ExternalGraphDatabaseType.sparql,
-      new SparqlExternalDatabase(),
+      new SparqlExternalDatabase(null),
     );
     this._adapters.set(
       ExternalGraphDatabaseType.wikidata,
       new WikidataExternalDatabase(),
     );
+    this._adapters.set(
+      ExternalGraphDatabaseType.ramen,
+      new RamenExternalDatabase(database),
+    );
+  }
+
+  public resolveAdapterType(
+    databaseType: NonNullable<
+      Modules.Documents.Result<'api::database-connection.database-connection'>['databaseType']
+    >,
+  ): ExternalGraphDatabaseType {
+    return match(databaseType)
+      .returnType<ExternalGraphDatabaseType>()
+      .with(
+        'neo4j',
+        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.neo4j,
+      )
+      .with(
+        'ramen',
+        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.ramen,
+      )
+      .with(
+        'sparql',
+        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.sparql,
+      )
+      .with(
+        'wikidata',
+        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.wikidata,
+      )
+      .exhaustive();
   }
 
   public parseCredentials(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
   ): ExternalGraphDatabaseCredentials {
     return {
-      databaseType: match(database.databaseType)
-        .returnType<ExternalGraphDatabaseType>()
-        .with(
-          'neo4j',
-          (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.neo4j,
-        )
-        .with(
-          'sparql',
-          (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.sparql,
-        )
-        .with(
-          'wikidata',
-          (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.wikidata,
-        )
-        .with(
-          P.nullish,
-          (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.neo4j,
-        )
-        .exhaustive(),
+      databaseType: this.resolveAdapterType(database.databaseType ?? 'neo4j'),
       nakarId: database.documentId,
       nakarTitle: database.title ?? null,
       connectionUrl: database.connectionUrl ?? null,
@@ -74,14 +93,6 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
       database: database.database ?? null,
       language: database.language ?? null,
     };
-  }
-
-  public equalityHashKey(
-    credentials: ExternalGraphDatabaseCredentials,
-  ): string {
-    return this._getAdapter(credentials.databaseType).equalityHashKey(
-      credentials,
-    );
   }
 
   public async executeQuery(
@@ -154,6 +165,68 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     await this._getAdapter(credentials.databaseType).testConnection(
       credentials,
     );
+  }
+
+  public validateDatabaseConnectionUrl(
+    connectionUrl: string | null,
+    databaseType: ExternalGraphDatabaseType,
+  ): void {
+    let url: URL;
+    try {
+      url = new URL(connectionUrl ?? '');
+    } catch {
+      throw new BadRequestException('Invalid connection URL.');
+    }
+    const supportedProtocols: string[] = match(databaseType)
+      .with(
+        ExternalGraphDatabaseType.neo4j,
+        ExternalGraphDatabaseType.ramen,
+        (): string[] => [
+          'bolt:',
+          'bolt+s:',
+          'bolt+ssc:',
+          'neo4j:',
+          'neo4j+s:',
+          'neo4j+ssc:',
+        ],
+      )
+      .with(
+        ExternalGraphDatabaseType.sparql,
+        ExternalGraphDatabaseType.wikidata,
+        (): string[] => ['http:', 'https:'],
+      )
+      .exhaustive();
+    if (url.hostname === '' || !supportedProtocols.includes(url.protocol)) {
+      throw new BadRequestException('Unsupported connection URL.');
+    }
+  }
+
+  public async testDatabaseConnection(
+    credentials: ExternalGraphDatabaseCredentials,
+  ): Promise<{ success: boolean; message: string }> {
+    this.validateDatabaseConnectionUrl(
+      credentials.connectionUrl,
+      credentials.databaseType,
+    );
+    try {
+      const stats: ExternalGraphDatabaseStats =
+        await this.getStats(credentials);
+      return {
+        success: true,
+        message: `Success: Nodes: ${stats.nodeCount}, Relationships: ${stats.relCount}.`,
+      };
+    } catch (error: unknown) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : JSON.stringify(error),
+      };
+    }
   }
 
   public async getSearchCapabilities(

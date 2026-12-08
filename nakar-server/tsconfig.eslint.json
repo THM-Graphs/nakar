@@ -11,6 +11,6 @@
     ".tmp/",
     ".strapi/",
     "src/admin/",
-    "src/plugins/**"
+    "src/plugins/**/admin/"
   ]
 }

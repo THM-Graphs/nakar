@@ -14,6 +14,12 @@ export type PostAuthResponseBodyDto = {
     username: string;
 };
 
+export type PostRegisterRequestBodyDto = {
+    username: string;
+    email: string;
+    password: string;
+};
+
 export type GetAuthResponseBodyDto = {
     username: string;
 };
@@ -33,6 +39,11 @@ export type NodeConfigurationDto = {
     valueRegex: string;
 };
 
+export type RamenEdgeTitleRuleDto = {
+    annotationType: string;
+    titleProperty: string;
+};
+
 export type DatabaseConnectionDto = {
     id: string;
     title: string;
@@ -40,8 +51,9 @@ export type DatabaseConnectionDto = {
     connectionUrl: string;
     database: string;
     nodeConfigurations: Array<NodeConfigurationDto>;
-    databaseType: 'neo4j' | 'sparql' | 'wikidata';
+    databaseType: 'neo4j' | 'sparql' | 'wikidata' | 'ramen';
     language: string | null;
+    ramenEdgeTitleRules: Array<RamenEdgeTitleRuleDto>;
 };
 
 export type StartPageProjectDto = {
@@ -156,8 +168,80 @@ export type ProjectPageDto = {
     commonProperties: Array<CommonPropertyDto>;
 };
 
+export type Neo4jDatabaseConnectionAdapterDto = {
+    connectionUrl: string;
+    username?: string | null;
+    password?: string | null;
+    database: string;
+    databaseType: 'neo4j';
+};
+
+export type RamenDatabaseConnectionAdapterDto = {
+    connectionUrl: string;
+    username?: string | null;
+    password?: string | null;
+    database: string;
+    databaseType: 'ramen';
+    ramenEdgeTitleRules: Array<RamenEdgeTitleRuleDto>;
+};
+
+export type SparqlDatabaseConnectionAdapterDto = {
+    connectionUrl: string;
+    databaseType: 'sparql';
+};
+
+export type WikidataDatabaseConnectionAdapterDto = {
+    connectionUrl: string;
+    databaseType: 'wikidata';
+    language: string | null;
+};
+
+export type UpdateNodeConfigurationRequestBodyDto = {
+    id: string;
+    type: 'link' | 'image';
+    label: string;
+    property: string;
+    linkTemplate: string;
+    urlEncode: boolean;
+    valueRegex: string;
+};
+
+export type UpdateDatabaseConnectionRequestBodyDto = {
+    title: string;
+    browserUrl: string;
+    credentialStoreConsent: boolean;
+    nodeConfigurations: Array<UpdateNodeConfigurationRequestBodyDto>;
+    adapter: ({
+        databaseType: 'neo4j';
+    } & Neo4jDatabaseConnectionAdapterDto) | ({
+        databaseType: 'ramen';
+    } & RamenDatabaseConnectionAdapterDto) | ({
+        databaseType: 'sparql';
+    } & SparqlDatabaseConnectionAdapterDto) | ({
+        databaseType: 'wikidata';
+    } & WikidataDatabaseConnectionAdapterDto);
+};
+
 export type CreateProjectRequestBodyDto = {
     title: string;
+    createDemoScenarios: boolean;
+    databaseConnection?: UpdateDatabaseConnectionRequestBodyDto;
+};
+
+export type TestDatabaseConnectionRequestBodyDto = {
+    projectId?: string | null;
+    databaseConnectionId?: string | null;
+    username?: string | null;
+    password?: string | null;
+    database?: string | null;
+    connectionUrl: string;
+    databaseType: 'neo4j' | 'sparql' | 'wikidata' | 'ramen';
+    language?: string | null;
+};
+
+export type TestDatabaseConnectionResponseBodyDto = {
+    success: boolean;
+    message: string;
 };
 
 export type UpdateProjectRequestBodyDto = {
@@ -216,44 +300,6 @@ export type UpdateRoomRequestBodyDto = {
     visibility: 'private' | 'public' | 'unlisted';
 };
 
-export type TestDatabaseConnectionRequestBodyDto = {
-    id: string | null;
-    username: string | null;
-    password: string | null;
-    database: string | null;
-    connectionUrl: string;
-    databaseType: 'neo4j' | 'sparql' | 'wikidata';
-    language: string | null;
-};
-
-export type TestDatabaseConnectionResponseBodyDto = {
-    success: boolean;
-    message: string;
-};
-
-export type UpdateNodeConfigurationRequestBodyDto = {
-    id: string;
-    type: 'link' | 'image';
-    label: string;
-    property: string;
-    linkTemplate: string;
-    urlEncode: boolean;
-    valueRegex: string;
-};
-
-export type UpdateDatabaseConnectionRequestBodyDto = {
-    title: string;
-    username: string | null;
-    password: string | null;
-    database: string;
-    connectionUrl: string;
-    browserUrl: string;
-    credentialStoreConsent: boolean;
-    databaseType: 'neo4j' | 'sparql' | 'wikidata';
-    nodeConfigurations: Array<UpdateNodeConfigurationRequestBodyDto>;
-    language: string | null;
-};
-
 export type UpdateCommonPropertyRequestBodyDto = {
     leftLabel: string;
     leftProperty: string;
@@ -276,6 +322,10 @@ export type CanvasPageDto = {
 export type PostNoteRequestBody = {
     nodeIds: Array<string>;
     content: string;
+};
+
+export type PostNoteResponseBodyDto = {
+    id: string;
 };
 
 export type UpdateNoteRequestBodyDto = {
@@ -790,6 +840,19 @@ export type AuthControllerPostAuthResponses = {
 
 export type AuthControllerPostAuthResponse = AuthControllerPostAuthResponses[keyof AuthControllerPostAuthResponses];
 
+export type AuthControllerPostRegisterData = {
+    body: PostRegisterRequestBodyDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/register';
+};
+
+export type AuthControllerPostRegisterResponses = {
+    201: PostAuthResponseBodyDto;
+};
+
+export type AuthControllerPostRegisterResponse = AuthControllerPostRegisterResponses[keyof AuthControllerPostRegisterResponses];
+
 export type StartControllerGetStartData = {
     body?: never;
     path?: never;
@@ -815,8 +878,10 @@ export type ProjectControllerDeleteProjectData = {
 };
 
 export type ProjectControllerDeleteProjectResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type ProjectControllerDeleteProjectResponse = ProjectControllerDeleteProjectResponses[keyof ProjectControllerDeleteProjectResponses];
 
 export type ProjectControllerGetProjectData = {
     body?: never;
@@ -861,6 +926,19 @@ export type ProjectControllerCreateProjectResponses = {
 
 export type ProjectControllerCreateProjectResponse = ProjectControllerCreateProjectResponses[keyof ProjectControllerCreateProjectResponses];
 
+export type ProjectControllerTestDatabaseConnectionData = {
+    body: TestDatabaseConnectionRequestBodyDto;
+    path?: never;
+    query?: never;
+    url: '/api/project/database-connection/test';
+};
+
+export type ProjectControllerTestDatabaseConnectionResponses = {
+    default: TestDatabaseConnectionResponseBodyDto;
+};
+
+export type ProjectControllerTestDatabaseConnectionResponse = ProjectControllerTestDatabaseConnectionResponses[keyof ProjectControllerTestDatabaseConnectionResponses];
+
 export type ScenarioGroupControllerCreateScenarioGroupData = {
     body?: never;
     path: {
@@ -887,8 +965,10 @@ export type ScenarioGroupControllerDeleteScenarioGroupData = {
 };
 
 export type ScenarioGroupControllerDeleteScenarioGroupResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type ScenarioGroupControllerDeleteScenarioGroupResponse = ScenarioGroupControllerDeleteScenarioGroupResponses[keyof ScenarioGroupControllerDeleteScenarioGroupResponses];
 
 export type ScenarioGroupControllerUpdateScenarioGroupData = {
     body: UpdateScenarioGroupRequestBodyDto;
@@ -901,8 +981,10 @@ export type ScenarioGroupControllerUpdateScenarioGroupData = {
 };
 
 export type ScenarioGroupControllerUpdateScenarioGroupResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type ScenarioGroupControllerUpdateScenarioGroupResponse = ScenarioGroupControllerUpdateScenarioGroupResponses[keyof ScenarioGroupControllerUpdateScenarioGroupResponses];
 
 export type ScenarioControllerCreateScenarioData = {
     body?: never;
@@ -932,8 +1014,10 @@ export type ScenarioControllerDeleteScenarioData = {
 };
 
 export type ScenarioControllerDeleteScenarioResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type ScenarioControllerDeleteScenarioResponse = ScenarioControllerDeleteScenarioResponses[keyof ScenarioControllerDeleteScenarioResponses];
 
 export type ScenarioControllerUpdateScenarioData = {
     body: UpdateScenarioRequestBodyDto;
@@ -963,8 +1047,10 @@ export type RoomControllerDeleteRoomData = {
 };
 
 export type RoomControllerDeleteRoomResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type RoomControllerDeleteRoomResponse = RoomControllerDeleteRoomResponses[keyof RoomControllerDeleteRoomResponses];
 
 export type RoomControllerGetRoomData = {
     body?: never;
@@ -1028,21 +1114,6 @@ export type DatabaseConnectionControllerCreateDatabaseConnectionResponses = {
 
 export type DatabaseConnectionControllerCreateDatabaseConnectionResponse = DatabaseConnectionControllerCreateDatabaseConnectionResponses[keyof DatabaseConnectionControllerCreateDatabaseConnectionResponses];
 
-export type DatabaseConnectionControllerTestDatabaseConnectionData = {
-    body: TestDatabaseConnectionRequestBodyDto;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/api/project/{projectId}/database-connection/test';
-};
-
-export type DatabaseConnectionControllerTestDatabaseConnectionResponses = {
-    default: TestDatabaseConnectionResponseBodyDto;
-};
-
-export type DatabaseConnectionControllerTestDatabaseConnectionResponse = DatabaseConnectionControllerTestDatabaseConnectionResponses[keyof DatabaseConnectionControllerTestDatabaseConnectionResponses];
-
 export type DatabaseConnectionControllerDeleteDatabaseConnectionData = {
     body?: never;
     path: {
@@ -1054,8 +1125,10 @@ export type DatabaseConnectionControllerDeleteDatabaseConnectionData = {
 };
 
 export type DatabaseConnectionControllerDeleteDatabaseConnectionResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type DatabaseConnectionControllerDeleteDatabaseConnectionResponse = DatabaseConnectionControllerDeleteDatabaseConnectionResponses[keyof DatabaseConnectionControllerDeleteDatabaseConnectionResponses];
 
 export type DatabaseConnectionControllerGetDatabaseConnectionData = {
     body?: never;
@@ -1115,8 +1188,10 @@ export type CommonPropertiesControllerDeleteCommonPropertyData = {
 };
 
 export type CommonPropertiesControllerDeleteCommonPropertyResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type CommonPropertiesControllerDeleteCommonPropertyResponse = CommonPropertiesControllerDeleteCommonPropertyResponses[keyof CommonPropertiesControllerDeleteCommonPropertyResponses];
 
 export type CommonPropertiesControllerUpdateCommonPropertyData = {
     body: UpdateCommonPropertyRequestBodyDto;
@@ -1129,8 +1204,10 @@ export type CommonPropertiesControllerUpdateCommonPropertyData = {
 };
 
 export type CommonPropertiesControllerUpdateCommonPropertyResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type CommonPropertiesControllerUpdateCommonPropertyResponse = CommonPropertiesControllerUpdateCommonPropertyResponses[keyof CommonPropertiesControllerUpdateCommonPropertyResponses];
 
 export type PublicRoomControllerGetRoomData = {
     body?: never;
@@ -1174,8 +1251,10 @@ export type CanvasNoteControllerPostNoteData = {
 };
 
 export type CanvasNoteControllerPostNoteResponses = {
-    201: unknown;
+    201: PostNoteResponseBodyDto;
 };
+
+export type CanvasNoteControllerPostNoteResponse = CanvasNoteControllerPostNoteResponses[keyof CanvasNoteControllerPostNoteResponses];
 
 export type CanvasNoteControllerDeleteNoteData = {
     body?: never;
@@ -1189,8 +1268,10 @@ export type CanvasNoteControllerDeleteNoteData = {
 };
 
 export type CanvasNoteControllerDeleteNoteResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type CanvasNoteControllerDeleteNoteResponse = CanvasNoteControllerDeleteNoteResponses[keyof CanvasNoteControllerDeleteNoteResponses];
 
 export type CanvasNoteControllerUpdateNoteData = {
     body: UpdateNoteRequestBodyDto;
@@ -1204,8 +1285,10 @@ export type CanvasNoteControllerUpdateNoteData = {
 };
 
 export type CanvasNoteControllerUpdateNoteResponses = {
-    200: unknown;
+    204: void;
 };
+
+export type CanvasNoteControllerUpdateNoteResponse = CanvasNoteControllerUpdateNoteResponses[keyof CanvasNoteControllerUpdateNoteResponses];
 
 export type CanvasDatabaseConnectionControllerGetStatsData = {
     body?: never;
@@ -1262,8 +1345,8 @@ export type CanvasDatabaseConnectionControllerExpandNodePreviewData = {
     body?: never;
     path: {
         canvasId: string;
-        roomId: string;
         databaseId: string;
+        roomId: string;
     };
     query: {
         nodeId: string;

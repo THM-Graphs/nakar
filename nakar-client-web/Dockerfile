@@ -17,7 +17,7 @@ COPY tsconfig.node.json ./
 COPY vite.config.ts ./
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1-alpine
 
 WORKDIR /usr/share/nginx/html
 COPY --from=builder /app/dist ./

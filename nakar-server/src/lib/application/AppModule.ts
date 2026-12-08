@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
+import { ExternalGraphDatabaseReportService } from '../external-database-report/ExternalGraphDatabaseReportService';
 import { SchemaFactoryService } from '../schema/SchemaFactoryService';
 import { DatabaseEventsService } from '../database-events/DatabaseEventsService';
 import { DatabaseService } from '../database/DatabaseService';
 import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
-import { ExternalGraphDatabaseReportService } from '../external-database-report/ExternalGraphDatabaseReportService';
 import { AuthController } from '../http/routes/auth/AuthController';
 import { StartController } from '../http/routes/start/StartController';
 import { RoomController } from '../http/routes/room/RoomController';
@@ -26,6 +26,7 @@ import { MonitoringService } from '../monitoring/MonitoringService';
 import { MediaService } from '../media/MediaService';
 import { EncryptionService } from '../encryption/EncryptionService';
 import { IsValidRegex } from '../schema/IsValidRegex';
+import { StrapiService } from '../strapi/StrapiService';
 
 @Module({
   controllers: [
@@ -54,6 +55,7 @@ import { IsValidRegex } from '../schema/IsValidRegex';
     ExternalGraphDatabaseReportService,
     WebSocketManager,
     AuthService,
+    StrapiService,
     MonitoringService,
     MediaService,
     EncryptionService,
