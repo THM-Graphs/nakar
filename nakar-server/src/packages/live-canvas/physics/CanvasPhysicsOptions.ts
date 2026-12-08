@@ -1,7 +1,7 @@
 /** Configurable timing and force limits for a canvas physics simulation. */
 export interface CanvasPhysicsOptions {
   /** Maximum number of regular position updates per second. */
-  FPS: number;
+  fps: number;
 
   /** Maximum node speed before applying displacement and friction. */
   maximumVelocity: number;

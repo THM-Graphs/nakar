@@ -13,6 +13,6 @@ export class MockSourceAction extends SourceAction {
   }
 
   public override apply(context: CanvasActionContext): void {
-    this.add(context, ...this._results);
+    this._addResults(context, ...this._results);
   }
 }

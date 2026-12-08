@@ -37,7 +37,7 @@ export class ConnectResultNodesAction extends SourceAction {
         type: 'connect',
         nativeIds,
       });
-      this.add(context, { ...result, nodes: [] });
+      this._addResults(context, { ...result, nodes: [] });
     }
   }
 }

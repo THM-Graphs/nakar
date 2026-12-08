@@ -9,7 +9,7 @@ void describe('CanvasPhysicsConfiguration', (): void => {
     void it('uses the established defaults', (): void => {
       const configuration: CanvasPhysicsConfiguration =
         new CanvasPhysicsConfiguration();
-      assert.equal(configuration.FPS, 16);
+      assert.equal(configuration.fps, 16);
       assert.equal(configuration.maximumVelocity, 2000);
       assert.equal(configuration.maximumForce, 300);
       assert.equal(configuration.cooldownTime, 1000);
@@ -18,7 +18,7 @@ void describe('CanvasPhysicsConfiguration', (): void => {
     });
     void it('copies all overrides independently of subsequent caller mutations', (): void => {
       const options: CanvasPhysicsOptions = {
-        FPS: 30,
+        fps: 30,
         maximumVelocity: 100,
         maximumForce: 50,
         cooldownTime: 200,
@@ -27,7 +27,7 @@ void describe('CanvasPhysicsConfiguration', (): void => {
       };
       const configuration: CanvasPhysicsConfiguration =
         new CanvasPhysicsConfiguration(options);
-      assert.equal(configuration.FPS, options.FPS);
+      assert.equal(configuration.fps, options.fps);
       assert.equal(configuration.maximumVelocity, options.maximumVelocity);
       assert.equal(configuration.maximumForce, options.maximumForce);
       assert.equal(configuration.cooldownTime, options.cooldownTime);
@@ -36,27 +36,27 @@ void describe('CanvasPhysicsConfiguration', (): void => {
         configuration.targetPhysicsTickDuration,
         options.targetPhysicsTickDuration,
       );
-      options.FPS = 60;
-      assert.equal(configuration.FPS, 30);
+      options.fps = 60;
+      assert.equal(configuration.fps, 30);
     });
-    void it('rejects FPS of 0', (): void => {
+    void it('rejects fps of 0', (): void => {
       assert.throws((): void => {
-        new CanvasPhysicsConfiguration({ FPS: 0 });
+        new CanvasPhysicsConfiguration({ fps: 0 });
       }, InvalidDataError);
     });
-    void it('rejects FPS of -1', (): void => {
+    void it('rejects fps of -1', (): void => {
       assert.throws((): void => {
-        new CanvasPhysicsConfiguration({ FPS: -1 });
+        new CanvasPhysicsConfiguration({ fps: -1 });
       }, InvalidDataError);
     });
-    void it('rejects FPS of NaN', (): void => {
+    void it('rejects fps of NaN', (): void => {
       assert.throws((): void => {
-        new CanvasPhysicsConfiguration({ FPS: NaN });
+        new CanvasPhysicsConfiguration({ fps: NaN });
       }, InvalidDataError);
     });
-    void it('rejects FPS of Infinity', (): void => {
+    void it('rejects fps of Infinity', (): void => {
       assert.throws((): void => {
-        new CanvasPhysicsConfiguration({ FPS: Infinity });
+        new CanvasPhysicsConfiguration({ fps: Infinity });
       }, InvalidDataError);
     });
     void it('rejects maximumVelocity of 0', (): void => {

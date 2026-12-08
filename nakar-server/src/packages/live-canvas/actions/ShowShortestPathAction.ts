@@ -48,7 +48,7 @@ export class ShowShortestPathAction extends SourceAction {
       if (nativeIds.length < 2) {
         continue;
       }
-      this.add(
+      this._addResults(
         context,
         await context.request(source, { type: 'shortestPath', nativeIds }),
       );

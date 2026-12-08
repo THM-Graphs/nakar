@@ -14,7 +14,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     void it('applies position and lock deltas without resetting velocity or the active deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(1, {
-          FPS: 1000,
+          fps: 1000,
           cooldownTime: 1,
           frictionFactor: 0,
         });
@@ -50,7 +50,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     });
     void it('applies temporary locks without restarting or replacing the graph', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
-        TestHarness.physicsRuntime(1, { FPS: 1000 });
+        TestHarness.physicsRuntime(1, { fps: 1000 });
       h.runtime.handle({
         type: 'graph',
         revision: 1,
@@ -104,7 +104,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     void it('uses configured output frequency and performance reference', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(2, {
-          FPS: 50,
+          fps: 50,
           targetPhysicsTickDuration: 1,
         });
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 100 });
@@ -148,7 +148,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     void it('applies the configured cooling duration to the remaining run time', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(10, {
-          FPS: 50,
+          fps: 50,
           cooldownTime: 100,
           frictionFactor: 0,
         });
@@ -167,7 +167,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     void it('keeps full heat before the cooling phase', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(10, {
-          FPS: 50,
+          fps: 50,
           cooldownTime: 50,
           frictionFactor: 0,
         });
@@ -202,7 +202,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     });
     void it('runs indefinitely at full heat until explicitly stopped', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
-        TestHarness.physicsRuntime(10, { FPS: 50, frictionFactor: 0 });
+        TestHarness.physicsRuntime(10, { fps: 50, frictionFactor: 0 });
       h.runtime.handle({
         type: 'graph',
         revision: 1,
@@ -276,7 +276,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     });
     void it('continues the active deadline after replacing the graph and preserves configuration', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
-        TestHarness.physicsRuntime(1, { FPS: 100 });
+        TestHarness.physicsRuntime(1, { fps: 100 });
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 100 });
       const old: MockTimer = h.delegate.timers[0];
       h.runtime.handle({
@@ -423,7 +423,7 @@ void describe('CanvasPhysicsRuntime', (): void => {
     });
     void it('rejects invalid simulation options', (): void => {
       assert.throws((): void => {
-        new CanvasPhysicsRuntime(new MockRuntimeDelegate(), { FPS: 0 });
+        new CanvasPhysicsRuntime(new MockRuntimeDelegate(), { fps: 0 });
       }, InvalidDataError);
     });
   });

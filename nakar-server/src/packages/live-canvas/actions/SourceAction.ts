@@ -18,7 +18,10 @@ export abstract class SourceAction extends CanvasAction {
    * @param context - Isolated draft and delegates used by this action.
    * @param results - Normalized source results to combine before removing dangling relationships.
    */
-  protected add(context: CanvasActionContext, ...results: QueryResult[]): void {
+  protected _addResults(
+    context: CanvasActionContext,
+    ...results: QueryResult[]
+  ): void {
     context.graph.add({
       nodes: results.flatMap((result: QueryResult): NodeData[] =>
         result.nodes.map((node: NodeData): NodeData => ({

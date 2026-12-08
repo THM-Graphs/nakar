@@ -58,6 +58,6 @@ export class RunQueryAction extends SourceAction {
       context.data.graph.arguments = {};
       context.data.graph.parameters = [];
     }
-    this.add(context, result);
+    this._addResults(context, result);
   }
 }

@@ -131,7 +131,7 @@ export class LoadScenarioAction extends SourceAction {
       context.title = scenario.title ?? 'New Canvas';
     }
     context.data.graph.table = structuredClone(table);
-    this.add(context, ...results);
+    this._addResults(context, ...results);
     for (const node of context.data.graph.nodes) {
       if (Object.hasOwn(positions, node.id)) {
         node.position = { ...positions[node.id] };

@@ -4,7 +4,7 @@ import type { CanvasPhysicsOptions } from './CanvasPhysicsOptions';
 /** Validates and snapshots physics settings using the established simulation defaults. */
 export class CanvasPhysicsConfiguration implements CanvasPhysicsOptions {
   /** Maximum regular position update frequency. */
-  public readonly FPS: number;
+  public readonly fps: number;
 
   /** Maximum speed before node displacement. */
   public readonly maximumVelocity: number;
@@ -27,14 +27,14 @@ export class CanvasPhysicsConfiguration implements CanvasPhysicsOptions {
    * @throws {@link error/InvalidDataError!InvalidDataError | InvalidDataError} When limits or timing are not positive and finite, or friction is outside zero to one.
    */
   public constructor(options: Partial<CanvasPhysicsOptions> = {}) {
-    this.FPS = options.FPS ?? 16;
+    this.fps = options.fps ?? 16;
     this.maximumVelocity = options.maximumVelocity ?? 2000;
     this.maximumForce = options.maximumForce ?? 300;
     this.cooldownTime = options.cooldownTime ?? 1000;
     this.frictionFactor = options.frictionFactor ?? 0.4;
     this.targetPhysicsTickDuration = options.targetPhysicsTickDuration ?? 15;
     for (const value of [
-      this.FPS,
+      this.fps,
       this.maximumVelocity,
       this.maximumForce,
       this.cooldownTime,

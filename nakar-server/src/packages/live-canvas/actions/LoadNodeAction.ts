@@ -49,7 +49,7 @@ export class LoadNodeAction extends SourceAction {
     if (result.nodes.length === 0) {
       throw new NotFoundError('Node not found.');
     }
-    this.add(context, {
+    this._addResults(context, {
       ...result,
       nodes: result.nodes.slice(0, 1),
       edges: [],

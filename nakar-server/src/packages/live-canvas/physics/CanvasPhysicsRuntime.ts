@@ -205,7 +205,7 @@ export class CanvasPhysicsRuntime {
       tickCount += 1;
       now = this._delegate.now();
     } while (
-      now - start < 1000 / this._configuration.FPS &&
+      now - start < 1000 / this._configuration.fps &&
       (this._deadline === null || now < this._deadline)
     );
     const duration: number = (now - start) / tickCount;

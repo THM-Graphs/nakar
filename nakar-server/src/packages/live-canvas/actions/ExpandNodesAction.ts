@@ -86,7 +86,7 @@ export class ExpandNodesAction extends SourceAction {
           };
         }
       }
-      this.add(context, result);
+      this._addResults(context, result);
     }
   }
 }

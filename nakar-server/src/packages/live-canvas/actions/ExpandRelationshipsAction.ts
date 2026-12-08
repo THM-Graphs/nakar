@@ -37,7 +37,7 @@ export class ExpandRelationshipsAction extends SourceAction {
         nativeIds: edge.compressed,
       });
       context.graph.deleteElements([], [], [edge.id], []);
-      this.add(context, { ...result, nodes: [] });
+      this._addResults(context, { ...result, nodes: [] });
     }
   }
 }
