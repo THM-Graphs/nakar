@@ -129,10 +129,24 @@ export class CanvasViewSettings {
     )) {
       const settings: LabelSettings = this.label(label);
       if (settings.customTitleProperty) {
-        const value: unknown = node.properties[settings.titleProperty];
-        return typeof value === 'string' && value.trim().length > 0
-          ? value
-          : '';
+        const titleProperty: string = settings.titleProperty;
+        if (Object.hasOwn(node.properties, titleProperty)) {
+          const value: unknown = node.properties[titleProperty];
+          return typeof value === 'string' && value.trim().length > 0
+            ? value
+            : '';
+        }
+        for (const entry of titleProperty.split(',')) {
+          const key: string = entry.trim();
+          if (key.length === 0 || !Object.hasOwn(node.properties, key)) {
+            continue;
+          }
+          const value: unknown = node.properties[key];
+          if (typeof value === 'string' && value.trim().length > 0) {
+            return value;
+          }
+        }
+        return '';
       }
     }
     for (const key of [

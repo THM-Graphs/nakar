@@ -15,7 +15,17 @@ export interface ParameterData {
   /**
    * Expected parameter value format.
    */
-  dataType: 'string' | 'number' | 'json' | 'startDateTime' | 'endDateTime';
+  dataType:
+    | 'string'
+    | 'number'
+    | 'json'
+    | 'sparqlUri'
+    | 'urlPathSegment'
+    | 'startDateTime'
+    | 'endDateTime';
+
+  /** Initial value offered when no argument is supplied by the user. */
+  defaultValue?: string | null;
 
   /**
    * Labels whose nodes may supply this scenario parameter.

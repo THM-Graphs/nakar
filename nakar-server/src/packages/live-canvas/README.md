@@ -1,9 +1,10 @@
 # Live Canvas
 
-Ein objektorientierter Canvas-Kern für Node.js, Browser und Electron. Das Paket
-verwaltet Graphen, Szenarien, Visualisierung, Benutzerrechte und eine
-Physik-Simulation. Persistenz, Graphquellen, Ereignisverarbeitung und
-plattformabhängige Laufzeitfunktionen sind über Delegate-Interfaces angebunden.
+Ein eigenständiger Canvas-Kern für Graphen, Szenarien, Visualisierung,
+Benutzerrechte und Physik. Die einbettende Anwendung stellt Persistenz,
+Graphquellen, Ereignisverarbeitung und Laufzeitfunktionen über
+Delegate-Schnittstellen bereit. Damit lässt sich der Kern in Node.js, im
+Browser oder in Electron einbetten.
 
 ## Aufbau
 
@@ -28,11 +29,16 @@ Fachobjekt verändern diese Daten. `toData()` liefert tiefe Kopien.
 
 ## Verwendung
 
+[`index.ts`](./index.ts) ist der Einstiegspunkt für den Canvas, die Aktionen und
+die Delegate-Schnittstellen.
+
 ```ts
-import { LiveCanvas } from './canvas/LiveCanvas';
-import { AuthenticatedCanvasUser } from './users/AuthenticatedCanvasUser';
-import { LoadScenarioAction } from './actions/LoadScenarioAction';
-import type { CanvasDelegates } from './delegates/CanvasDelegates';
+import {
+  AuthenticatedCanvasUser,
+  LiveCanvas,
+  LoadScenarioAction,
+  type CanvasDelegates,
+} from './index';
 
 declare const delegates: CanvasDelegates;
 
@@ -47,14 +53,17 @@ const actor = new AuthenticatedCanvasUser({
   position: null,
 });
 
-await canvas.bootstrap();
-await canvas.addUser(actor);
-await canvas.execute(actor, new LoadScenarioAction('scenario-id'));
+try {
+  await canvas.bootstrap();
+  await canvas.addUser(actor);
+  await canvas.execute(actor, new LoadScenarioAction('scenario-id'));
 
-const snapshot = await canvas.read(actor);
-const histogram = await canvas.getHistogram(actor);
-
-await canvas.destroy();
+  const snapshot = await canvas.read(actor);
+  const histogram = await canvas.getHistogram(actor);
+  // Snapshot und Histogramm an die Oberfläche übergeben.
+} finally {
+  await canvas.destroy();
+}
 ```
 
 Die Anwendung stellt die Delegate-Implementierungen und vertrauenswürdig
@@ -78,6 +87,15 @@ Berechtigungsprüfung bereit.
 `PhysicsRuntimeDelegate` wird innerhalb des Workers verwendet. Beide
 Laufzeit-Delegates liefern über `CanvasRandomDelegate.random()` Zufallswerte für
 die zweidimensionale Trennung benachbarter Knoten.
+
+`GraphSourceDelegate.execute(sourceId, request)` nimmt einen
+[`GraphRequest`](./delegates/GraphRequest.ts) entgegen und liefert ein
+[`QueryResult`](./data/QueryResult.ts) mit normalisierten Knoten, Beziehungen,
+Tabellenzeilen und Limitstatus. Die Implementierung wählt die Datenquelle aus
+und bereitet deren Ergebnis auf. Für RAMEN gehört die Umwandlung von
+Annotationen in Kanten zur Quellenimplementierung. Der bestehende Server
+implementiert diese Umwandlung in
+[`RamenExternalDatabase`](../../lib/external-database/adapters/ramen/RamenExternalDatabase.ts).
 
 `CanvasStorageDelegate.getRoom()` liefert den aktuellen Rechtezustand und die
 Graphquellen des Projekts. `getNotes()` liefert die zum Graphen gehörenden
@@ -123,6 +141,15 @@ Knotenclustern zu und erhält die Zuordnung von Notizen.
 Szenarios. Kreis- und Force-Directed-Szenario-Layouts lösen ihre Labelauswahl auf
 dem geladenen Graphen auf. Interaktive Layouts verwenden explizite Knoten-IDs.
 Szenario-Ergebnisse werden vor dem Einfügen von Beziehungen zusammengeführt.
+Tabellenabfragen tragen Zeilen zur Ergebnistabelle bei.
+
+`LoadScenarioAction` verwendet konfigurierte Standardwerte aus `defaultValue`
+für fehlende Argumente. Beim erneuten Laden übernimmt sie die gespeicherten
+Argumente des aktiven Szenarios. Sie wandelt `number` und `json` um und
+übergibt die deklarierten Typen als `argumentTypes`. Werte für `sparqlUri` und
+`urlPathSegment` werden als Zeichenketten übergeben. Die Datenquelle
+übernimmt die typspezifische Verarbeitung.
+
 Neue Expansionsknoten werden um die nach der Quellenabfrage aktuelle Position
 ihres Ursprungsknotens platziert. Limitmeldungen zählen Knoten, Beziehungen und
 Tabellenzeilen des jeweiligen Abfrageergebnisses.
@@ -154,6 +181,13 @@ Mehrfach-Expansionen werden je Knoten einzeln übernommen und sind einzeln
 rückgängig zu machen. `SetViewSettingsAction(settings)` ergänzt Einstellungen
 unter Erhalt unbeteiligter Labels, Beziehungstypen und des Skalierungstyps;
 ohne Argument setzt die Aktion die Visualisierung zurück.
+
+Für benutzerdefinierte Knotentitel prüft `CanvasViewSettings.title()` zuerst,
+ob die gesamte Einstellung als Eigenschaftsschlüssel existiert. Ist der
+Schlüssel vorhanden, liefert die Methode seinen nichtleeren Textwert oder
+einen leeren Titel. Fehlt der Schlüssel, interpretiert die Methode die
+Einstellung als kommagetrennte Liste und verwendet den ersten nichtleeren
+Textwert in der angegebenen Reihenfolge.
 
 ## Automatisches Speichern
 

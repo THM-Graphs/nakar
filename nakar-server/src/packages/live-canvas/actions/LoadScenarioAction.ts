@@ -63,11 +63,20 @@ export class LoadScenarioAction extends SourceAction {
     if (scenario.queries.length === 0) {
       throw new NotFoundError('Scenario has no queries.');
     }
-    const args: Record<string, string> =
+    const supplied: Record<string, string> =
       this._scenarioId === null
         ? context.data.graph.arguments
         : this._arguments;
+    const args: Record<string, string> = DataRecord.empty<string>();
+    for (const parameter of scenario.parameters) {
+      if (parameter.defaultValue != null) {
+        args[parameter.identifier] = parameter.defaultValue;
+      }
+    }
+    Object.assign(args, supplied);
     const converted: Record<string, unknown> = DataRecord.empty<unknown>();
+    const argumentTypes: Record<string, ParameterData['dataType']> =
+      DataRecord.empty<ParameterData['dataType']>();
     for (const [key, value] of Object.entries(args)) {
       const parameter: ParameterData | undefined = scenario.parameters.find(
         (candidate: ParameterData): boolean => candidate.identifier === key,
@@ -75,6 +84,7 @@ export class LoadScenarioAction extends SourceAction {
       if (parameter === undefined) {
         throw new InvalidDataError(`Unknown parameter ${key}.`);
       }
+      argumentTypes[key] = parameter.dataType;
       if (parameter.dataType === 'number') {
         if (value.trim().length === 0 || !Number.isFinite(Number(value))) {
           throw new InvalidDataError('Invalid number parameter.');
@@ -96,6 +106,7 @@ export class LoadScenarioAction extends SourceAction {
         type: 'query',
         query,
         arguments: converted,
+        argumentTypes,
       });
       if (query.isTableQuery) {
         table.push(...result.table);

@@ -1,4 +1,5 @@
 import type { QueryData } from '../data/QueryData';
+import type { ParameterData } from '../data/ParameterData';
 
 /**
  * Describes a normalized source operation, including source-native IDs and optional expansion limits.
@@ -19,6 +20,9 @@ export type GraphRequest =
        * Resolved parameter values indexed by scenario parameter identifier.
        */
       arguments: Record<string, unknown>;
+
+      /** Declared types of supplied arguments, indexed by identifier. */
+      argumentTypes?: Record<string, ParameterData['dataType']>;
     }
   | {
       /**

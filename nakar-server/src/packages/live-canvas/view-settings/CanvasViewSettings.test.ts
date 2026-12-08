@@ -222,6 +222,30 @@ void describe('CanvasViewSettings', (): void => {
         'Caption',
       );
     });
+    void it('uses the first non-blank configured property unless the exact key exists', (): void => {
+      const settings: CanvasViewSettings = new CanvasViewSettings();
+      settings.label('Person').customTitleProperty = true;
+      settings.label('Person').titleProperty = 'prefLabel, label, name';
+      assert.equal(
+        settings.title(
+          TestHarness.node('a', {
+            properties: { prefLabel: '  ', label: 'Bezeichnung', name: 'Name' },
+          }),
+        ),
+        'Bezeichnung',
+      );
+      assert.equal(
+        settings.title(
+          TestHarness.node('b', {
+            properties: {
+              [settings.label('Person').titleProperty]: 'Exact',
+              prefLabel: 'First',
+            },
+          }),
+        ),
+        'Exact',
+      );
+    });
     void it('handles a whitespace-only title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;

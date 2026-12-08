@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LoadScenarioAction } from './LoadScenarioAction';
+import type { GraphRequest } from '../delegates/GraphRequest';
 
 void describe('LoadScenarioAction', (): void => {
   void describe('apply', (): void => {
@@ -213,6 +214,41 @@ void describe('LoadScenarioAction', (): void => {
       await assert.rejects(
         new LoadScenarioAction('scenario').apply(c.context),
         NotFoundError,
+      );
+    });
+    void it('passes SPARQL argument types and applies scenario defaults', async (): Promise<void> => {
+      const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
+      c.h.storage.scenario.parameters = [
+        {
+          identifier: 'entity',
+          title: null,
+          allowedLabels: [],
+          dataType: 'sparqlUri',
+        },
+        {
+          identifier: 'segment',
+          title: null,
+          allowedLabels: [],
+          dataType: 'urlPathSegment',
+          defaultValue: 'A/B',
+        },
+      ];
+      await new LoadScenarioAction('scenario', {
+        entity: 'https://example.test/entity',
+      }).apply(c.context);
+      const request: GraphRequest = c.h.source.calls[0].request;
+      assert.equal(request.type, 'query');
+      assert.deepEqual(
+        { ...request.arguments },
+        { entity: 'https://example.test/entity', segment: 'A/B' },
+      );
+      assert.deepEqual(
+        { ...request.argumentTypes },
+        { entity: 'sparqlUri', segment: 'urlPathSegment' },
+      );
+      assert.deepEqual(
+        { ...c.context.data.graph.arguments },
+        { entity: 'https://example.test/entity', segment: 'A/B' },
       );
     });
     void it('rejects unknown supplied parameters', async (): Promise<void> => {
