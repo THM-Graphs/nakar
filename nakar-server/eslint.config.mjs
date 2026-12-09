@@ -59,6 +59,10 @@ export default defineConfig([
       '@typescript-eslint/no-inferrable-types': 'off',
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-console': ['error'],
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'SwitchStatement', message: 'Use TS-Pattern' },
+      ],
       '@typescript-eslint/naming-convention': [
         'error',
         { selector: 'variableLike', format: ['camelCase'] },

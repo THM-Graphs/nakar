@@ -9,6 +9,32 @@ permissions:
   contents: read
 
 jobs:
+  ci-core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nakar-core
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          check-latest: true
+          cache: "npm"
+          cache-dependency-path: ./nakar-core/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Format
+        run: npm run format
+
   ci-server:
     runs-on: ubuntu-latest
     steps:
