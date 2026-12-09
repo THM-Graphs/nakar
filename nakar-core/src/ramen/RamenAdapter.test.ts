@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Node, Relationship, int } from 'neo4j-driver';
-import type { DatabaseSource } from './DatabaseSource';
-import type { CypherRow, GraphSourceDelegate } from './GraphSourceDelegate';
-import type { QueryResult } from './QueryResult';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import type {
+  CypherRow,
+  GraphSourceDelegate,
+} from '../database/GraphSourceDelegate';
+import type { QueryResult } from '../database/QueryResult';
 import type { EdgeData } from '../graph/EdgeData';
 import type { NodeData } from '../graph/NodeData';
 import { RamenAdapter } from './RamenAdapter';

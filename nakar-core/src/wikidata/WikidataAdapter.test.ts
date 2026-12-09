@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { NamedNode, Quad } from '@rdfjs/types';
 import { DataFactory } from 'rdf-data-factory';
-import type { DatabaseSource } from './DatabaseSource';
-import type { GraphSourceDelegate, SparqlBinding } from './GraphSourceDelegate';
-import type { GraphRequest } from './GraphRequest';
-import type { QueryResult } from './QueryResult';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import type {
+  GraphSourceDelegate,
+  SparqlBinding,
+} from '../database/GraphSourceDelegate';
+import type { GraphRequest } from '../database/GraphRequest';
+import type { QueryResult } from '../database/QueryResult';
 import type { NodeData } from '../graph/NodeData';
 import { WikidataAdapter } from './WikidataAdapter';
 

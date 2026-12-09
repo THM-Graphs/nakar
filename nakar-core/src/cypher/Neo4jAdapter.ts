@@ -7,15 +7,19 @@ import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
   ExpansionPreviewEntry,
-} from './DatabaseSearch';
+} from '../database/DatabaseSearch';
 import type { EdgeData } from '../graph/EdgeData';
 import type { NodeData } from '../graph/NodeData';
 import type { PropertyValue } from '../graph/PropertyValue';
-import type { QueryResult } from './QueryResult';
-import type { CypherRow } from './GraphSourceDelegate';
-import type { GraphRequest } from './GraphRequest';
+import type { QueryResult } from '../database/QueryResult';
+import type { CypherRow } from '../database/GraphSourceDelegate';
+import type { GraphRequest } from '../database/GraphRequest';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { DatabaseAdapter, graphLimit, previewLimit } from './DatabaseAdapter';
+import {
+  DatabaseAdapter,
+  graphLimit,
+  previewLimit,
+} from '../database/DatabaseAdapter';
 
 export interface CypherQuery {
   text: string;

@@ -2,7 +2,7 @@ import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
   ExpansionPreviewEntry,
-} from './DatabaseSearch';
+} from '../database/DatabaseSearch';
 import { match } from 'ts-pattern';
 import type { Quad, Term } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
@@ -12,11 +12,15 @@ import { SSet } from '../set/Set';
 import type { EdgeData } from '../graph/EdgeData';
 import type { NodeData } from '../graph/NodeData';
 import type { PropertyValue } from '../graph/PropertyValue';
-import type { QueryResult } from './QueryResult';
-import type { GraphRequest } from './GraphRequest';
-import type { SparqlBinding } from './GraphSourceDelegate';
+import type { QueryResult } from '../database/QueryResult';
+import type { GraphRequest } from '../database/GraphRequest';
+import type { SparqlBinding } from '../database/GraphSourceDelegate';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { DatabaseAdapter, graphLimit, previewLimit } from './DatabaseAdapter';
+import {
+  DatabaseAdapter,
+  graphLimit,
+  previewLimit,
+} from '../database/DatabaseAdapter';
 
 export interface SparqlQuery {
   text: string;

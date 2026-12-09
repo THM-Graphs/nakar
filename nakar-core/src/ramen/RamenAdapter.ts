@@ -2,9 +2,9 @@ import { SMap } from '../map/Map';
 import { SSet } from '../set/Set';
 import type { EdgeData } from '../graph/EdgeData';
 import type { NodeData } from '../graph/NodeData';
-import type { QueryResult } from './QueryResult';
-import type { GraphRequest } from './GraphRequest';
-import { Neo4jAdapter } from './Neo4jAdapter';
+import type { QueryResult } from '../database/QueryResult';
+import type { GraphRequest } from '../database/GraphRequest';
+import { Neo4jAdapter } from '../cypher/Neo4jAdapter';
 
 interface Annotation {
   node: NodeData;

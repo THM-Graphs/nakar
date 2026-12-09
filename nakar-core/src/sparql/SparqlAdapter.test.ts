@@ -4,9 +4,12 @@ import type { NamedNode, Quad } from '@rdfjs/types';
 import { DataFactory } from 'rdf-data-factory';
 import { InvalidDataError } from '../error/InvalidDataError';
 import type { NodeData } from '../graph/NodeData';
-import type { GraphRequest } from './GraphRequest';
-import type { GraphSourceDelegate, SparqlBinding } from './GraphSourceDelegate';
-import type { QueryResult } from './QueryResult';
+import type { GraphRequest } from '../database/GraphRequest';
+import type {
+  GraphSourceDelegate,
+  SparqlBinding,
+} from '../database/GraphSourceDelegate';
+import type { QueryResult } from '../database/QueryResult';
 import { SparqlAdapter } from './SparqlAdapter';
 
 const factory: DataFactory = new DataFactory();

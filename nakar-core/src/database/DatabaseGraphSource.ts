@@ -7,10 +7,10 @@ import type { RandomDelegate } from '../runtime/RandomDelegate';
 import type { GraphRequest } from './GraphRequest';
 import type { GraphSourceDelegate } from './GraphSourceDelegate';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { Neo4jAdapter } from './Neo4jAdapter';
-import { RamenAdapter } from './RamenAdapter';
-import { SparqlAdapter } from './SparqlAdapter';
-import { WikidataAdapter } from './WikidataAdapter';
+import { Neo4jAdapter } from '../cypher/Neo4jAdapter';
+import { RamenAdapter } from '../ramen/RamenAdapter';
+import { SparqlAdapter } from '../sparql/SparqlAdapter';
+import { WikidataAdapter } from '../wikidata/WikidataAdapter';
 import { applyNodeLinks } from './NodeLinks';
 
 export class DatabaseGraphSource {

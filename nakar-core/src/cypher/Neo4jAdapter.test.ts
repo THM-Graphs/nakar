@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Node, Path, Relationship, int } from 'neo4j-driver';
-import type { DatabaseSource } from './DatabaseSource';
-import type { CypherRow, GraphSourceDelegate } from './GraphSourceDelegate';
-import type { DatabaseSearchCapabilities } from './DatabaseSearch';
-import type { GraphRequest } from './GraphRequest';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import type {
+  CypherRow,
+  GraphSourceDelegate,
+} from '../database/GraphSourceDelegate';
+import type { DatabaseSearchCapabilities } from '../database/DatabaseSearch';
+import type { GraphRequest } from '../database/GraphRequest';
 import type { NodeData } from '../graph/NodeData';
-import type { QueryResult } from './QueryResult';
-import { graphLimit } from './DatabaseAdapter';
+import type { QueryResult } from '../database/QueryResult';
+import { graphLimit } from '../database/DatabaseAdapter';
 import { Neo4jAdapter } from './Neo4jAdapter';
 
 async function* rows<T>(...items: T[]): AsyncIterable<T> {
