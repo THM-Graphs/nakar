@@ -18,7 +18,7 @@ npm run format
 
 ### Code conventions
 
-- Use object-oriented design to encapsulate behavior in classes.
+- Use object-oriented design to encapsulate behavior in classes and interfaces. Do not declare consts or functions.
 - Avoid classes that merely wrap plain data. Declare every property directly
   on the class and provide a `serialize()` instance method or a static
   `deserialize()` method as appropriate.
