@@ -3,7 +3,7 @@ import type { DatabaseAdapter } from './DatabaseAdapter';
 import type { DatabaseSource } from './DatabaseSource';
 import type { NodeData } from '../graph/NodeData';
 import type { QueryResult } from './QueryResult';
-import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
+import type { RandomDelegate } from '../runtime/RandomDelegate';
 import type { GraphRequest } from './GraphRequest';
 import type { GraphSourceDelegate } from './GraphSourceDelegate';
 import { InvalidDataError } from '../error/InvalidDataError';
@@ -18,7 +18,7 @@ export class DatabaseGraphSource {
     source: DatabaseSource,
     request: GraphRequest,
     queries: GraphSourceDelegate,
-    random: CanvasRandomDelegate,
+    random: RandomDelegate,
   ): Promise<QueryResult> {
     if (request.type === 'query' && request.query.sourceId !== source.id) {
       throw new InvalidDataError(
@@ -35,7 +35,7 @@ export class DatabaseGraphSource {
     source: DatabaseSource,
     term: string,
     queries: GraphSourceDelegate,
-    random: CanvasRandomDelegate,
+    random: RandomDelegate,
   ): Promise<NodeData[]> {
     const nodes: NodeData[] = await this.forSource(
       source,
@@ -49,7 +49,7 @@ export class DatabaseGraphSource {
   public static forSource(
     source: DatabaseSource,
     queries: GraphSourceDelegate,
-    random: CanvasRandomDelegate,
+    random: RandomDelegate,
   ): DatabaseAdapter {
     return match(source.type)
       .returnType<DatabaseAdapter>()

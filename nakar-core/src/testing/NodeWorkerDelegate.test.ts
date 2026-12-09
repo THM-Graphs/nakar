@@ -1,8 +1,8 @@
 import { Worker } from 'node:worker_threads';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import type { PhysicsWorkerDelegate } from '../delegates/PhysicsWorkerDelegate';
-import type { PhysicsWorkerListener } from '../delegates/PhysicsWorkerListener';
+import type { PhysicsWorkerDelegate } from '../physics/PhysicsWorkerDelegate';
+import type { PhysicsWorkerListener } from '../physics/PhysicsWorkerListener';
 import type { WorkerCommand } from '../physics/WorkerCommand';
 import type { WorkerEvent } from '../physics/WorkerEvent';
 
@@ -14,16 +14,13 @@ export class NodeWorkerDelegate implements PhysicsWorkerDelegate {
   public start(listener: PhysicsWorkerListener): Promise<void> {
     const registerPath: string =
       createRequire(__filename).resolve('tsx/cjs/api');
-    const runtimePath: string = join(
-      __dirname,
-      '../physics/CanvasPhysicsRuntime.ts',
-    );
+    const runtimePath: string = join(__dirname, '../physics/PhysicsRuntime.ts');
     // Fixed test bootstrap; only module paths are serialized into the JavaScript string.
     const script: string = `
       const { parentPort, threadId } = require('node:worker_threads');
       require(${JSON.stringify(registerPath)}).register();
-      const { CanvasPhysicsRuntime } = require(${JSON.stringify(runtimePath)});
-      const runtime = new CanvasPhysicsRuntime({
+      const { PhysicsRuntime } = require(${JSON.stringify(runtimePath)});
+      const runtime = new PhysicsRuntime({
         now: () => performance.now(),
         random: () => Math.random(),
         schedule: (callback, milliseconds) => setTimeout(callback, milliseconds),

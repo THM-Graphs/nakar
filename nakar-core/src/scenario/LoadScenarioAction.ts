@@ -1,6 +1,6 @@
 import { NotFoundError } from '../error/NotFoundError';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { DataRecord } from '../internal/map/DataRecord';
+import { DataRecord } from '../map/DataRecord';
 import type { ParameterData } from './ParameterData';
 import type { Position } from '../graph/Position';
 import type { QueryResult } from '../database/QueryResult';

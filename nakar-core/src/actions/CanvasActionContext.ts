@@ -1,9 +1,9 @@
 import { ForbiddenError } from '../error/ForbiddenError';
 import type { CanvasData } from '../canvas/CanvasData';
 import type { QueryResult } from '../database/QueryResult';
-import type { CanvasDelegates } from '../delegates/CanvasDelegates';
+import type { Delegates } from '../canvas/Delegates';
 import type { GraphRequest } from '../database/GraphRequest';
-import { CanvasGraph } from '../graph/CanvasGraph';
+import { Graph } from '../graph/Graph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 import type { NodeData } from '../graph/NodeData';
 import type { Position } from '../graph/Position';
@@ -11,13 +11,13 @@ import type { DatabaseSource } from '../database/DatabaseSource';
 import { DatabaseGraphSource } from '../database/DatabaseGraphSource';
 
 /**
- * Holds one isolated action draft. LiveCanvas publishes the draft only after successful execution and postprocessing.
+ * Holds one isolated action draft. Canvas publishes the draft only after successful execution and postprocessing.
  */
 export class CanvasActionContext {
   /**
    * Graph model referencing the isolated draft.
    */
-  public readonly graph: CanvasGraph;
+  public readonly graph: Graph;
 
   /**
    * Returned element counts for source operations that reached a limit.
@@ -49,12 +49,12 @@ export class CanvasActionContext {
     public readonly data: CanvasData,
     public readonly canvasId: string,
     public readonly sources: readonly DatabaseSource[],
-    public readonly delegates: CanvasDelegates,
+    public readonly delegates: Delegates,
     public readonly grabbedNodeIds: readonly string[] = [],
     private readonly _liveNodes: readonly NodeData[] = [],
   ) {
     this._originalNodes = structuredClone(data.graph.nodes);
-    this.graph = new CanvasGraph(data.graph);
+    this.graph = new Graph(data.graph);
     this.settings = new CanvasViewSettings(data.viewSettings);
   }
 

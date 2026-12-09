@@ -1,6 +1,6 @@
 import type { NodeData } from '../graph/NodeData';
-import type { SMap } from '../internal/map/Map';
-import type { SSet } from '../internal/set/Set';
+import type { SMap } from '../map/Map';
+import type { SSet } from '../set/Set';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { UnlockNodesAction } from './UnlockNodesAction';
 

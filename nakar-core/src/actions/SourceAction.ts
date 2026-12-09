@@ -38,7 +38,7 @@ export abstract class SourceAction extends CanvasAction {
       table: [],
       limitReached: false,
     });
-    // Limit notifications are collected by LiveCanvas after the draft commits.
+    // Limit notifications are collected by Canvas after the draft commits.
     for (const result of results) {
       if (result.limitReached) {
         context.limits.push(

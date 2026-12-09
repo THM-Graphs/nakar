@@ -1,4 +1,4 @@
-import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
+import type { PhysicalGraph } from './physical-graph/PhysicalGraph';
 import type { Position } from '../graph/Position';
 
 /**

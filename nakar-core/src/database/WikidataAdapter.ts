@@ -5,8 +5,8 @@ import type {
 } from './DatabaseSearch';
 import type { Term } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
-import { SMap } from '../internal/map/Map';
-import { SSet } from '../internal/set/Set';
+import { SMap } from '../map/Map';
+import { SSet } from '../set/Set';
 import type { EdgeData } from '../graph/EdgeData';
 import type { NodeData } from '../graph/NodeData';
 import type { QueryResult } from './QueryResult';

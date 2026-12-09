@@ -1,10 +1,10 @@
-import type { CanvasRuntimeDelegate } from '../delegates/CanvasRuntimeDelegate';
+import type { RuntimeDelegate } from '../runtime/RuntimeDelegate';
 import type { PhysicsRuntimeDelegate } from '../physics/PhysicsRuntimeDelegate';
 import type { WorkerEvent } from '../physics/WorkerEvent';
 import type { MockTimer } from './MockTimer.test';
 
 export class MockRuntimeDelegate
-  implements CanvasRuntimeDelegate, PhysicsRuntimeDelegate
+  implements RuntimeDelegate, PhysicsRuntimeDelegate
 {
   public time: number = 0;
 

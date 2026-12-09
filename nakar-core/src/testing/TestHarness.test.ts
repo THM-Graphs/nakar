@@ -1,29 +1,29 @@
 import type { NodeData } from '../graph/NodeData';
 import type { EdgeData } from '../graph/EdgeData';
 import type { CanvasData } from '../canvas/CanvasData';
-import { CanvasGraph } from '../graph/CanvasGraph';
+import { Graph } from '../graph/Graph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 import type { QueryResult } from '../database/QueryResult';
-import type { CanvasDelegates } from '../delegates/CanvasDelegates';
-import { LiveCanvas } from '../canvas/LiveCanvas';
+import type { Delegates } from '../canvas/Delegates';
+import { Canvas } from '../canvas/Canvas';
 import { MockStorageDelegate } from './MockStorageDelegate.test';
 import { MockGraphSourceDelegate } from './MockGraphSourceDelegate.test';
-import type { CanvasAccessDelegate } from '../delegates/CanvasAccessDelegate';
+import type { AccessDelegate } from '../users/AccessDelegate';
 import { ForbiddenError } from '../error/ForbiddenError';
 import { MockEventDelegate } from './MockEventDelegate.test';
 import { MockWorkerDelegate } from './MockWorkerDelegate.test';
 import { MockRuntimeDelegate } from './MockRuntimeDelegate.test';
 import type { UserData } from '../users/UserData';
-import { CanvasUser } from '../users/CanvasUser';
+import { User } from '../users/User';
 import type { WorkerCommand } from '../physics/WorkerCommand';
 import { CanvasActionContext } from '../actions/CanvasActionContext';
-import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
-import type { PhysicalNode } from '../internal/physics/physical-graph/PhysicalNode';
-import { CanvasPhysicsWorker } from '../physics/CanvasPhysicsWorker';
+import type { PhysicalGraph } from '../physics/physical-graph/PhysicalGraph';
+import type { PhysicalNode } from '../physics/physical-graph/PhysicalNode';
+import { PhysicsWorker } from '../physics/PhysicsWorker';
 import type { WorkerEvent } from '../physics/WorkerEvent';
-import type { PhysicsWorkerListener } from '../delegates/PhysicsWorkerListener';
-import { CanvasPhysicsRuntime } from '../physics/CanvasPhysicsRuntime';
-import type { CanvasPhysicsOptions } from '../physics/CanvasPhysicsOptions';
+import type { PhysicsWorkerListener } from '../physics/PhysicsWorkerListener';
+import { PhysicsRuntime } from '../physics/PhysicsRuntime';
+import type { PhysicsOptions } from '../physics/PhysicsOptions';
 import type { MockTimer } from './MockTimer.test';
 import type { CanvasAction } from '../actions/CanvasAction';
 
@@ -79,9 +79,9 @@ export class TestHarness {
 
   public static physicsRuntime(
     tickMilliseconds: number = 1,
-    options: Partial<CanvasPhysicsOptions> = {},
+    options: Partial<PhysicsOptions> = {},
   ): {
-    runtime: CanvasPhysicsRuntime;
+    runtime: PhysicsRuntime;
     delegate: MockRuntimeDelegate;
   } {
     const delegate: MockRuntimeDelegate = new MockRuntimeDelegate();
@@ -90,7 +90,7 @@ export class TestHarness {
       delegate.time += tickMilliseconds;
       return time;
     };
-    return { runtime: new CanvasPhysicsRuntime(delegate, options), delegate };
+    return { runtime: new PhysicsRuntime(delegate, options), delegate };
   }
 
   public static runPhysicsBatch(delegate: MockRuntimeDelegate): void {
@@ -159,7 +159,7 @@ export class TestHarness {
     edges: EdgeData[] = [TestHarness.edge('ab')],
   ): CanvasData {
     return {
-      graph: { ...new CanvasGraph().toData(), nodes, edges },
+      graph: { ...new Graph().toData(), nodes, edges },
       viewSettings: new CanvasViewSettings().toData(),
     };
   }
@@ -171,9 +171,9 @@ export class TestHarness {
     return { nodes, edges, table: [], limitReached };
   }
   public static harness(): {
-    canvas: LiveCanvas;
+    canvas: Canvas;
 
-    delegates: CanvasDelegates;
+    delegates: Delegates;
 
     storage: MockStorageDelegate;
 
@@ -190,7 +190,7 @@ export class TestHarness {
     const storage: MockStorageDelegate = new MockStorageDelegate();
     const source: MockGraphSourceDelegate = new MockGraphSourceDelegate();
     const allowedUsers: (string | null)[] = ['owner', 'collaborator'];
-    const access: CanvasAccessDelegate = {
+    const access: AccessDelegate = {
       requireAccess: (canvasId: string, user: UserData): Promise<void> =>
         canvasId === 'canvas' && allowedUsers.includes(user.id)
           ? Promise.resolve()
@@ -201,7 +201,7 @@ export class TestHarness {
     const events: MockEventDelegate = new MockEventDelegate();
     const worker: MockWorkerDelegate = new MockWorkerDelegate();
     const runtime: MockRuntimeDelegate = new MockRuntimeDelegate();
-    const delegates: CanvasDelegates = {
+    const delegates: Delegates = {
       storage,
       source,
       access,
@@ -210,7 +210,7 @@ export class TestHarness {
       runtime,
     };
     return {
-      canvas: new LiveCanvas({ id: 'canvas', title: 'Canvas' }, delegates),
+      canvas: new Canvas({ id: 'canvas', title: 'Canvas' }, delegates),
       delegates,
       storage,
       source,
@@ -223,9 +223,9 @@ export class TestHarness {
   public static user(
     id: string | null = 'owner',
     sessionId: string = 'session',
-  ): CanvasUser {
+  ): User {
     const data: UserData = { id, sessionId, username: id, position: null };
-    return new CanvasUser(data);
+    return new User(data);
   }
   public static latestGraph(
     commands: WorkerCommand[],
@@ -274,7 +274,7 @@ export class TestHarness {
     };
   }
   public static physical(): PhysicalGraph {
-    return new CanvasGraph(TestHarness.canvasData().graph).toPhysicalGraph(
+    return new Graph(TestHarness.canvasData().graph).toPhysicalGraph(
       new CanvasViewSettings(),
     );
   }
@@ -290,7 +290,7 @@ export class TestHarness {
     };
   }
   public static setup(): {
-    worker: CanvasPhysicsWorker;
+    worker: PhysicsWorker;
     delegate: MockWorkerDelegate;
     messages: WorkerEvent[];
     errors: unknown[];
@@ -307,7 +307,7 @@ export class TestHarness {
       },
     };
     return {
-      worker: new CanvasPhysicsWorker(delegate, listener),
+      worker: new PhysicsWorker(delegate, listener),
       delegate,
       messages,
       errors,

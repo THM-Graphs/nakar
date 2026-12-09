@@ -22,20 +22,15 @@ npm run format
 die Delegate-Schnittstellen.
 
 ```ts
-import {
-  CanvasUser,
-  LiveCanvas,
-  LoadScenarioAction,
-  type CanvasDelegates,
-} from 'nakar-core';
+import { Canvas, User, LoadScenarioAction, type Delegates } from 'nakar-core';
 
-declare const delegates: CanvasDelegates;
+declare const delegates: Delegates;
 
-const canvas = new LiveCanvas(
+const canvas = new Canvas(
   { id: 'canvas-id', title: 'Untersuchung' },
   delegates,
 );
-const actor = new CanvasUser({
+const actor = new User({
   id: 'user-id',
   sessionId: 'session-id',
   username: 'Name',

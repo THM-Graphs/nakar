@@ -8,7 +8,7 @@ import type { ElementData } from '../graph/ElementData';
 import type { NodeData } from '../graph/NodeData';
 import type { PropertyValue } from '../graph/PropertyValue';
 import type { QueryResult } from './QueryResult';
-import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
+import type { RandomDelegate } from '../runtime/RandomDelegate';
 import type { GraphRequest } from './GraphRequest';
 import type { GraphSourceDelegate } from './GraphSourceDelegate';
 
@@ -19,7 +19,7 @@ export abstract class DatabaseAdapter {
   public constructor(
     protected readonly _source: DatabaseSource,
     protected readonly _queries: GraphSourceDelegate,
-    protected readonly _random: CanvasRandomDelegate,
+    protected readonly _random: RandomDelegate,
   ) {}
 
   protected _node(

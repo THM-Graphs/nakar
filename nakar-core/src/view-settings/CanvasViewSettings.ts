@@ -4,7 +4,7 @@ import type { EdgeData } from '../graph/EdgeData';
 import type { LabelSettings } from './LabelSettings';
 import type { NodeData } from '../graph/NodeData';
 import type { ViewSettingsData } from './ViewSettingsData';
-import { Range } from '../internal/range/Range';
+import { Range } from '../range/Range';
 
 /**
  * References visualization settings and resolves validated node titles, radii and relationship widths.

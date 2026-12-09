@@ -1,4 +1,4 @@
-import type { PhysicsPerformance } from '../internal/physics/PhysicsPerformance';
+import type { PhysicsPerformance } from './PhysicsPerformance';
 import type { Position } from '../graph/Position';
 
 /**

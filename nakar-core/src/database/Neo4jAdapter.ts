@@ -1,8 +1,8 @@
 import { match, P } from 'ts-pattern';
 import { isInt, isNode, isPath, isRelationship } from 'neo4j-driver-core';
 import type { Node, Relationship } from 'neo4j-driver-core';
-import { SMap } from '../internal/map/Map';
-import { SSet } from '../internal/set/Set';
+import { SMap } from '../map/Map';
+import { SSet } from '../set/Set';
 import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,

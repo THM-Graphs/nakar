@@ -1,0 +1,70 @@
+import { TestHarness } from '../testing/TestHarness.test';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { Element } from './Element';
+import { Node } from './Node';
+import { Edge } from './Edge';
+
+import type { NodeData } from './NodeData';
+
+void describe('Element', (): void => {
+  void describe('representationCount', (): void => {
+    void it('counts an individual element as one', (): void => {
+      assert.equal(new Node(TestHarness.node('a')).representationCount(), 1);
+    });
+    void it('counts the represented cluster members', (): void => {
+      assert.equal(
+        new Edge(
+          TestHarness.edge('ab', 'a', 'b', { compressed: ['1', '2'] }),
+        ).representationCount(),
+        2,
+      );
+    });
+  });
+  void describe('toData', (): void => {
+    void it('returns a deep copy', (): void => {
+      const data: NodeData = TestHarness.node('a');
+      const model: Node = new Node(data);
+      model.toData().properties['name'] = 'changed';
+      assert.equal(data.properties['name'], 'a');
+    });
+  });
+  void describe('id', (): void => {
+    void it('returns the canonical ID of the referenced data', (): void => {
+      const element: Element = new Node(TestHarness.node('a'));
+      assert.equal(element.id, 'a');
+    });
+  });
+  void describe('kind', (): void => {
+    void it('dispatches the element kind polymorphically', (): void => {
+      const elements: Element[] = [
+        new Node(TestHarness.node('a')),
+        new Edge(TestHarness.edge('ab')),
+      ];
+      assert.deepEqual(
+        elements.map((element: Element): string => element.kind),
+        ['node', 'edge'],
+      );
+    });
+  });
+  void describe('isCluster', (): void => {
+    void it('identifies an individual element', (): void => {
+      assert.equal(new Node(TestHarness.node('a')).isCluster, false);
+    });
+    void it('identifies a compressed element', (): void => {
+      assert.equal(
+        new Edge(TestHarness.edge('ab', 'a', 'b', { compressed: ['1', '2'] }))
+          .isCluster,
+        true,
+      );
+    });
+  });
+  void describe('constructor', (): void => {
+    void it('retains its initial data and collaborators', (): void => {
+      const data: NodeData = TestHarness.node('a');
+      const element: Element = new Node(data);
+      data.properties['name'] = 'updated';
+      assert.equal(element.toData().properties['name'], 'updated');
+    });
+  });
+});

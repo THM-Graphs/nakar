@@ -1,5 +1,5 @@
-import { CanvasHierarchyLayout } from '../graph/CanvasHierarchyLayout';
-import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
+import { HierarchyLayout } from '../graph/HierarchyLayout';
+import type { PhysicalGraph } from '../physics/physical-graph/PhysicalGraph';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { LayoutAction } from './LayoutAction';
 
@@ -24,7 +24,7 @@ export class HierarchyLayoutAction extends LayoutAction {
     const graph: PhysicalGraph = context.graph.toPhysicalGraph(
       context.settings,
     );
-    await new CanvasHierarchyLayout(graph).layout(this._edgeType);
+    await new HierarchyLayout(graph).layout(this._edgeType);
     for (const node of Object.values(graph.nodes)) {
       if (node != null && !context.grabbedNodeIds.includes(node.id)) {
         context.graph

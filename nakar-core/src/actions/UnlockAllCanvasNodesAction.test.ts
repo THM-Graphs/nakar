@@ -5,8 +5,8 @@ import { describe, it } from 'node:test';
 import { UnlockAllCanvasNodesAction } from './UnlockAllCanvasNodesAction';
 import { CanvasActionContext } from './CanvasActionContext';
 
-import { SMap } from '../internal/map/Map';
-import { SSet } from '../internal/set/Set';
+import { SMap } from '../map/Map';
+import { SSet } from '../set/Set';
 
 void describe('UnlockAllCanvasNodesAction', (): void => {
   void describe('apply', (): void => {

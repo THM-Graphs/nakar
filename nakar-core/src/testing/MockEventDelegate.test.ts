@@ -1,7 +1,7 @@
-import type { CanvasEventDelegate } from '../delegates/CanvasEventDelegate';
+import type { EventDelegate } from '../events/EventDelegate';
 import type { CanvasEvent } from '../events/CanvasEvent';
 
-export class MockEventDelegate implements CanvasEventDelegate {
+export class MockEventDelegate implements EventDelegate {
   public events: CanvasEvent[] = [];
 
   public error: Error | null = null;

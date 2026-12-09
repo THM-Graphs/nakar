@@ -1,5 +1,5 @@
-import type { PhysicsWorkerDelegate } from '../delegates/PhysicsWorkerDelegate';
-import type { PhysicsWorkerListener } from '../delegates/PhysicsWorkerListener';
+import type { PhysicsWorkerDelegate } from '../physics/PhysicsWorkerDelegate';
+import type { PhysicsWorkerListener } from '../physics/PhysicsWorkerListener';
 import type { WorkerCommand } from '../physics/WorkerCommand';
 
 export class MockWorkerDelegate implements PhysicsWorkerDelegate {

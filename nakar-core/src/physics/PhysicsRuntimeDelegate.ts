@@ -1,6 +1,6 @@
-import type { CanvasRuntimeDelegate } from '../delegates/CanvasRuntimeDelegate';
+import type { RuntimeDelegate } from '../runtime/RuntimeDelegate';
 import type { WorkerEvent } from './WorkerEvent';
-import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
+import type { RandomDelegate } from '../runtime/RandomDelegate';
 
 /**
  * Provides the worker-side clock, cancellable timers and outgoing protocol transport.
@@ -8,9 +8,7 @@ import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
  * incoming graph, run and stop commands can be processed between physics batches.
  */
 export interface PhysicsRuntimeDelegate
-  extends
-    CanvasRandomDelegate,
-    Pick<CanvasRuntimeDelegate, 'schedule' | 'cancel'> {
+  extends RandomDelegate, Pick<RuntimeDelegate, 'schedule' | 'cancel'> {
   /**
    * Returns monotonic elapsed time in milliseconds; time must advance during computation.
    * @returns Current clock time in milliseconds.

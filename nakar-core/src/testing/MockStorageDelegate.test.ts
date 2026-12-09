@@ -5,9 +5,9 @@ import type { NoteData } from '../graph/NoteData';
 import type { DatabaseSource } from '../database/DatabaseSource';
 import type { ScenarioData } from '../scenario/ScenarioData';
 import type { ScenarioGroupData } from '../scenario/ScenarioGroupData';
-import type { CanvasStorageDelegate } from '../delegates/CanvasStorageDelegate';
+import type { StorageDelegate } from '../storage/StorageDelegate';
 
-export class MockStorageDelegate implements CanvasStorageDelegate {
+export class MockStorageDelegate implements StorageDelegate {
   public data: CanvasData | null = TestHarness.canvasData();
 
   public sources: DatabaseSource[] = [

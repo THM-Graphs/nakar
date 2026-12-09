@@ -22,10 +22,10 @@ export { ShowShortestPathAction } from './actions/ShowShortestPathAction';
 export { UnlockNodesAction } from './actions/UnlockNodesAction';
 export type { CanvasActionContext } from './actions/CanvasActionContext';
 
-export { LiveCanvas } from './canvas/LiveCanvas';
+export { Canvas } from './canvas/Canvas';
 export { ForbiddenError } from './error/ForbiddenError';
-export { CanvasPhysicsRuntime } from './physics/CanvasPhysicsRuntime';
-export { CanvasUser } from './users/CanvasUser';
+export { PhysicsRuntime } from './physics/PhysicsRuntime';
+export { User } from './users/User';
 export { CanvasViewSettings } from './view-settings/CanvasViewSettings';
 
 export type { CanvasData } from './canvas/CanvasData';
@@ -49,20 +49,20 @@ export type { ScenarioData } from './scenario/ScenarioData';
 export type { ScenarioGroupData } from './scenario/ScenarioGroupData';
 export type { ViewSettingsData } from './view-settings/ViewSettingsData';
 
-export type { CanvasAccessDelegate } from './delegates/CanvasAccessDelegate';
+export type { AccessDelegate } from './users/AccessDelegate';
 export type { UserData } from './users/UserData';
-export type { CanvasDelegates } from './delegates/CanvasDelegates';
-export type { CanvasEventDelegate } from './delegates/CanvasEventDelegate';
-export type { CanvasRuntimeDelegate } from './delegates/CanvasRuntimeDelegate';
-export type { CanvasStorageDelegate } from './delegates/CanvasStorageDelegate';
+export type { Delegates } from './canvas/Delegates';
+export type { EventDelegate } from './events/EventDelegate';
+export type { RuntimeDelegate } from './runtime/RuntimeDelegate';
+export type { StorageDelegate } from './storage/StorageDelegate';
 export type { GraphRequest } from './database/GraphRequest';
 export type {
   CypherRow,
   GraphSourceDelegate,
   SparqlBinding,
 } from './database/GraphSourceDelegate';
-export type { PhysicsWorkerDelegate } from './delegates/PhysicsWorkerDelegate';
-export type { PhysicsWorkerListener } from './delegates/PhysicsWorkerListener';
+export type { PhysicsWorkerDelegate } from './physics/PhysicsWorkerDelegate';
+export type { PhysicsWorkerListener } from './physics/PhysicsWorkerListener';
 export type { PhysicsRuntimeDelegate } from './physics/PhysicsRuntimeDelegate';
 export type { WorkerCommand } from './physics/WorkerCommand';
 export type { WorkerEvent } from './physics/WorkerEvent';

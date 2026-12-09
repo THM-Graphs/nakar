@@ -1,5 +1,5 @@
 import type { Position } from '../graph/Position';
-import type { PhysicsPerformance } from '../internal/physics/PhysicsPerformance';
+import type { PhysicsPerformance } from '../physics/PhysicsPerformance';
 import { CanvasEvent } from './CanvasEvent';
 
 /**

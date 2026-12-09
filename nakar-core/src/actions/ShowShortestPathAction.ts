@@ -1,5 +1,5 @@
 import type { NodeData } from '../graph/NodeData';
-import { SSet } from '../internal/set/Set';
+import { SSet } from '../set/Set';
 import type { CanvasAction } from './CanvasAction';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { SourceAction } from './SourceAction';
