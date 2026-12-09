@@ -20,8 +20,8 @@ npm run format
 
 - Use object-oriented design to encapsulate behavior in classes and interfaces. Do not declare consts or functions.
 - Avoid classes that merely wrap plain data. Declare every property directly
-  on the class and provide a `serialize()` instance method or a static
-  `deserialize()` method as appropriate.
+  on the class.
+- Declare every property or parameter as required. Use T | null when its value may be absent.
 - Keep each declaration in its own file.
 - Use named exports.
 - Define plain data structures with Zod schemas.
