@@ -30,6 +30,11 @@ export { CanvasViewSettings } from './view-settings/CanvasViewSettings';
 
 export type { CanvasData } from './canvas/CanvasData';
 export type { CanvasReference } from './canvas/CanvasReference';
+export type { RenderedCanvasData } from './canvas/RenderedCanvasData';
+export type { RenderedLabelData } from './canvas/RenderedLabelData';
+export type { RenderedEdgeData } from './graph/RenderedEdgeData';
+export type { RenderedEdgeTypeData } from './graph/RenderedEdgeTypeData';
+export type { RenderedNodeData } from './graph/RenderedNodeData';
 export type {
   DatabaseSource,
   NodeConfiguration,

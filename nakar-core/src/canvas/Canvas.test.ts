@@ -9,6 +9,9 @@ import type { HistogramData } from '../graph/HistogramData';
 import type { ParameterData } from '../scenario/ParameterData';
 import type { UserData } from '../users/UserData';
 import type { CanvasData } from './CanvasData';
+import type { RenderedCanvasData } from './RenderedCanvasData';
+import type { RenderedEdgeData } from '../graph/RenderedEdgeData';
+import type { RenderedNodeData } from '../graph/RenderedNodeData';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DeleteElementsAction } from '../actions/DeleteElementsAction';
@@ -136,6 +139,113 @@ void describe('Canvas', (): void => {
         h.canvas.read(TestHarness.user(null)),
         ForbiddenError,
       );
+    });
+  });
+  void describe('getRenderedData', (): void => {
+    void it('derives renderer and inspector values from the authorized snapshot', async (): Promise<void> => {
+      const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
+      const data: CanvasData = TestHarness.canvasData(
+        [
+          TestHarness.node('a', { sourceTitle: 'People' }),
+          TestHarness.node('b'),
+          TestHarness.node('c', {
+            sourceId: 'other',
+            compressed: ['x', 'y'],
+            compressedIds: ['other-x', 'other-y'],
+          }),
+        ],
+        [
+          TestHarness.edge('ba', 'b', 'a', { type: 'FOLLOWS' }),
+          TestHarness.edge('ab'),
+          TestHarness.edge('aa1', 'a', 'a', { compressed: ['r1', 'r2'] }),
+          TestHarness.edge('aa2', 'a', 'a'),
+        ],
+      );
+      data.viewSettings.labels['Person'] = {
+        radius: 55,
+        customRadius: true,
+        colorIndex: 4,
+        titleProperty: '',
+        customTitleProperty: false,
+      };
+      data.viewSettings.edges['KNOWS'] = {
+        width: 3,
+        customWidth: true,
+        colorIndex: 2,
+        customColor: true,
+      };
+      h.storage.data = data;
+      await h.canvas.bootstrap();
+
+      const rendered: RenderedCanvasData = await h.canvas.getRenderedData(
+        TestHarness.user(),
+      );
+      const [a, , cluster]: RenderedNodeData[] = rendered.graph.nodes;
+      assert.equal(a.title, 'a');
+      assert.equal(a.radius, 55);
+      assert.equal(a.inDegree, 4);
+      assert.equal(a.outDegree, 4);
+      assert.equal(a.degree, 8);
+      assert.deepEqual(a.incomingEdges, [
+        { type: 'KNOWS', count: 3, percentage: 0.75 },
+        { type: 'FOLLOWS', count: 1, percentage: 0.25 },
+      ]);
+      assert.deepEqual(a.outgoingEdges, [
+        { type: 'KNOWS', count: 4, percentage: 1 },
+      ]);
+      assert.equal(cluster.isCluster, true);
+      assert.equal(cluster.clusterSize, 2);
+      assert.deepEqual(cluster.incomingEdges, []);
+      assert.deepEqual(
+        rendered.graph.edges.map(
+          (edge: RenderedEdgeData): number => edge.parallelCount,
+        ),
+        [2, 2, 2, 2],
+      );
+      assert.deepEqual(
+        rendered.graph.edges.map(
+          (edge: RenderedEdgeData): number => edge.parallelIndex,
+        ),
+        [2, 1, 0, 1],
+      );
+      const [reverse, , loop]: RenderedEdgeData[] = rendered.graph.edges;
+      assert.equal(reverse.colorIndex, null);
+      assert.equal(loop.isLoop, true);
+      assert.equal(loop.width, 30);
+      assert.equal(loop.colorIndex, 2);
+      assert.equal(loop.clusterSize, 2);
+      assert.deepEqual(rendered.graph.labels, [
+        {
+          label: 'Person',
+          count: 3,
+          colorIndex: 4,
+          sources: [
+            { id: 'source', title: 'People' },
+            { id: 'other', title: null },
+          ],
+        },
+      ]);
+
+      a.position.x = 53;
+      assert.equal(h.canvas.toData().graph.nodes[0].position.x, 0);
+    });
+
+    void it('rejects unauthorized reads and supports an empty graph', async (): Promise<void> => {
+      const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
+      h.storage.data = TestHarness.canvasData([], []);
+      await h.canvas.bootstrap();
+      await assert.rejects(
+        h.canvas.getRenderedData(TestHarness.user(null)),
+        ForbiddenError,
+      );
+
+      const rendered: RenderedCanvasData = await h.canvas.getRenderedData(
+        TestHarness.user(),
+      );
+      assert.deepEqual(rendered.graph, {
+        ...h.canvas.toData().graph,
+        labels: [],
+      });
     });
   });
   void describe('getHistogram', (): void => {

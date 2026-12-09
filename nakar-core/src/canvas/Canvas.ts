@@ -16,6 +16,8 @@ import { SMap } from '../map/Map';
 import { SSet } from '../set/Set';
 import type { UndoWrapperInfo } from '../undo/UndoWrapperInfo';
 import type { CanvasData } from './CanvasData';
+import type { RenderedCanvasData } from './RenderedCanvasData';
+import { RenderedCanvas } from './RenderedCanvas';
 import type { CanvasReference } from './CanvasReference';
 import type { GraphData } from '../graph/GraphData';
 import type { NodeData } from '../graph/NodeData';
@@ -229,6 +231,14 @@ export class Canvas implements PhysicsWorkerListener {
       );
       return snapshot;
     });
+  }
+
+  /**
+   * Returns the authorized graph snapshot with derived renderer and inspector values.
+   * @param user - Trusted identity requesting the operation.
+   */
+  public async getRenderedData(user: User): Promise<RenderedCanvasData> {
+    return new RenderedCanvas(await this.read(user)).toData();
   }
 
   /**
