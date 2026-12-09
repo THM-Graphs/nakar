@@ -1,10 +1,10 @@
 # NAKAR Core
 
-Der Kern verwaltet pro Instanz einen Canvas mit Graph, Szenarien,
-Visualisierung, Sitzungen und Physik. Die einbettende Anwendung stellt
-Berechtigungsprüfung, Persistenz, Abfrageausführung, Ereignisverarbeitung und
-Laufzeitfunktionen über Delegate-Schnittstellen bereit. Damit lässt sich der Kern in Node.js, im
-Browser oder in Electron einbetten.
+For each instance, the core manages a canvas with a graph, scenarios,
+visualization, sessions, and physics. The embedding application provides
+permission checks, persistence, query execution, event handling, and runtime
+functionality through delegate interfaces. This allows the core to be embedded
+in Node.js, a browser, or Electron.
 
 ## Contribution Guide
 
@@ -16,10 +16,16 @@ npm run lint
 npm run format
 ```
 
-## Verwendung
+### Test structure
 
-[`src/index.ts`](./src/index.ts) definiert die öffentliche Schnittstelle für den Canvas, die Aktionen und
-die Delegate-Schnittstellen.
+Use one test file per class and one top-level `describe` block per class. Inside
+that block, add a `describe` block for each public API endpoint, such as a method,
+getter, or constructor. Add one `it()` test for each code path.
+
+## Usage
+
+[`src/index.ts`](./src/index.ts) defines the public interface for the canvas, actions, and
+delegate interfaces.
 
 ```ts
 import { Canvas, User, LoadScenarioAction, type Delegates } from 'nakar-core';
@@ -27,7 +33,7 @@ import { Canvas, User, LoadScenarioAction, type Delegates } from 'nakar-core';
 declare const delegates: Delegates;
 
 const canvas = new Canvas(
-  { id: 'canvas-id', title: 'Untersuchung' },
+  { id: 'canvas-id', title: 'Investigation' },
   delegates,
 );
 const actor = new User({
@@ -43,7 +49,7 @@ try {
   await canvas.execute(actor, new LoadScenarioAction('scenario-id'));
 
   const histogram = await canvas.getHistogram(actor);
-  // Snapshot und Histogramm an die Oberfläche übergeben.
+  // Pass the snapshot and histogram to the UI.
 } finally {
   await canvas.destroy();
 }
