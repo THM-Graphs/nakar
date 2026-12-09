@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { CanvasActionContext } from './CanvasActionContext';
 import { HierarchyLayoutAction } from './HierarchyLayoutAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('HierarchyLayoutAction', (): void => {
   void describe('apply', (): void => {
@@ -17,7 +17,8 @@ void describe('HierarchyLayoutAction', (): void => {
       assert.notDeepEqual(a.position, b.position);
       const grabbed: CanvasActionContext = new CanvasActionContext(
         TestHarness.canvasData(),
-        c.h.storage.room,
+        'canvas',
+        c.h.storage.sources,
         c.h.delegates,
         ['a'],
       );

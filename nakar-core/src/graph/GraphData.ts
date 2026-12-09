@@ -2,7 +2,7 @@ import type { PropertyValue } from './PropertyValue';
 import type { NodeData } from './NodeData';
 import type { EdgeData } from './EdgeData';
 import type { NoteData } from './NoteData';
-import type { ParameterData } from './ParameterData';
+import type { ParameterData } from '../scenario/ParameterData';
 
 /**
  * Contains graph elements, query table, notes and the active scenario parameter state.

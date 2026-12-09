@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { FocusRelationshipTypesAction } from './FocusRelationshipTypesAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('FocusRelationshipTypesAction', (): void => {
   void describe('apply', (): void => {

@@ -11,7 +11,8 @@ void describe('LayoutAction', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const context: CanvasActionContext = new CanvasActionContext(
         TestHarness.canvasData(),
-        h.storage.room,
+        'canvas',
+        h.storage.sources,
         h.delegates,
       );
       const action: LayoutAction = new CircleLayoutAction(['a', 'b'], 100);

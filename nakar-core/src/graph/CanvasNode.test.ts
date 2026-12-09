@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CanvasNode } from './CanvasNode';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from './NodeData';
 
 void describe('CanvasNode', (): void => {
   void describe('kind', (): void => {

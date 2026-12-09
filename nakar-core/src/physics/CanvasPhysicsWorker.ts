@@ -5,7 +5,7 @@ import type { PhysicsWorkerListener } from '../delegates/PhysicsWorkerListener';
 import type { WorkerEvent } from './WorkerEvent';
 import type { PhysicsSimulationRunOptions } from '../internal/physics/PhysicsSimulationRunOptions';
 import { InvalidDataError } from '../error/InvalidDataError';
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 
 /**
  * Owns worker startup and termination, tracks graph revisions and rejects stale or late worker messages.

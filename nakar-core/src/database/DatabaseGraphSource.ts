@@ -1,11 +1,11 @@
 import { match } from 'ts-pattern';
 import type { DatabaseAdapter } from './DatabaseAdapter';
-import type { DatabaseSource } from '../data/DatabaseSource';
-import type { NodeData } from '../data/NodeData';
-import type { QueryResult } from '../data/QueryResult';
+import type { DatabaseSource } from './DatabaseSource';
+import type { NodeData } from '../graph/NodeData';
+import type { QueryResult } from './QueryResult';
 import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
-import type { GraphRequest } from '../delegates/GraphRequest';
-import type { GraphSourceDelegate } from '../delegates/GraphSourceDelegate';
+import type { GraphRequest } from './GraphRequest';
+import type { GraphSourceDelegate } from './GraphSourceDelegate';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { Neo4jAdapter } from './Neo4jAdapter';
 import { RamenAdapter } from './RamenAdapter';

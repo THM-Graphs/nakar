@@ -1,5 +1,5 @@
-import type { EdgeData } from '../data/EdgeData';
-import type { QueryResult } from '../data/QueryResult';
+import type { EdgeData } from '../graph/EdgeData';
+import type { QueryResult } from '../database/QueryResult';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { SourceAction } from './SourceAction';
 

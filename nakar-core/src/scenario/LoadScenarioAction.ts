@@ -1,14 +1,13 @@
 import { NotFoundError } from '../error/NotFoundError';
-import { ForbiddenError } from '../error/ForbiddenError';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { DataRecord } from '../data/DataRecord';
-import type { ParameterData } from '../data/ParameterData';
-import type { Position } from '../data/Position';
-import type { QueryResult } from '../data/QueryResult';
-import type { ScenarioData } from '../data/ScenarioData';
-import { SourceAction } from './SourceAction';
-import type { CanvasAction } from './CanvasAction';
-import type { CanvasActionContext } from './CanvasActionContext';
+import { DataRecord } from '../internal/map/DataRecord';
+import type { ParameterData } from './ParameterData';
+import type { Position } from '../graph/Position';
+import type { QueryResult } from '../database/QueryResult';
+import type { ScenarioData } from './ScenarioData';
+import { SourceAction } from '../actions/SourceAction';
+import type { CanvasAction } from '../actions/CanvasAction';
+import type { CanvasActionContext } from '../actions/CanvasActionContext';
 import { ScenarioActionFactory } from './ScenarioActionFactory';
 
 /**
@@ -55,10 +54,10 @@ export class LoadScenarioAction extends SourceAction {
     if (id === null) {
       throw new NotFoundError('No scenario to reload.');
     }
-    const scenario: ScenarioData =
-      await context.delegates.storage.getScenario(id);
-    if (scenario.projectId !== context.room.projectId) {
-      throw new ForbiddenError('Scenario does not belong to the project.');
+    const scenario: ScenarioData | null =
+      await context.delegates.storage.getScenario(context.canvasId, id);
+    if (scenario?.id !== id) {
+      throw new NotFoundError('Scenario is unavailable to this canvas.');
     }
     if (scenario.queries.length === 0) {
       throw new NotFoundError('Scenario has no queries.');

@@ -14,7 +14,7 @@ export { FocusRelationshipTypesAction } from './actions/FocusRelationshipTypesAc
 export { ForceDirectedLayoutAction } from './actions/ForceDirectedLayoutAction';
 export { HierarchyLayoutAction } from './actions/HierarchyLayoutAction';
 export { LoadNodeAction } from './actions/LoadNodeAction';
-export { LoadScenarioAction } from './actions/LoadScenarioAction';
+export { LoadScenarioAction } from './scenario/LoadScenarioAction';
 export { RemoveDanglingNodesAction } from './actions/RemoveDanglingNodesAction';
 export { RunQueryAction } from './actions/RunQueryAction';
 export { SetViewSettingsAction } from './actions/SetViewSettingsAction';
@@ -23,54 +23,46 @@ export { UnlockNodesAction } from './actions/UnlockNodesAction';
 export type { CanvasActionContext } from './actions/CanvasActionContext';
 
 export { LiveCanvas } from './canvas/LiveCanvas';
-export { RoomCanvasManager } from './canvas/RoomCanvasManager';
+export { ForbiddenError } from './error/ForbiddenError';
 export { CanvasPhysicsRuntime } from './physics/CanvasPhysicsRuntime';
+export { CanvasUser } from './users/CanvasUser';
 export { CanvasViewSettings } from './view-settings/CanvasViewSettings';
-export { AuthenticatedCanvasUser } from './users/AuthenticatedCanvasUser';
-export { GuestCanvasUser } from './users/GuestCanvasUser';
-export { RootUser } from './users/RootUser';
 
-export type { CanvasData } from './data/CanvasData';
-export type { CanvasReference } from './data/CanvasReference';
+export type { CanvasData } from './canvas/CanvasData';
+export type { CanvasReference } from './canvas/CanvasReference';
 export type {
   DatabaseSource,
   NodeConfiguration,
   RamenEdgeTitleRule,
-} from './data/DatabaseSource';
+} from './database/DatabaseSource';
 export type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
   ExpansionPreviewEntry,
-} from './data/DatabaseSearch';
-export type {
-  DatabaseConnectionInput,
-  ProjectConfiguration,
-  ProjectConfigurationChange,
-} from './data/ProjectConfiguration';
-export type { RoomData } from './data/RoomData';
-export type { GraphData } from './data/GraphData';
-export type { MergeData } from './data/MergeData';
-export type { NodeData } from './data/NodeData';
-export type { EdgeData } from './data/EdgeData';
-export type { QueryResult } from './data/QueryResult';
-export type { ScenarioData } from './data/ScenarioData';
-export type { ScenarioGroupData } from './data/ScenarioGroupData';
-export type { ViewSettingsData } from './data/ViewSettingsData';
+} from './database/DatabaseSearch';
+export type { GraphData } from './graph/GraphData';
+export type { MergeData } from './graph/MergeData';
+export type { NodeData } from './graph/NodeData';
+export type { EdgeData } from './graph/EdgeData';
+export type { QueryResult } from './database/QueryResult';
+export type { ScenarioData } from './scenario/ScenarioData';
+export type { ScenarioGroupData } from './scenario/ScenarioGroupData';
+export type { ViewSettingsData } from './view-settings/ViewSettingsData';
 
+export type { CanvasAccessDelegate } from './delegates/CanvasAccessDelegate';
+export type { UserData } from './users/UserData';
 export type { CanvasDelegates } from './delegates/CanvasDelegates';
 export type { CanvasEventDelegate } from './delegates/CanvasEventDelegate';
-export type { CanvasRoomDelegate } from './delegates/CanvasRoomDelegate';
 export type { CanvasRuntimeDelegate } from './delegates/CanvasRuntimeDelegate';
 export type { CanvasStorageDelegate } from './delegates/CanvasStorageDelegate';
-export type { GraphRequest } from './delegates/GraphRequest';
+export type { GraphRequest } from './database/GraphRequest';
 export type {
   CypherRow,
   GraphSourceDelegate,
   SparqlBinding,
-} from './delegates/GraphSourceDelegate';
+} from './database/GraphSourceDelegate';
 export type { PhysicsWorkerDelegate } from './delegates/PhysicsWorkerDelegate';
 export type { PhysicsWorkerListener } from './delegates/PhysicsWorkerListener';
-export type { RoomTransaction } from './delegates/RoomTransaction';
 export type { PhysicsRuntimeDelegate } from './physics/PhysicsRuntimeDelegate';
 export type { WorkerCommand } from './physics/WorkerCommand';
 export type { WorkerEvent } from './physics/WorkerEvent';

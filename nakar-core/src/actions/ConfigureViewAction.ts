@@ -1,5 +1,5 @@
 import { match } from 'ts-pattern';
-import type { ScenarioActionData } from '../data/ScenarioActionData';
+import type { ScenarioActionData } from '../scenario/ScenarioActionData';
 import { CanvasAction } from './CanvasAction';
 import type { CanvasActionContext } from './CanvasActionContext';
 

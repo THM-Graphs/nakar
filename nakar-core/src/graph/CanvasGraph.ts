@@ -1,12 +1,12 @@
 import { NotFoundError } from '../error/NotFoundError';
-import { DataRecord } from '../data/DataRecord';
+import { DataRecord } from '../internal/map/DataRecord';
 import { SSet } from '../internal/set/Set';
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
-import type { EdgeData } from '../data/EdgeData';
-import type { GraphData } from '../data/GraphData';
-import type { MergeData } from '../data/MergeData';
-import type { NodeData } from '../data/NodeData';
-import type { QueryResult } from '../data/QueryResult';
+import type { EdgeData } from './EdgeData';
+import type { GraphData } from './GraphData';
+import type { MergeData } from './MergeData';
+import type { NodeData } from './NodeData';
+import type { QueryResult } from '../database/QueryResult';
 import { CanvasEdge } from './CanvasEdge';
 import { CanvasNode } from './CanvasNode';
 import type { CanvasViewSettings } from '../view-settings/CanvasViewSettings';

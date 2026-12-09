@@ -8,7 +8,6 @@ import { CanvasPresenceEvent } from './CanvasPresenceEvent';
 import { CanvasProgressEvent } from './CanvasProgressEvent';
 import { CanvasErrorEvent } from './CanvasErrorEvent';
 import { CanvasPhysicsEvent } from './CanvasPhysicsEvent';
-import { CanvasRoomEvent } from './CanvasRoomEvent';
 import { CanvasLimitEvent } from './CanvasLimitEvent';
 import { CanvasLifecycleEvent } from './CanvasLifecycleEvent';
 
@@ -41,11 +40,6 @@ const events: { name: string; event: CanvasEvent; type: string }[] = [
     name: 'CanvasPhysicsEvent',
     event: new CanvasPhysicsEvent('canvas', {}, null),
     type: 'physics',
-  },
-  {
-    name: 'CanvasRoomEvent',
-    event: new CanvasRoomEvent('canvas', []),
-    type: 'room',
   },
   {
     name: 'CanvasLimitEvent',

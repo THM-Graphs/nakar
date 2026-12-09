@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { RunQueryAction } from './RunQueryAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('RunQueryAction', (): void => {
   void describe('apply', (): void => {

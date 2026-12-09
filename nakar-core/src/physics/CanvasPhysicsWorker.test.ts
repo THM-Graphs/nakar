@@ -1,4 +1,4 @@
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 import { threadId } from 'node:worker_threads';
 import { NodeWorkerDelegate } from '../testing/NodeWorkerDelegate.test';
 import { CanvasPhysicsEvent } from '../events/CanvasPhysicsEvent';
@@ -54,7 +54,7 @@ void describe('CanvasPhysicsWorker', (): void => {
       const worker: NodeWorkerDelegate = new NodeWorkerDelegate();
       h.delegates.worker = worker;
       const canvas: LiveCanvas = new LiveCanvas(
-        { id: 'canvas', roomId: 'room', title: null },
+        { id: 'canvas', title: null },
         h.delegates,
       );
       try {
@@ -257,7 +257,7 @@ void describe('CanvasPhysicsWorker', (): void => {
         const worker: NodeWorkerDelegate = new NodeWorkerDelegate();
         h.delegates.worker = worker;
         const canvas: LiveCanvas = new LiveCanvas(
-          { id: 'canvas', roomId: 'room', title: null },
+          { id: 'canvas', title: null },
           h.delegates,
         );
         let complete: (() => void) | null = null;

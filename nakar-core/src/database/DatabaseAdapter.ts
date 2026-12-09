@@ -1,16 +1,16 @@
-import type { DatabaseSource } from '../data/DatabaseSource';
+import type { DatabaseSource } from './DatabaseSource';
 import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
-} from '../data/DatabaseSearch';
-import type { EdgeData } from '../data/EdgeData';
-import type { ElementData } from '../data/ElementData';
-import type { NodeData } from '../data/NodeData';
-import type { PropertyValue } from '../data/PropertyValue';
-import type { QueryResult } from '../data/QueryResult';
+} from './DatabaseSearch';
+import type { EdgeData } from '../graph/EdgeData';
+import type { ElementData } from '../graph/ElementData';
+import type { NodeData } from '../graph/NodeData';
+import type { PropertyValue } from '../graph/PropertyValue';
+import type { QueryResult } from './QueryResult';
 import type { CanvasRandomDelegate } from '../delegates/CanvasRandomDelegate';
-import type { GraphRequest } from '../delegates/GraphRequest';
-import type { GraphSourceDelegate } from '../delegates/GraphSourceDelegate';
+import type { GraphRequest } from './GraphRequest';
+import type { GraphSourceDelegate } from './GraphSourceDelegate';
 
 export const graphLimit: number = 5000;
 export const previewLimit: number = 300;

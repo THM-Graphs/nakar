@@ -1,4 +1,4 @@
-import type { QueryResult } from '../data/QueryResult';
+import type { QueryResult } from '../database/QueryResult';
 import type { CanvasAction } from './CanvasAction';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { SourceAction } from './SourceAction';

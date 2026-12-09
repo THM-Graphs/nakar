@@ -1,17 +1,17 @@
 import { NotFoundError } from '../error/NotFoundError';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { TestHarness } from '../testing/TestHarness.test';
-import type { QueryResult } from '../data/QueryResult';
+import type { QueryResult } from '../database/QueryResult';
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CanvasGraph } from './CanvasGraph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 
-import type { EdgeData } from '../data/EdgeData';
-import type { GraphData } from '../data/GraphData';
-import type { MergeData } from '../data/MergeData';
-import type { NodeData } from '../data/NodeData';
+import type { EdgeData } from './EdgeData';
+import type { GraphData } from './GraphData';
+import type { MergeData } from './MergeData';
+import type { NodeData } from './NodeData';
 
 void describe('CanvasGraph', (): void => {
   void describe('toData', (): void => {

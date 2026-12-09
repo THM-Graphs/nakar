@@ -1,5 +1,5 @@
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 
 /**
  * Defines structured-cloneable commands sent from the canvas owner to its physics worker.

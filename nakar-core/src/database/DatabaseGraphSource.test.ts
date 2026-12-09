@@ -3,27 +3,25 @@ import { test } from 'node:test';
 import type { Quad, NamedNode } from '@rdfjs/types';
 import { Node, Relationship, int } from 'neo4j-driver';
 import { DataFactory } from 'rdf-data-factory';
-import type { DatabaseSource } from '../data/DatabaseSource';
+import type { DatabaseSource } from './DatabaseSource';
 import type {
   CypherRow,
   GraphSourceDelegate,
   SparqlBinding,
-} from '../delegates/GraphSourceDelegate';
-import type { GraphRequest } from '../delegates/GraphRequest';
+} from './GraphSourceDelegate';
+import type { GraphRequest } from './GraphRequest';
 import { RunQueryAction } from '../actions/RunQueryAction';
 import { TestHarness } from '../testing/TestHarness.test';
-import type { QueryResult } from '../data/QueryResult';
-import type { GraphData } from '../data/GraphData';
+import type { QueryResult } from './QueryResult';
+import type { GraphData } from '../graph/GraphData';
 import { DatabaseGraphSource } from './DatabaseGraphSource';
-import type { CanvasData } from '../data/CanvasData';
-import type { NodeData } from '../data/NodeData';
+import type { CanvasData } from '../canvas/CanvasData';
+import type { NodeData } from '../graph/NodeData';
 import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
-} from '../data/DatabaseSearch';
-import type { ProjectConfigurationChange } from '../data/ProjectConfiguration';
+} from './DatabaseSearch';
 import { ForbiddenError } from '../error/ForbiddenError';
-import { InvalidDataError } from '../error/InvalidDataError';
 
 async function* rows<T>(...values: T[]): AsyncIterable<T> {
   await Promise.resolve();
@@ -107,7 +105,7 @@ void test('builds Cypher expansion and normalizes raw Neo4j values', async (): P
 void test('publishes RAMEN virtual edges through the live canvas and preserves unmatched annotations', async (): Promise<void> => {
   const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
   const cypherParameters: Readonly<Record<string, unknown>>[] = [];
-  h.storage.room.sources = [
+  h.storage.sources = [
     {
       id: 'source',
       type: 'ramen',
@@ -184,7 +182,7 @@ void test('publishes RAMEN virtual edges through the live canvas and preserves u
       properties: { type: 'part', caption: 'part of' },
     });
     const restored: QueryResult = await DatabaseGraphSource.execute(
-      h.storage.room.sources[0],
+      h.storage.sources[0],
       { type: 'relationships', nativeIds: [graph.edges[0].nativeId] },
       h.delegates.source,
       h.runtime,
@@ -312,7 +310,7 @@ void test('searches and previews Neo4j through raw queries and applies source li
       },
     ],
   };
-  h.storage.room.sources = [source];
+  h.storage.sources = [source];
   h.delegates.source = delegate({
     executeCypher: (
       id: string,
@@ -462,29 +460,14 @@ void test('Wikidata resolves Q-ID search hits and preserves predicate identifier
   ]);
 });
 
-void test('delegates authorized project configuration writes and refreshes the current node links', async (): Promise<void> => {
+void test('refreshes node links from the current canvas source configuration when read', async (): Promise<void> => {
   const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
   const data: CanvasData = TestHarness.canvasData();
   data.graph.nodes[0].properties['slug'] = 'A/B';
   h.storage.data = data;
-  const changes: ProjectConfigurationChange[] = [];
-  h.delegates.storage.configureProject = (
-    projectId: string,
-    change: ProjectConfigurationChange,
-  ): Promise<void> => {
-    assert.equal(projectId, 'project');
-    changes.push(change);
-    if (change.type === 'setNodeConfigurations') {
-      h.storage.room.sources[0].nodeConfigurations = change.configurations;
-    }
-    return Promise.resolve();
-  };
   await h.canvas.bootstrap();
-  const actor: ReturnType<typeof TestHarness.user> = TestHarness.user();
-  const change: ProjectConfigurationChange = {
-    type: 'setNodeConfigurations',
-    sourceId: 'source',
-    configurations: [
+  try {
+    h.storage.sources[0].nodeConfigurations = [
       {
         type: 'link',
         label: data.graph.nodes[0].labels[0],
@@ -492,31 +475,9 @@ void test('delegates authorized project configuration writes and refreshes the c
         linkTemplate: 'https://example.test/{{value}}',
         urlEncode: true,
       },
-    ],
-  };
-  try {
-    await assert.rejects(
-      h.canvas.configureProject(TestHarness.user('outsider'), change),
-      ForbiddenError,
-    );
-    await assert.rejects(
-      h.canvas.configureProject(actor, {
-        type: 'setRamenEdgeTitleRules',
-        sourceId: 'source',
-        rules: [],
-      }),
-      InvalidDataError,
-    );
-    await assert.rejects(
-      h.canvas.configureProject(actor, { ...change, sourceId: 'foreign' }),
-      ForbiddenError,
-    );
-    assert.deepEqual(changes, []);
-    await h.canvas.configureProject(actor, change);
-    assert.deepEqual(changes, [change]);
-    assert.notEqual(changes[0], change);
+    ];
     assert.equal(
-      (await h.canvas.read(actor)).graph.nodes[0].url,
+      (await h.canvas.read(TestHarness.user())).graph.nodes[0].url,
       'https://example.test/A%2FB',
     );
   } finally {

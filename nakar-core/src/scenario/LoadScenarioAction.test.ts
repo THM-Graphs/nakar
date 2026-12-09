@@ -1,12 +1,11 @@
 import { NotFoundError } from '../error/NotFoundError';
-import { ForbiddenError } from '../error/ForbiddenError';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LoadScenarioAction } from './LoadScenarioAction';
-import type { GraphRequest } from '../delegates/GraphRequest';
+import type { GraphRequest } from '../database/GraphRequest';
 
 void describe('LoadScenarioAction', (): void => {
   void describe('apply', (): void => {
@@ -200,12 +199,27 @@ void describe('LoadScenarioAction', (): void => {
         NotFoundError,
       );
     });
-    void it('rejects a scenario from another project', async (): Promise<void> => {
+    void it('rejects a scenario whose identity differs from the requested one', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
-      c.h.storage.scenario.projectId = 'foreign';
+      c.h.storage.scenario.id = 'foreign';
       await assert.rejects(
         new LoadScenarioAction('scenario').apply(c.context),
-        ForbiddenError,
+        NotFoundError,
+      );
+    });
+    void it('requests a scenario for the current canvas and rejects an unavailable definition', async (): Promise<void> => {
+      const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
+      c.h.delegates.storage.getScenario = (
+        canvasId: string,
+        scenarioId: string,
+      ): Promise<null> => {
+        assert.equal(canvasId, 'canvas');
+        assert.equal(scenarioId, 'scenario');
+        return Promise.resolve(null);
+      };
+      await assert.rejects(
+        new LoadScenarioAction('scenario').apply(c.context),
+        NotFoundError,
       );
     });
     void it('rejects a scenario with no queries', async (): Promise<void> => {

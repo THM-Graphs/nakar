@@ -1,4 +1,4 @@
-import type { ElementData } from '../data/ElementData';
+import type { ElementData } from './ElementData';
 
 /**
  * References a node or relationship data object and exposes shared identity, cluster and snapshot behavior.

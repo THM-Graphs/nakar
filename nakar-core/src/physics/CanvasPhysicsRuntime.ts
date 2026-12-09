@@ -1,9 +1,9 @@
 import { match } from 'ts-pattern';
 import { InvalidStateError } from '../error/InvalidStateError';
 import { InvalidDataError } from '../error/InvalidDataError';
-import { DataRecord } from '../data/DataRecord';
+import { DataRecord } from '../internal/map/DataRecord';
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 import { CanvasPhysicsSimulation } from './CanvasPhysicsSimulation';
 import type { WorkerCommand } from './WorkerCommand';
 import type { PhysicsRuntimeDelegate } from './PhysicsRuntimeDelegate';

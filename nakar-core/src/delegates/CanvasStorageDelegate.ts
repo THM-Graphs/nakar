@@ -1,14 +1,10 @@
-import type { CanvasData } from '../data/CanvasData';
-import type { GraphData } from '../data/GraphData';
-import type { MergeData } from '../data/MergeData';
-import type { NoteData } from '../data/NoteData';
-import type { RoomData } from '../data/RoomData';
-import type { ScenarioData } from '../data/ScenarioData';
-import type { ScenarioGroupData } from '../data/ScenarioGroupData';
-import type {
-  DatabaseConnectionInput,
-  ProjectConfigurationChange,
-} from '../data/ProjectConfiguration';
+import type { CanvasData } from '../canvas/CanvasData';
+import type { GraphData } from '../graph/GraphData';
+import type { MergeData } from '../graph/MergeData';
+import type { NoteData } from '../graph/NoteData';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import type { ScenarioData } from '../scenario/ScenarioData';
+import type { ScenarioGroupData } from '../scenario/ScenarioGroupData';
 
 /**
  * Loads and stores normalized domain data without exposing persistence-specific APIs to the canvas.
@@ -34,11 +30,11 @@ export interface CanvasStorageDelegate {
   save(canvasId: string, data: CanvasData): Promise<void>;
 
   /**
-   * Returns the current authorization and graph-source configuration for the canvas room.
+   * Returns the current graph sources available to this canvas.
    * @param canvasId - Canonical identity of the canvas.
-   * @returns Current room visibility, project membership and permitted source IDs.
+   * @returns Only sources the host has made available to the requested canvas.
    */
-  getRoom(canvasId: string): Promise<RoomData>;
+  getSources(canvasId: string): Promise<DatabaseSource[]>;
 
   /**
    * Returns notes relevant to the supplied graph.
@@ -49,38 +45,20 @@ export interface CanvasStorageDelegate {
   getNotes(canvasId: string, graph: GraphData): Promise<NoteData[]>;
 
   /**
-   * Returns the scenario groups offered by the requested project.
-   * @param projectId - Identity of the project owning the room or scenario.
-   * @returns Detached scenario groups belonging to the requested project.
+   * Returns the scenario groups available to this canvas.
    */
-  getScenarioGroups(projectId: string): Promise<ScenarioGroupData[]>;
+  getScenarioGroups(canvasId: string): Promise<ScenarioGroupData[]>;
 
   /**
-   * Returns the cross-source property-linking rules for the requested project.
-   * @param projectId - Identity of the project owning the room or scenario.
-   * @returns Detached cross-source property-linking rules for the project.
+   * Returns the cross-source property-linking rules for this canvas.
    */
-  getMergeRules(projectId: string): Promise<MergeData[]>;
+  getMergeRules(canvasId: string): Promise<MergeData[]>;
 
   /**
-   * Returns the normalized scenario definition for the requested identity.
-   * @param scenarioId - Scenario identity; null selects the currently active scenario where supported.
-   * @returns A detached scenario definition.
+   * Returns a detached scenario definition, or null if it is unavailable to this canvas.
    */
-  getScenario(scenarioId: string): Promise<ScenarioData>;
-
-  /**
-   * Atomically persists an authorized change. Existing entity IDs and all referenced
-   * entities must belong to projectId. An upsert must never move a foreign entity.
-   */
-  configureProject?(
-    projectId: string,
-    change: ProjectConfigurationChange,
-  ): Promise<void>;
-
-  /** Loads editable connection settings for a project source without secrets. */
-  getDatabaseConnectionConfiguration?(
-    projectId: string,
-    sourceId: string,
-  ): Promise<Omit<DatabaseConnectionInput, 'password'> | null>;
+  getScenario(
+    canvasId: string,
+    scenarioId: string,
+  ): Promise<ScenarioData | null>;
 }

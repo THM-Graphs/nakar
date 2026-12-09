@@ -1,9 +1,9 @@
 import { InvalidDataError } from '../error/InvalidDataError';
-import type { EdgeSettings } from '../data/EdgeSettings';
-import type { EdgeData } from '../data/EdgeData';
-import type { LabelSettings } from '../data/LabelSettings';
-import type { NodeData } from '../data/NodeData';
-import type { ViewSettingsData } from '../data/ViewSettingsData';
+import type { EdgeSettings } from './EdgeSettings';
+import type { EdgeData } from '../graph/EdgeData';
+import type { LabelSettings } from './LabelSettings';
+import type { NodeData } from '../graph/NodeData';
+import type { ViewSettingsData } from './ViewSettingsData';
 import { Range } from '../internal/range/Range';
 
 /**

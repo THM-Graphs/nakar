@@ -2,16 +2,16 @@ import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
   ExpansionPreviewEntry,
-} from '../data/DatabaseSearch';
+} from './DatabaseSearch';
 import type { Term } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
 import { SMap } from '../internal/map/Map';
 import { SSet } from '../internal/set/Set';
-import type { EdgeData } from '../data/EdgeData';
-import type { NodeData } from '../data/NodeData';
-import type { QueryResult } from '../data/QueryResult';
-import type { GraphRequest } from '../delegates/GraphRequest';
-import type { SparqlBinding } from '../delegates/GraphSourceDelegate';
+import type { EdgeData } from '../graph/EdgeData';
+import type { NodeData } from '../graph/NodeData';
+import type { QueryResult } from './QueryResult';
+import type { GraphRequest } from './GraphRequest';
+import type { SparqlBinding } from './GraphSourceDelegate';
 import { SparqlAdapter } from './SparqlAdapter';
 
 export class WikidataAdapter extends SparqlAdapter {

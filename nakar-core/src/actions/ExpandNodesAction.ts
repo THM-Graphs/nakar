@@ -1,6 +1,6 @@
-import type { NodeData } from '../data/NodeData';
-import type { QueryResult } from '../data/QueryResult';
-import type { Position } from '../data/Position';
+import type { NodeData } from '../graph/NodeData';
+import type { QueryResult } from '../database/QueryResult';
+import type { Position } from '../graph/Position';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { SourceAction } from './SourceAction';
 

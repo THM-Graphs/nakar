@@ -1,6 +1,6 @@
 import type { Position } from './Position';
 import type { ElementData } from './ElementData';
-import type { ScenarioGroupData } from './ScenarioGroupData';
+import type { ScenarioGroupData } from '../scenario/ScenarioGroupData';
 
 /**
  * Describes a canvas node, its layout state and the associated notes and scenarios.

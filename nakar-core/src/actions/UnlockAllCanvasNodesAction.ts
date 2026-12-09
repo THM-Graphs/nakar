@@ -1,4 +1,4 @@
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 import type { SMap } from '../internal/map/Map';
 import type { SSet } from '../internal/set/Set';
 import type { CanvasActionContext } from './CanvasActionContext';

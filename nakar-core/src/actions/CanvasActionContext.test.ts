@@ -1,10 +1,10 @@
 import { InvalidDataError } from '../error/InvalidDataError';
 import { ForbiddenError } from '../error/ForbiddenError';
 import { TestHarness } from '../testing/TestHarness.test';
-import type { GraphRequest } from '../delegates/GraphRequest';
-import type { QueryResult } from '../data/QueryResult';
-import type { NodeData } from '../data/NodeData';
-import type { Position } from '../data/Position';
+import type { GraphRequest } from '../database/GraphRequest';
+import type { QueryResult } from '../database/QueryResult';
+import type { NodeData } from '../graph/NodeData';
+import type { Position } from '../graph/Position';
 import { NotFoundError } from '../error/NotFoundError';
 
 import assert from 'node:assert/strict';
@@ -130,7 +130,7 @@ void describe('CanvasActionContext', (): void => {
         request: { type: 'node', nativeIds: ['a'] },
       });
     });
-    void it('rejects sources outside the project before calling the delegate', async (): Promise<void> => {
+    void it('rejects sources unavailable to the canvas before calling the delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         c.context.request('foreign', { type: 'node', nativeIds: [] }),

@@ -1,6 +1,6 @@
 import type { CanvasStorageDelegate } from './CanvasStorageDelegate';
-import type { GraphSourceDelegate } from './GraphSourceDelegate';
-import type { CanvasRoomDelegate } from './CanvasRoomDelegate';
+import type { GraphSourceDelegate } from '../database/GraphSourceDelegate';
+import type { CanvasAccessDelegate } from './CanvasAccessDelegate';
 import type { CanvasEventDelegate } from './CanvasEventDelegate';
 import type { PhysicsWorkerDelegate } from './PhysicsWorkerDelegate';
 import type { CanvasRuntimeDelegate } from './CanvasRuntimeDelegate';
@@ -20,9 +20,9 @@ export interface CanvasDelegates {
   source: GraphSourceDelegate;
 
   /**
-   * Host boundary for atomic room-canvas transactions.
+   * Host boundary checking whether a trusted identity may use this canvas.
    */
-  room: CanvasRoomDelegate;
+  access: CanvasAccessDelegate;
 
   /**
    * Host boundary receiving polymorphic domain events.

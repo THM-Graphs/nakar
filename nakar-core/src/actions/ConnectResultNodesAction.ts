@@ -1,5 +1,5 @@
-import type { NodeData } from '../data/NodeData';
-import type { QueryResult } from '../data/QueryResult';
+import type { NodeData } from '../graph/NodeData';
+import type { QueryResult } from '../database/QueryResult';
 import { SSet } from '../internal/set/Set';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { SourceAction } from './SourceAction';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MockSourceAction } from '../testing/MockSourceAction.test';
 import { CanvasActionContext } from './CanvasActionContext';
-import type { EdgeData } from '../data/EdgeData';
+import type { EdgeData } from '../graph/EdgeData';
 
 void describe('SourceAction', (): void => {
   void describe('add', (): void => {
@@ -59,7 +59,8 @@ void describe('SourceAction', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const context: CanvasActionContext = new CanvasActionContext(
         TestHarness.canvasData([], []),
-        h.storage.room,
+        'canvas',
+        h.storage.sources,
         h.delegates,
       );
       new MockSourceAction(
@@ -82,7 +83,8 @@ void describe('SourceAction', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const context: CanvasActionContext = new CanvasActionContext(
         TestHarness.canvasData([], []),
-        h.storage.room,
+        'canvas',
+        h.storage.sources,
         h.delegates,
       );
       new MockSourceAction(

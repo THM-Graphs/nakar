@@ -1,4 +1,4 @@
-import type { Position } from './Position';
+import type { Position } from '../graph/Position';
 
 /**
  * Contains an adapter-authenticated identity, a unique session ID and an optional cursor position.

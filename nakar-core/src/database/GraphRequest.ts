@@ -1,5 +1,5 @@
-import type { QueryData } from '../data/QueryData';
-import type { ParameterData } from '../data/ParameterData';
+import type { QueryData } from './QueryData';
+import type { ParameterData } from '../scenario/ParameterData';
 
 /**
  * Describes a normalized source operation, including source-native IDs and optional expansion limits.

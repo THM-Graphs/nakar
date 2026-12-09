@@ -1,7 +1,7 @@
 import { CanvasError } from './CanvasError';
 
 /**
- * Reports that an identity lacks the permission, session or project membership required by an operation.
+ * Reports missing authorization, session ownership or source access.
  */
 export class ForbiddenError extends CanvasError {
   /**

@@ -7,7 +7,7 @@ import { CanvasGraph } from './CanvasGraph';
 import { CanvasHistogram } from './CanvasHistogram';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 
-import type { GraphData } from '../data/GraphData';
+import type { GraphData } from './GraphData';
 
 void describe('CanvasHistogram', (): void => {
   void describe('toData', (): void => {

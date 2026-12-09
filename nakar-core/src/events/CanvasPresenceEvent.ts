@@ -1,4 +1,4 @@
-import type { UserData } from '../data/UserData';
+import type { UserData } from '../users/UserData';
 import { CanvasEvent } from './CanvasEvent';
 
 /**

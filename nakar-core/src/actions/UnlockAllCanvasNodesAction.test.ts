@@ -1,5 +1,5 @@
 import { TestHarness } from '../testing/TestHarness.test';
-import type { CanvasData } from '../data/CanvasData';
+import type { CanvasData } from '../canvas/CanvasData';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { UnlockAllCanvasNodesAction } from './UnlockAllCanvasNodesAction';
@@ -18,7 +18,8 @@ void describe('UnlockAllCanvasNodesAction', (): void => {
       ]);
       const context: CanvasActionContext = new CanvasActionContext(
         data,
-        h.storage.room,
+        'canvas',
+        h.storage.sources,
         h.delegates,
       );
       new UnlockAllCanvasNodesAction(

@@ -1,16 +1,16 @@
 import { match } from 'ts-pattern';
 import { InvalidDataError } from '../error/InvalidDataError';
-import type { LayoutData } from '../data/LayoutData';
-import type { ScenarioActionData } from '../data/ScenarioActionData';
-import { CompressNodesAction } from './CompressNodesAction';
-import { CompressRelationshipsAction } from './CompressRelationshipsAction';
-import { CircleLayoutAction } from './CircleLayoutAction';
-import { ForceDirectedLayoutAction } from './ForceDirectedLayoutAction';
-import { HierarchyLayoutAction } from './HierarchyLayoutAction';
-import { ConfigureViewAction } from './ConfigureViewAction';
-import { SetViewSettingsAction } from './SetViewSettingsAction';
-import { ConnectResultNodesAction } from './ConnectResultNodesAction';
-import type { CanvasAction } from './CanvasAction';
+import type { LayoutData } from './LayoutData';
+import type { ScenarioActionData } from './ScenarioActionData';
+import { CompressNodesAction } from '../actions/CompressNodesAction';
+import { CompressRelationshipsAction } from '../actions/CompressRelationshipsAction';
+import { CircleLayoutAction } from '../actions/CircleLayoutAction';
+import { ForceDirectedLayoutAction } from '../actions/ForceDirectedLayoutAction';
+import { HierarchyLayoutAction } from '../actions/HierarchyLayoutAction';
+import { ConfigureViewAction } from '../actions/ConfigureViewAction';
+import { SetViewSettingsAction } from '../actions/SetViewSettingsAction';
+import { ConnectResultNodesAction } from '../actions/ConnectResultNodesAction';
+import type { CanvasAction } from '../actions/CanvasAction';
 
 /**
  * Creates concrete polymorphic canvas actions from serialized scenario instructions.

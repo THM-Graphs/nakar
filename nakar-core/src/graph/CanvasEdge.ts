@@ -1,4 +1,4 @@
-import type { EdgeData } from '../data/EdgeData';
+import type { EdgeData } from './EdgeData';
 import { CanvasElement } from './CanvasElement';
 
 /**

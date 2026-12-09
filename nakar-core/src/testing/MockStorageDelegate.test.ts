@@ -1,26 +1,19 @@
 import { TestHarness } from './TestHarness.test';
-import type { CanvasData } from '../data/CanvasData';
-import type { MergeData } from '../data/MergeData';
-import type { NoteData } from '../data/NoteData';
-import type { RoomData } from '../data/RoomData';
-import type { ScenarioData } from '../data/ScenarioData';
-import type { ScenarioGroupData } from '../data/ScenarioGroupData';
+import type { CanvasData } from '../canvas/CanvasData';
+import type { MergeData } from '../graph/MergeData';
+import type { NoteData } from '../graph/NoteData';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import type { ScenarioData } from '../scenario/ScenarioData';
+import type { ScenarioGroupData } from '../scenario/ScenarioGroupData';
 import type { CanvasStorageDelegate } from '../delegates/CanvasStorageDelegate';
 
 export class MockStorageDelegate implements CanvasStorageDelegate {
   public data: CanvasData | null = TestHarness.canvasData();
 
-  public room: RoomData = {
-    id: 'room',
-    projectId: 'project',
-    visibility: 'private',
-    ownerId: 'owner',
-    collaboratorIds: ['collaborator'],
-    sources: [
-      { id: 'source', type: 'neo4j' },
-      { id: 'other', type: 'neo4j' },
-    ],
-  };
+  public sources: DatabaseSource[] = [
+    { id: 'source', type: 'neo4j' },
+    { id: 'other', type: 'neo4j' },
+  ];
 
   public notes: NoteData[] = [];
 
@@ -30,7 +23,6 @@ export class MockStorageDelegate implements CanvasStorageDelegate {
 
   public scenario: ScenarioData = {
     id: 'scenario',
-    projectId: 'project',
     title: 'Scenario',
     parameters: [],
     queries: [{ sourceId: 'source', query: 'query', isTableQuery: false }],
@@ -66,8 +58,8 @@ export class MockStorageDelegate implements CanvasStorageDelegate {
     return Promise.resolve();
   }
 
-  public getRoom(): Promise<RoomData> {
-    return Promise.resolve(structuredClone(this.room));
+  public getSources(): Promise<DatabaseSource[]> {
+    return Promise.resolve(structuredClone(this.sources));
   }
 
   public getNotes(): Promise<NoteData[]> {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { RemoveDanglingNodesAction } from './RemoveDanglingNodesAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('RemoveDanglingNodesAction', (): void => {
   void describe('apply', (): void => {

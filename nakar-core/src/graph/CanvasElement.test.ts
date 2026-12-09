@@ -5,7 +5,7 @@ import type { CanvasElement } from './CanvasElement';
 import { CanvasNode } from './CanvasNode';
 import { CanvasEdge } from './CanvasEdge';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from './NodeData';
 
 void describe('CanvasElement', (): void => {
   void describe('representationCount', (): void => {

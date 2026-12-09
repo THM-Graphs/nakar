@@ -1,4 +1,4 @@
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 import type { PhysicsPerformance } from '../internal/physics/PhysicsPerformance';
 import { CanvasEvent } from './CanvasEvent';
 

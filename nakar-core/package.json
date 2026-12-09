@@ -26,28 +26,27 @@
     "pre-commit": "npm run build && npm run lint && npm run format && npm run test"
   },
   "dependencies": {
-    "@rdfjs/to-ntriples": "3.0.1",
-    "@rdfjs/types": "2.0.1",
-    "elkjs": "0.12.2",
-    "handlebars": "4.7.10",
-    "neo4j-driver-core": "6.3.2",
-    "ts-pattern": "5.9.2",
-    "validate-iri": "1.0.1"
+    "@rdfjs/to-ntriples": "^3.0.0",
+    "@rdfjs/types": "^2.0.0",
+    "elkjs": "^0.12.0",
+    "handlebars": "^4.0.0",
+    "neo4j-driver": "^6.0.0",
+    "rdf-data-factory": "^2.0.0",
+    "ts-pattern": "^5.0.0",
+    "validate-iri": "^1.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@tsconfig/node24": "24.0.6",
-    "@types/node": "24.19.4",
-    "@types/rdfjs__to-ntriples": "3.0.0",
-    "c8": "12.0.0",
-    "eslint": "10.16.0",
-    "neo4j-driver": "6.3.2",
-    "prettier": "3.10.2",
-    "rdf-data-factory": "2.1.0",
-    "tsx": "4.23.15",
-    "typedoc": "0.28.20",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "@eslint/js": "^10.0.0",
+    "@tsconfig/node24": "^24.0.0",
+    "@types/node": "^24.0.0",
+    "@types/rdfjs__to-ntriples": "^3.0.0",
+    "c8": "^12.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "tsx": "^4.0.0",
+    "typedoc": "^0.28.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0"
   },
   "engines": {
     "node": ">=24.0.0 <=24.x.x"

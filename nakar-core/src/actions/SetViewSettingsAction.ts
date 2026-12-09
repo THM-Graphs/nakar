@@ -1,4 +1,4 @@
-import type { ViewSettingsData } from '../data/ViewSettingsData';
+import type { ViewSettingsData } from '../view-settings/ViewSettingsData';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 import { CanvasAction } from './CanvasAction';
 import type { CanvasActionContext } from './CanvasActionContext';

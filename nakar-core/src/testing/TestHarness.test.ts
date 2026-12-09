@@ -1,20 +1,20 @@
-import type { NodeData } from '../data/NodeData';
-import type { EdgeData } from '../data/EdgeData';
-import type { CanvasData } from '../data/CanvasData';
+import type { NodeData } from '../graph/NodeData';
+import type { EdgeData } from '../graph/EdgeData';
+import type { CanvasData } from '../canvas/CanvasData';
 import { CanvasGraph } from '../graph/CanvasGraph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
-import type { QueryResult } from '../data/QueryResult';
+import type { QueryResult } from '../database/QueryResult';
 import type { CanvasDelegates } from '../delegates/CanvasDelegates';
 import { LiveCanvas } from '../canvas/LiveCanvas';
 import { MockStorageDelegate } from './MockStorageDelegate.test';
 import { MockGraphSourceDelegate } from './MockGraphSourceDelegate.test';
-import { MockRoomDelegate } from './MockRoomDelegate.test';
+import type { CanvasAccessDelegate } from '../delegates/CanvasAccessDelegate';
+import { ForbiddenError } from '../error/ForbiddenError';
 import { MockEventDelegate } from './MockEventDelegate.test';
 import { MockWorkerDelegate } from './MockWorkerDelegate.test';
 import { MockRuntimeDelegate } from './MockRuntimeDelegate.test';
-import type { UserData } from '../data/UserData';
-import { AuthenticatedCanvasUser } from '../users/AuthenticatedCanvasUser';
-import { GuestCanvasUser } from '../users/GuestCanvasUser';
+import type { UserData } from '../users/UserData';
+import { CanvasUser } from '../users/CanvasUser';
 import type { WorkerCommand } from '../physics/WorkerCommand';
 import { CanvasActionContext } from '../actions/CanvasActionContext';
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
@@ -179,7 +179,7 @@ export class TestHarness {
 
     source: MockGraphSourceDelegate;
 
-    room: MockRoomDelegate;
+    allowedUsers: (string | null)[];
 
     events: MockEventDelegate;
 
@@ -189,27 +189,32 @@ export class TestHarness {
   } {
     const storage: MockStorageDelegate = new MockStorageDelegate();
     const source: MockGraphSourceDelegate = new MockGraphSourceDelegate();
-    const room: MockRoomDelegate = new MockRoomDelegate();
+    const allowedUsers: (string | null)[] = ['owner', 'collaborator'];
+    const access: CanvasAccessDelegate = {
+      requireAccess: (canvasId: string, user: UserData): Promise<void> =>
+        canvasId === 'canvas' && allowedUsers.includes(user.id)
+          ? Promise.resolve()
+          : Promise.reject(
+              new ForbiddenError('User cannot access this canvas.'),
+            ),
+    };
     const events: MockEventDelegate = new MockEventDelegate();
     const worker: MockWorkerDelegate = new MockWorkerDelegate();
     const runtime: MockRuntimeDelegate = new MockRuntimeDelegate();
     const delegates: CanvasDelegates = {
       storage,
       source,
-      room,
+      access,
       events,
       worker,
       runtime,
     };
     return {
-      canvas: new LiveCanvas(
-        { id: 'canvas', roomId: 'room', title: 'Canvas' },
-        delegates,
-      ),
+      canvas: new LiveCanvas({ id: 'canvas', title: 'Canvas' }, delegates),
       delegates,
       storage,
       source,
-      room,
+      allowedUsers,
       events,
       worker,
       runtime,
@@ -218,11 +223,9 @@ export class TestHarness {
   public static user(
     id: string | null = 'owner',
     sessionId: string = 'session',
-  ): AuthenticatedCanvasUser | GuestCanvasUser {
+  ): CanvasUser {
     const data: UserData = { id, sessionId, username: id, position: null };
-    return id === null
-      ? new GuestCanvasUser(data)
-      : new AuthenticatedCanvasUser(data);
+    return new CanvasUser(data);
   }
   public static latestGraph(
     commands: WorkerCommand[],
@@ -261,7 +264,8 @@ export class TestHarness {
     return {
       context: new CanvasActionContext(
         TestHarness.canvasData(),
-        h.storage.room,
+        'canvas',
+        h.storage.sources,
         h.delegates,
         [],
         liveNodes,

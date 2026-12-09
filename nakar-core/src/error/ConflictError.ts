@@ -1,7 +1,7 @@
 import { CanvasError } from './CanvasError';
 
 /**
- * Reports a state conflict such as session takeover or closing the last canvas in a room.
+ * Reports a state conflict such as an identity attempting to take over another user's session.
  */
 export class ConflictError extends CanvasError {
   /**

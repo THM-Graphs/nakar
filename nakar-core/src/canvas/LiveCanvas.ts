@@ -1,35 +1,27 @@
-import { DatabaseGraphSource } from '../adapters/DatabaseGraphSource';
-import { applyNodeLinks } from '../adapters/NodeLinks';
+import { DatabaseGraphSource } from '../database/DatabaseGraphSource';
+import { applyNodeLinks } from '../database/NodeLinks';
 import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
-} from '../data/DatabaseSearch';
-import type { DatabaseSource } from '../data/DatabaseSource';
-import type {
-  DatabaseConnectionInput,
-  ProjectConfiguration,
-  ProjectConfigurationChange,
-} from '../data/ProjectConfiguration';
-import type { ScenarioData } from '../data/ScenarioData';
-import { validateProjectConfigurationChange } from './validateProjectConfigurationChange';
+} from '../database/DatabaseSearch';
+import type { DatabaseSource } from '../database/DatabaseSource';
 import { InvalidStateError } from '../error/InvalidStateError';
 import { NotFoundError } from '../error/NotFoundError';
 import { ConflictError } from '../error/ConflictError';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { ForbiddenError } from '../error/ForbiddenError';
-import { DataRecord } from '../data/DataRecord';
+import { DataRecord } from '../internal/map/DataRecord';
 import { UndoWrapper } from '../internal/undo/UndoWrapper';
 import { SMap } from '../internal/map/Map';
 import { SSet } from '../internal/set/Set';
 import type { UndoWrapperInfo } from '../internal/undo/UndoWrapperInfo';
-import type { CanvasData } from '../data/CanvasData';
-import type { CanvasReference } from '../data/CanvasReference';
-import type { GraphData } from '../data/GraphData';
-import type { NodeData } from '../data/NodeData';
-import type { Position } from '../data/Position';
-import type { RoomData } from '../data/RoomData';
-import type { ScenarioGroupData } from '../data/ScenarioGroupData';
-import type { UserData } from '../data/UserData';
+import type { CanvasData } from './CanvasData';
+import type { CanvasReference } from './CanvasReference';
+import type { GraphData } from '../graph/GraphData';
+import type { NodeData } from '../graph/NodeData';
+import type { Position } from '../graph/Position';
+import type { ScenarioGroupData } from '../scenario/ScenarioGroupData';
+import type { UserData } from '../users/UserData';
 import type { CanvasDelegates } from '../delegates/CanvasDelegates';
 import type { PhysicsWorkerListener } from '../delegates/PhysicsWorkerListener';
 import type { CanvasAction } from '../actions/CanvasAction';
@@ -38,7 +30,6 @@ import { CanvasGraph } from '../graph/CanvasGraph';
 import { CanvasHistogram } from '../graph/CanvasHistogram';
 import type { HistogramData } from '../graph/HistogramData';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
-import { RoomCanvasManager } from './RoomCanvasManager';
 import type { CanvasUser } from '../users/CanvasUser';
 import { CanvasChangedEvent } from '../events/CanvasChangedEvent';
 import { CanvasErrorEvent } from '../events/CanvasErrorEvent';
@@ -47,7 +38,6 @@ import { CanvasLimitEvent } from '../events/CanvasLimitEvent';
 import { CanvasPhysicsEvent } from '../events/CanvasPhysicsEvent';
 import { CanvasPresenceEvent } from '../events/CanvasPresenceEvent';
 import { CanvasProgressEvent } from '../events/CanvasProgressEvent';
-import { CanvasRoomEvent } from '../events/CanvasRoomEvent';
 import type { CanvasEvent } from '../events/CanvasEvent';
 import { CanvasPhysicsWorker } from '../physics/CanvasPhysicsWorker';
 import type { WorkerEvent } from '../physics/WorkerEvent';
@@ -125,10 +115,8 @@ export class LiveCanvas implements PhysicsWorkerListener {
    */
   private _pending: number = 0;
 
-  /**
-   * Whether this canvas has been removed from its room.
-   */
-  private _closed: boolean = false;
+  /** Title restored from storage or set by a committed action. */
+  private _title: string | null | undefined;
 
   /**
    * Whether idle shutdown has already been requested from the owner.
@@ -175,7 +163,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
 
   /**
    * Retains the canvas identity and host delegates and creates an initially empty canvas with an owned worker controller.
-   * @param _reference - Identity, containing room and title of the canvas.
+   * @param _reference - Identity and initial title of the canvas.
    * @param _delegates - Host implementations of the external canvas boundaries.
    */
   public constructor(
@@ -183,6 +171,11 @@ export class LiveCanvas implements PhysicsWorkerListener {
     private readonly _delegates: CanvasDelegates,
   ) {
     this._worker = new CanvasPhysicsWorker(_delegates.worker, this);
+  }
+
+  /** Returns the current title, falling back to the initial reference for older snapshots. */
+  public get title(): string | null {
+    return this._title === undefined ? this._reference.title : this._title;
   }
 
   /**
@@ -215,21 +208,25 @@ export class LiveCanvas implements PhysicsWorkerListener {
    */
   public toData(): CanvasData {
     return {
+      ...(this._title === undefined ? {} : { title: this._title }),
       graph: structuredClone(this._history.current),
       viewSettings: this._settings.toData(),
     };
   }
 
   /**
-   * Returns an authorized canvas snapshot after checking the current room permissions.
+   * Returns an authorized canvas snapshot after checking current access.
    * @param user - Trusted identity requesting the operation.
    * @returns A detached graph and view-settings snapshot visible to the requesting identity.
    */
   public read(user: CanvasUser): Promise<CanvasData> {
     return this._enqueue('Read canvas', async (): Promise<CanvasData> => {
-      const room: RoomData = await this._access(user);
+      await this._access(user);
       const snapshot: CanvasData = this.toData();
-      this._applyConfiguredLinks(snapshot.graph.nodes, room.sources);
+      this._applyConfiguredLinks(
+        snapshot.graph.nodes,
+        await this._getSources(),
+      );
       return snapshot;
     });
   }
@@ -247,16 +244,16 @@ export class LiveCanvas implements PhysicsWorkerListener {
     ).toData();
   }
 
-  /** Searches a project source without changing the canvas graph. */
+  /** Searches a canvas source without changing the canvas graph. */
   public search(
     user: CanvasUser,
     sourceId: string,
     term: string,
   ): Promise<NodeData[]> {
     return this._enqueue('Search database', async (): Promise<NodeData[]> => {
-      const room: RoomData = await this._access(user);
+      await this._access(user);
       return await DatabaseGraphSource.search(
-        this._requireSource(room, sourceId),
+        await this._requireSource(sourceId),
         term,
         this._delegates.source,
         this._delegates.runtime,
@@ -264,7 +261,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
     });
   }
 
-  /** Returns the search modes and indexed properties offered by a project source. */
+  /** Returns the search modes and indexed properties offered by a canvas source. */
   public getSearchCapabilities(
     user: CanvasUser,
     sourceId: string,
@@ -272,9 +269,9 @@ export class LiveCanvas implements PhysicsWorkerListener {
     return this._enqueue(
       'Read search capabilities',
       async (): Promise<DatabaseSearchCapabilities> => {
-        const room: RoomData = await this._access(user);
+        await this._access(user);
         return await DatabaseGraphSource.forSource(
-          this._requireSource(room, sourceId),
+          await this._requireSource(sourceId),
           this._delegates.source,
           this._delegates.runtime,
         ).getSearchCapabilities();
@@ -290,7 +287,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
     return this._enqueue(
       'Preview node expansion',
       async (): Promise<ExpansionPreview> => {
-        const room: RoomData = await this._access(user);
+        await this._access(user);
         const node: NodeData | undefined = this._history.current.nodes.find(
           (entry: NodeData): boolean => entry.id === nodeId,
         );
@@ -298,7 +295,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
           throw new NotFoundError('Node does not belong to the canvas.');
         }
         return await DatabaseGraphSource.forSource(
-          this._requireSource(room, node.sourceId),
+          await this._requireSource(node.sourceId),
           this._delegates.source,
           this._delegates.runtime,
         ).expandNodePreview(
@@ -306,116 +303,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
         );
       },
     );
-  }
-
-  /** Reads the project's source metadata, scenario groups, and property linking rules. */
-  public getProjectConfiguration(
-    user: CanvasUser,
-  ): Promise<ProjectConfiguration> {
-    return this._enqueue(
-      'Read project configuration',
-      async (): Promise<ProjectConfiguration> => {
-        const room: RoomData = await this._access(user, true);
-        return structuredClone({
-          sources: room.sources,
-          scenarioGroups: await this._delegates.storage.getScenarioGroups(
-            room.projectId,
-          ),
-          mergeRules: await this._delegates.storage.getMergeRules(
-            room.projectId,
-          ),
-        });
-      },
-    );
-  }
-
-  /** Reads a full scenario definition for editing after checking project ownership. */
-  public getScenarioConfiguration(
-    user: CanvasUser,
-    scenarioId: string,
-  ): Promise<ScenarioData> {
-    return this._enqueue(
-      'Read scenario configuration',
-      async (): Promise<ScenarioData> => {
-        const room: RoomData = await this._access(user, true);
-        const scenario: ScenarioData =
-          await this._delegates.storage.getScenario(scenarioId);
-        if (scenario.projectId !== room.projectId) {
-          throw new NotFoundError('Scenario does not belong to the project.');
-        }
-        return structuredClone(scenario);
-      },
-    );
-  }
-
-  /** Reads connection settings without exposing the stored password. */
-  public getDatabaseConnectionConfiguration(
-    user: CanvasUser,
-    sourceId: string,
-  ): Promise<Omit<DatabaseConnectionInput, 'password'> | null> {
-    return this._enqueue(
-      'Read database connection configuration',
-      async (): Promise<Omit<DatabaseConnectionInput, 'password'> | null> => {
-        const room: RoomData = await this._access(user, true);
-        this._requireSource(room, sourceId);
-        const config:
-          Omit<DatabaseConnectionInput, 'password'> | null | undefined =
-          await this._delegates.storage.getDatabaseConnectionConfiguration?.(
-            room.projectId,
-            sourceId,
-          );
-        return config == null
-          ? null
-          : {
-              url: config.url,
-              database: config.database,
-              username: config.username,
-            };
-      },
-    );
-  }
-
-  /** Validates and delegates an atomic project configuration change. */
-  public configureProject(
-    user: CanvasUser,
-    change: ProjectConfigurationChange,
-  ): Promise<void> {
-    const input: ProjectConfigurationChange = structuredClone(change);
-    return this._enqueue('Configure project', async (): Promise<void> => {
-      const room: RoomData = await this._access(user, true);
-      validateProjectConfigurationChange(room, input);
-      const storage: CanvasDelegates['storage'] = this._delegates.storage;
-      if (storage.configureProject === undefined) {
-        throw new InvalidStateError(
-          'The canvas storage does not support project configuration.',
-        );
-      }
-      await storage.configureProject(room.projectId, structuredClone(input));
-      if (
-        input.type === 'setNodeConfigurations' ||
-        input.type === 'saveSource'
-      ) {
-        const sourceId: string =
-          input.type === 'saveSource' ? input.source.id : input.sourceId;
-        const nodes: NodeData[] = this._history.current.nodes.filter(
-          (node: NodeData): boolean => node.sourceId === sourceId,
-        );
-        applyNodeLinks(
-          nodes,
-          input.type === 'saveSource'
-            ? (input.source.nodeConfigurations ?? [])
-            : input.configurations,
-        );
-        this._emit(
-          new CanvasChangedEvent(this._reference.id, ['graph', 'metadata']),
-        );
-        return;
-      }
-      this._emit(
-        new CanvasChangedEvent(this._reference.id, ['metadata']),
-        false,
-      );
-    });
   }
 
   /**
@@ -458,20 +345,16 @@ export class LiveCanvas implements PhysicsWorkerListener {
             structuredClone(data.viewSettings),
           );
           settings.validate();
-          const room: RoomData = await this._delegates.storage.getRoom(
-            this._reference.id,
-          );
-          if (room.id !== this._reference.roomId) {
-            throw new NotFoundError('Canvas does not belong to room.');
-          }
           const context: CanvasActionContext = new CanvasActionContext(
             structuredClone(data),
-            room,
+            this._reference.id,
+            await this._getSources(),
             this._delegates,
           );
           await this._postProcess(context);
           this._history.reset(context.finish().graph);
           this._settings = settings;
+          this._title = data.title;
         }
         await this._worker.start();
         this._state = this._destroy === null ? 'ready' : 'closing';
@@ -520,7 +403,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
   }
 
   /**
-   * Persists the current canvas snapshot after checking the caller’s room access.
+   * Persists the current canvas snapshot after checking the caller’s access.
    * @param user - Trusted identity requesting the operation.
    * @returns A promise that settles when the operation completes.
    */
@@ -787,9 +670,11 @@ export class LiveCanvas implements PhysicsWorkerListener {
    */
   public refreshNotes(user: CanvasUser): Promise<void> {
     return this._enqueue('Refresh notes', async (): Promise<void> => {
+      await this._access(user);
       const context: CanvasActionContext = new CanvasActionContext(
         this.toData(),
-        await this._access(user),
+        this._reference.id,
+        [],
         this._delegates,
       );
       await this._loadNotes(context);
@@ -806,40 +691,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
         new CanvasChangedEvent(this._reference.id, ['graph', 'notes']),
       );
     });
-  }
-
-  /**
-   * Executes an authorized room-canvas transaction and publishes its resulting references.
-   * @param user - Trusted identity requesting the operation.
-   * @param operation - Operation to serialize and execute.
-   * @returns The selected or newly created canvas reference, or null when the operation does not select one.
-   */
-  public changeRoom(
-    user: CanvasUser,
-    operation: 'create' | 'duplicate' | 'close' | 'closeOthers',
-  ): Promise<CanvasReference | null> {
-    return this._enqueue(
-      'Change room canvases',
-      async (): Promise<CanvasReference | null> => {
-        const room: RoomData = await this._access(user);
-        const change: Awaited<ReturnType<RoomCanvasManager['change']>> =
-          await new RoomCanvasManager(room, this._delegates.room).change(
-            this._reference.id,
-            operation,
-            operation === 'duplicate' ? this.toData() : null,
-          );
-        this._emit(new CanvasRoomEvent(this._reference.id, change.canvases));
-        if (operation === 'close') {
-          this._closed = true;
-          this._state = 'closing';
-          this._cancelSaveTimer();
-          this._emit(
-            new CanvasLifecycleEvent(this._reference.id, 'shouldShutdown'),
-          );
-        }
-        return change.canvas;
-      },
-    );
   }
 
   /**
@@ -890,10 +741,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
     this.cancelShutdown();
     this._cancelSaveTimer();
     const shouldSave: boolean =
-      !this._closed &&
-      (this._state === 'ready' ||
-        this._state === 'closing' ||
-        this._state === 'starting');
+      this._state === 'ready' || this._state === 'starting';
     this._state = 'closing';
     this._destroy = (async (): Promise<void> => {
       try {
@@ -901,7 +749,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
         await this._tail;
         // Freeze incoming positions before taking the final persistence snapshot.
         await this._worker.destroy();
-        if (saveGraph && shouldSave && !this._closed) {
+        if (saveGraph && shouldSave) {
           await this._save();
         }
       } finally {
@@ -984,11 +832,12 @@ export class LiveCanvas implements PhysicsWorkerListener {
     action: CanvasAction,
   ): Promise<void> {
     return this._enqueue(action.title, async (): Promise<void> => {
-      const room: RoomData = await this._access(user);
+      await this._access(user);
       this._interactedNodeIds.clear();
       const context: CanvasActionContext = new CanvasActionContext(
         this.toData(),
-        room,
+        this._reference.id,
+        await this._getSources(),
         this._delegates,
         this._grabs
           .filter((sessions: SSet<string>): boolean => sessions.size > 0)
@@ -1000,17 +849,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
         await this._postProcess(context);
       }
       await this._access(user);
-      context.finish();
-      if (context.title !== null) {
-        const change: Awaited<ReturnType<RoomCanvasManager['change']>> =
-          await new RoomCanvasManager(room, this._delegates.room).change(
-            this._reference.id,
-            'rename',
-            null,
-            context.title,
-          );
-        this._emit(new CanvasRoomEvent(this._reference.id, change.canvases));
-      }
       context.preservePositions(
         this._history.current.nodes,
         this._interactedNodeIds.toArray(),
@@ -1026,6 +864,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
         Object.assign(this._history.current, next.graph);
       }
       this._settings = new CanvasViewSettings(next.viewSettings);
+      this._title = next.title;
       this._pruneGrabs();
       if (action.postProcess) {
         this._updatePhysics(action.physics);
@@ -1101,7 +940,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
       if (user !== null) {
         await this._access(user);
       }
-      if (this.state !== 'ready' || this._closed) {
+      if (this.state !== 'ready') {
         throw new InvalidStateError('Canvas is not ready.');
       }
       action();
@@ -1141,9 +980,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
         new CanvasProgressEvent(this._reference.id, title, this._pending - 1),
       );
       try {
-        if (this._closed) {
-          throw new InvalidStateError('Canvas has been closed.');
-        }
         return await action();
       } catch (error: unknown) {
         this.onError(error);
@@ -1169,32 +1005,24 @@ export class LiveCanvas implements PhysicsWorkerListener {
     return operation;
   }
 
-  /**
-   * Loads current room data and checks the requesting identity’s access.
-   * @param user - Trusted identity requesting the operation.
-   * @returns The current room data after the identity passes authorization.
-   * @throws {@link error/CanvasError!CanvasError | CanvasError} When the input, lifecycle state or permissions do not satisfy this operation’s requirements.
-   */
-  private async _access(
-    user: CanvasUser,
-    editProject: boolean = false,
-  ): Promise<RoomData> {
-    const room: RoomData = await this._delegates.storage.getRoom(
+  private _access(user: CanvasUser): Promise<void> {
+    return this._delegates.access.requireAccess(
       this._reference.id,
+      user.toData(),
     );
-    if (room.id !== this._reference.roomId) {
-      throw new NotFoundError('Canvas does not belong to room.');
-    }
-    user.requireAccess(room, editProject);
-    return room;
   }
 
-  private _requireSource(room: RoomData, sourceId: string): DatabaseSource {
-    const source: DatabaseSource | undefined = room.sources.find(
+  private _getSources(): Promise<DatabaseSource[]> {
+    return this._delegates.storage.getSources(this._reference.id);
+  }
+
+  private async _requireSource(sourceId: string): Promise<DatabaseSource> {
+    const sources: DatabaseSource[] = await this._getSources();
+    const source: DatabaseSource | undefined = sources.find(
       (entry: DatabaseSource): boolean => entry.id === sourceId,
     );
     if (source === undefined) {
-      throw new ForbiddenError('Graph source does not belong to the project.');
+      throw new ForbiddenError('Graph source is unavailable to this canvas.');
     }
     return source;
   }
@@ -1222,13 +1050,13 @@ export class LiveCanvas implements PhysicsWorkerListener {
   private async _postProcess(context: CanvasActionContext): Promise<void> {
     context.graph.removeDanglingEdges();
     context.graph.merge(
-      await this._delegates.storage.getMergeRules(context.room.projectId),
+      await this._delegates.storage.getMergeRules(this._reference.id),
       (): string => this._delegates.runtime.createId(),
     );
     await this._loadNotes(context);
-    this._applyConfiguredLinks(context.data.graph.nodes, context.room.sources);
+    this._applyConfiguredLinks(context.data.graph.nodes, context.sources);
     const groups: ScenarioGroupData[] =
-      await this._delegates.storage.getScenarioGroups(context.room.projectId);
+      await this._delegates.storage.getScenarioGroups(this._reference.id);
     for (const node of context.data.graph.nodes) {
       node.scenarioGroups = groups
         .map((group: ScenarioGroupData): ScenarioGroupData => ({
@@ -1253,7 +1081,7 @@ export class LiveCanvas implements PhysicsWorkerListener {
 
   private _applyConfiguredLinks(
     nodes: NodeData[],
-    sources: DatabaseSource[],
+    sources: readonly DatabaseSource[],
   ): void {
     const bySource: SMap<string, NodeData[]> = new SMap<string, NodeData[]>();
     for (const node of nodes) {
@@ -1402,9 +1230,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
    * @returns A promise that settles when the operation completes.
    */
   private async _save(): Promise<void> {
-    if (this._closed) {
-      return;
-    }
     this._cancelSaveTimer();
     const revision: number = this._revision;
     try {
@@ -1428,7 +1253,6 @@ export class LiveCanvas implements PhysicsWorkerListener {
   private _scheduleSave(): void {
     if (
       this._state !== 'ready' ||
-      this._closed ||
       this._revision === this._savedRevision ||
       this._saveTimer !== null ||
       this._autosavePending

@@ -1,6 +1,6 @@
 import { InvalidDataError } from '../error/InvalidDataError';
 import { CircleLayoutEngine } from '../internal/physics/circle-layout-algorithms/CircleLayoutEngine';
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 import type { CanvasActionContext } from './CanvasActionContext';
 import { LayoutAction } from './LayoutAction';
 

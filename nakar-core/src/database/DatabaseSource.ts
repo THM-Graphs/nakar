@@ -12,7 +12,7 @@ export interface RamenEdgeTitleRule {
   titleProperty?: string | null;
 }
 
-interface DatabaseSourceBase {
+export interface DatabaseSourceBase {
   id: string;
   title?: string | null;
   nodeConfigurations?: readonly NodeConfiguration[];

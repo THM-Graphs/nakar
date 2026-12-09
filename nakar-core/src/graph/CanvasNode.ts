@@ -1,6 +1,6 @@
 import { InvalidDataError } from '../error/InvalidDataError';
-import type { NodeData } from '../data/NodeData';
-import type { Position } from '../data/Position';
+import type { NodeData } from './NodeData';
+import type { Position } from './Position';
 import { CanvasElement } from './CanvasElement';
 
 /**

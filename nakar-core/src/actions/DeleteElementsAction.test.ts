@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { DeleteElementsAction } from './DeleteElementsAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('DeleteElementsAction', (): void => {
   void describe('apply', (): void => {

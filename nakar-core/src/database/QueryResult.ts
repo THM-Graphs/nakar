@@ -1,6 +1,6 @@
-import type { PropertyValue } from './PropertyValue';
-import type { NodeData } from './NodeData';
-import type { EdgeData } from './EdgeData';
+import type { PropertyValue } from '../graph/PropertyValue';
+import type { NodeData } from '../graph/NodeData';
+import type { EdgeData } from '../graph/EdgeData';
 
 /**
  * Contains normalized graph and table data produced by a database adapter.

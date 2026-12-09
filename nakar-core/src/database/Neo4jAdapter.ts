@@ -7,17 +7,17 @@ import type {
   DatabaseSearchCapabilities,
   ExpansionPreview,
   ExpansionPreviewEntry,
-} from '../data/DatabaseSearch';
-import type { EdgeData } from '../data/EdgeData';
-import type { NodeData } from '../data/NodeData';
-import type { PropertyValue } from '../data/PropertyValue';
-import type { QueryResult } from '../data/QueryResult';
-import type { CypherRow } from '../delegates/GraphSourceDelegate';
-import type { GraphRequest } from '../delegates/GraphRequest';
+} from './DatabaseSearch';
+import type { EdgeData } from '../graph/EdgeData';
+import type { NodeData } from '../graph/NodeData';
+import type { PropertyValue } from '../graph/PropertyValue';
+import type { QueryResult } from './QueryResult';
+import type { CypherRow } from './GraphSourceDelegate';
+import type { GraphRequest } from './GraphRequest';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { DatabaseAdapter, graphLimit, previewLimit } from './DatabaseAdapter';
 
-interface CypherQuery {
+export interface CypherQuery {
   text: string;
   parameters: Readonly<Record<string, unknown>>;
   table?: boolean;

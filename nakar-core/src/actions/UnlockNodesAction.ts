@@ -1,4 +1,4 @@
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 import { CanvasAction } from './CanvasAction';
 import type { CanvasActionContext } from './CanvasActionContext';
 

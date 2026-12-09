@@ -1,5 +1,5 @@
 import type { PhysicsPerformance } from '../internal/physics/PhysicsPerformance';
-import type { Position } from '../data/Position';
+import type { Position } from '../graph/Position';
 
 /**
  * Defines structured-cloneable physics results and failures sent back to the canvas owner.

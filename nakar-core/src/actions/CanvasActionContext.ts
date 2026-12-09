@@ -1,15 +1,14 @@
 import { ForbiddenError } from '../error/ForbiddenError';
-import type { CanvasData } from '../data/CanvasData';
-import type { QueryResult } from '../data/QueryResult';
-import type { RoomData } from '../data/RoomData';
+import type { CanvasData } from '../canvas/CanvasData';
+import type { QueryResult } from '../database/QueryResult';
 import type { CanvasDelegates } from '../delegates/CanvasDelegates';
-import type { GraphRequest } from '../delegates/GraphRequest';
+import type { GraphRequest } from '../database/GraphRequest';
 import { CanvasGraph } from '../graph/CanvasGraph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
-import type { NodeData } from '../data/NodeData';
-import type { Position } from '../data/Position';
-import type { DatabaseSource } from '../data/DatabaseSource';
-import { DatabaseGraphSource } from '../adapters/DatabaseGraphSource';
+import type { NodeData } from '../graph/NodeData';
+import type { Position } from '../graph/Position';
+import type { DatabaseSource } from '../database/DatabaseSource';
+import { DatabaseGraphSource } from '../database/DatabaseGraphSource';
 
 /**
  * Holds one isolated action draft. LiveCanvas publishes the draft only after successful execution and postprocessing.
@@ -40,14 +39,16 @@ export class CanvasActionContext {
   /**
    * References an isolated canvas draft and its delegates.
    * @param data - Data object or snapshot used to initialize the operation.
-   * @param room - Current room access and project membership data.
+   * @param canvasId - Identity of the canvas owning this draft.
+   * @param sources - Database sources available to this canvas.
    * @param delegates - Host implementations of the external canvas boundaries.
    * @param grabbedNodeIds - Node identities temporarily held by user sessions.
    * @param _liveNodes - Referenced live nodes whose positions may change while this draft awaits delegates.
    */
   public constructor(
     public readonly data: CanvasData,
-    public readonly room: RoomData,
+    public readonly canvasId: string,
+    public readonly sources: readonly DatabaseSource[],
     public readonly delegates: CanvasDelegates,
     public readonly grabbedNodeIds: readonly string[] = [],
     private readonly _liveNodes: readonly NodeData[] = [],
@@ -83,11 +84,11 @@ export class CanvasActionContext {
     sourceId: string,
     request: GraphRequest,
   ): Promise<QueryResult> {
-    const source: DatabaseSource | undefined = this.room.sources.find(
+    const source: DatabaseSource | undefined = this.sources.find(
       (entry: DatabaseSource): boolean => entry.id === sourceId,
     );
     if (source === undefined) {
-      throw new ForbiddenError('Graph source does not belong to the project.');
+      throw new ForbiddenError('Graph source is unavailable to this canvas.');
     }
     return await DatabaseGraphSource.execute(
       source,
@@ -103,7 +104,12 @@ export class CanvasActionContext {
    */
   public finish(): CanvasData {
     this.settings.validate();
-    return { graph: this.graph.toData(), viewSettings: this.settings.toData() };
+    const title: string | null | undefined = this.title ?? this.data.title;
+    return {
+      ...(title === undefined ? {} : { title }),
+      graph: this.graph.toData(),
+      viewSettings: this.settings.toData(),
+    };
   }
 
   /**

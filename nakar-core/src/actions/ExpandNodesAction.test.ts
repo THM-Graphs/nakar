@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 
 import { ExpandNodesAction } from './ExpandNodesAction';
 
-import type { NodeData } from '../data/NodeData';
+import type { NodeData } from '../graph/NodeData';
 
 void describe('ExpandNodesAction', (): void => {
   void describe('actions', (): void => {

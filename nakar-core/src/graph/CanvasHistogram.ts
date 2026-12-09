@@ -1,8 +1,8 @@
-import type { EdgeData } from '../data/EdgeData';
-import type { ElementData } from '../data/ElementData';
-import type { GraphData } from '../data/GraphData';
-import type { NodeData } from '../data/NodeData';
-import type { PropertyValue } from '../data/PropertyValue';
+import type { EdgeData } from './EdgeData';
+import type { ElementData } from './ElementData';
+import type { GraphData } from './GraphData';
+import type { NodeData } from './NodeData';
+import type { PropertyValue } from './PropertyValue';
 import type { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 import { SMap } from '../internal/map/Map';
 import { SSet } from '../internal/set/Set';

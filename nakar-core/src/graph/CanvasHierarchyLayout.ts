@@ -2,7 +2,7 @@ import { HierarchyGraphLayoutEngine } from '../internal/physics/hierarchy-graph-
 import type { PhysicalGraph } from '../internal/physics/physical-graph/PhysicalGraph';
 import type { PhysicalNode } from '../internal/physics/physical-graph/PhysicalNode';
 import { SMap } from '../internal/map/Map';
-import { DataRecord } from '../data/DataRecord';
+import { DataRecord } from '../internal/map/DataRecord';
 
 /** Applies the established vertical ELK hierarchy layout to referenced physical graph data. */
 export class CanvasHierarchyLayout {

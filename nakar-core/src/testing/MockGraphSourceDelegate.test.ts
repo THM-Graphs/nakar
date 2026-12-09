@@ -1,13 +1,13 @@
 import { TestHarness } from './TestHarness.test';
 import { mock } from 'node:test';
-import { DatabaseGraphSource } from '../adapters/DatabaseGraphSource';
-import type { QueryResult } from '../data/QueryResult';
-import type { GraphRequest } from '../delegates/GraphRequest';
+import { DatabaseGraphSource } from '../database/DatabaseGraphSource';
+import type { QueryResult } from '../database/QueryResult';
+import type { GraphRequest } from '../database/GraphRequest';
 import type {
   CypherRow,
   GraphSourceDelegate,
   SparqlBinding,
-} from '../delegates/GraphSourceDelegate';
+} from '../database/GraphSourceDelegate';
 import type { Quad } from '@rdfjs/types';
 
 export class MockGraphSourceDelegate implements GraphSourceDelegate {

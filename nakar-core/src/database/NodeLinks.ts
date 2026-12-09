@@ -1,6 +1,6 @@
 import Handlebars from 'handlebars';
-import type { NodeConfiguration } from '../data/DatabaseSource';
-import type { NodeData } from '../data/NodeData';
+import type { NodeConfiguration } from './DatabaseSource';
+import type { NodeData } from '../graph/NodeData';
 
 interface CompiledNodeConfiguration {
   config: NodeConfiguration;

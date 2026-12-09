@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CanvasViewSettings } from './CanvasViewSettings';
 
-import type { ViewSettingsData } from '../data/ViewSettingsData';
+import type { ViewSettingsData } from './ViewSettingsData';
 
 void describe('CanvasViewSettings', (): void => {
   void describe('constructor', (): void => {

@@ -1,5 +1,5 @@
 import { TestHarness } from '../testing/TestHarness.test';
-import type { GraphRequest } from '../delegates/GraphRequest';
+import type { GraphRequest } from '../database/GraphRequest';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 

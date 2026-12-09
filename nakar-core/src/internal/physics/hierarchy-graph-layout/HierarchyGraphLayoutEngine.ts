@@ -11,19 +11,19 @@ import type { PhysicalEdge } from '../physical-graph/PhysicalEdge';
 import type { PhysicalGraph } from '../physical-graph/PhysicalGraph';
 import type { PhysicalNode } from '../physical-graph/PhysicalNode';
 
-type NodeMap = Record<string, PhysicalNode>;
+export type NodeMap = Record<string, PhysicalNode>;
 
-interface OrderedHierarchyGraph {
+export interface OrderedHierarchyGraph {
   readonly nodeIds: string[];
   readonly edges: PhysicalEdge[];
 }
 
-interface ElkHierarchyGraph extends ElkNode {
+export interface ElkHierarchyGraph extends ElkNode {
   children: ElkNode[];
   edges: ElkExtendedEdge[];
 }
 
-type LaidOutElkHierarchyGraph = Omit<ElkHierarchyGraph, 'children'> & {
+export type LaidOutElkHierarchyGraph = Omit<ElkHierarchyGraph, 'children'> & {
   children?: ElkNode[];
 };
 

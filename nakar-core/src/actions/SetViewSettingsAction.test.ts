@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { SetViewSettingsAction } from './SetViewSettingsAction';
 
-import type { ViewSettingsData } from '../data/ViewSettingsData';
+import type { ViewSettingsData } from '../view-settings/ViewSettingsData';
 
 void describe('SetViewSettingsAction', (): void => {
   void describe('apply', (): void => {
