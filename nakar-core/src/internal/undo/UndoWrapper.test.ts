@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { UndoWrapper } from './UndoWrapper';
 
 interface TestState {
@@ -19,9 +19,9 @@ const createUndoWrapper = (
   });
 };
 
-void describe('UndoWrapper', (): void => {
-  void describe('transaction', (): void => {
-    void it('updates current state and exposes undo action', (): void => {
+describe('UndoWrapper', (): void => {
+  describe('transaction', (): void => {
+    test('updates current state and exposes undo action', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
 
@@ -43,7 +43,7 @@ void describe('UndoWrapper', (): void => {
       assert.equal(undo.info.redoAction, null);
     });
 
-    void it('trims oldest entries at maximum stack size', (): void => {
+    test('trims oldest entries at maximum stack size', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(2);
       undo.transaction('one', (input: TestState): TestState => {
@@ -74,8 +74,8 @@ void describe('UndoWrapper', (): void => {
     });
   });
 
-  void describe('undo', (): void => {
-    void it('restores the previous state and exposes redo action', (): void => {
+  describe('undo', (): void => {
+    test('restores the previous state and exposes redo action', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
       undo.transaction('one', (input: TestState): TestState => {
@@ -94,7 +94,7 @@ void describe('UndoWrapper', (): void => {
       assert.equal(undo.info.redoAction, 'two');
     });
 
-    void it('rejects access to history cleared by reset', (): void => {
+    test('rejects access to history cleared by reset', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
       undo.transaction('increment', (input: TestState): TestState => {
@@ -116,8 +116,8 @@ void describe('UndoWrapper', (): void => {
     });
   });
 
-  void describe('redo', (): void => {
-    void it('restores the undone state and exposes undo action', (): void => {
+  describe('redo', (): void => {
+    test('restores the undone state and exposes undo action', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
       undo.transaction('one', (input: TestState): TestState => {
@@ -137,7 +137,7 @@ void describe('UndoWrapper', (): void => {
       assert.equal(undo.info.redoAction, null);
     });
 
-    void it('rejects access to history cleared by reset', (): void => {
+    test('rejects access to history cleared by reset', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
       undo.transaction('increment', (input: TestState): TestState => {
@@ -160,8 +160,8 @@ void describe('UndoWrapper', (): void => {
     });
   });
 
-  void describe('snapshot', (): void => {
-    void it('preserves the captured state after later mutations', (): void => {
+  describe('snapshot', (): void => {
+    test('preserves the captured state after later mutations', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
 
@@ -176,8 +176,8 @@ void describe('UndoWrapper', (): void => {
     });
   });
 
-  void describe('reset', (): void => {
-    void it('replaces current state and clears history flags', (): void => {
+  describe('reset', (): void => {
+    test('replaces current state and clears history flags', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);
       undo.transaction('increment', (input: TestState): TestState => {

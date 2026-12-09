@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { SSet } from './Set';
 
-void describe('SSet', (): void => {
-  void describe('upgrade', (): void => {
-    void it('creates an SSet from an existing set-like value', (): void => {
+describe('SSet', (): void => {
+  describe('upgrade', (): void => {
+    test('creates an SSet from an existing set-like value', (): void => {
       // when
       const upgraded: SSet<number> = SSet.upgrade(new SSet<number>([1, 2]));
 
@@ -13,8 +13,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('toArray', (): void => {
-    void it('returns values in insertion order', (): void => {
+  describe('toArray', (): void => {
+    test('returns values in insertion order', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([3, 1, 2]);
 
@@ -26,8 +26,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('copy', (): void => {
-    void it('returns a distinct set with same values', (): void => {
+  describe('copy', (): void => {
+    test('returns a distinct set with same values', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -40,8 +40,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('byMerging', (): void => {
-    void it('includes values from both sets', (): void => {
+  describe('byMerging', (): void => {
+    test('includes values from both sets', (): void => {
       // given
       const left: SSet<number> = new SSet<number>([1, 2]);
 
@@ -53,8 +53,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('reduce', (): void => {
-    void it('aggregates all values', (): void => {
+  describe('reduce', (): void => {
+    test('aggregates all values', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -71,8 +71,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('filter', (): void => {
-    void it('keeps matching values', (): void => {
+  describe('filter', (): void => {
+    test('keeps matching values', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -86,8 +86,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('asyncMap', (): void => {
-    void it('transforms values asynchronously', async (): Promise<void> => {
+  describe('asyncMap', (): void => {
+    test('transforms values asynchronously', async (): Promise<void> => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -104,8 +104,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('byAdding', (): void => {
-    void it('returns a new set with extra value', (): void => {
+  describe('byAdding', (): void => {
+    test('returns a new set with extra value', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2]);
 
@@ -117,7 +117,7 @@ void describe('SSet', (): void => {
       assert.deepEqual(base.toArray(), [1, 2]);
     });
 
-    void it('ignores value already present in the set', (): void => {
+    test('ignores value already present in the set', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2]);
 
@@ -130,8 +130,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('asyncFlatMap', (): void => {
-    void it('returns mapped array asynchronously', async (): Promise<void> => {
+  describe('asyncFlatMap', (): void => {
+    test('returns mapped array asynchronously', async (): Promise<void> => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -148,8 +148,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('toArrayBy', (): void => {
-    void it('returns mapped array', (): void => {
+  describe('toArrayBy', (): void => {
+    test('returns mapped array', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -163,8 +163,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('find', (): void => {
-    void it('returns first matching value', (): void => {
+  describe('find', (): void => {
+    test('returns first matching value', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -177,7 +177,7 @@ void describe('SSet', (): void => {
       assert.equal(found, 2);
     });
 
-    void it('returns null when no value matches', (): void => {
+    test('returns null when no value matches', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -191,8 +191,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('map', (): void => {
-    void it('transforms values into a new set', (): void => {
+  describe('map', (): void => {
+    test('transforms values into a new set', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
 
@@ -206,8 +206,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('toIntersection', (): void => {
-    void it('keeps shared values only', (): void => {
+  describe('toIntersection', (): void => {
+    test('keeps shared values only', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
       const other: SSet<number> = new SSet<number>([2, 3, 4]);
@@ -220,8 +220,8 @@ void describe('SSet', (): void => {
     });
   });
 
-  void describe('isEqual', (): void => {
-    void it('returns true for same values in different order', (): void => {
+  describe('isEqual', (): void => {
+    test('returns true for same values in different order', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
       const sameValuesDifferentOrder: SSet<number> = new SSet<number>([
@@ -235,7 +235,7 @@ void describe('SSet', (): void => {
       assert.equal(actual, true);
     });
 
-    void it('returns false for different values', (): void => {
+    test('returns false for different values', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);
       const differentValues: SSet<number> = new SSet<number>([1, 2, 4]);
