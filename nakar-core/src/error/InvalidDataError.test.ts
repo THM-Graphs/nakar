@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { CanvasError } from './CanvasError';
 import { InvalidDataError } from './InvalidDataError';
 
-void describe('InvalidDataError', (): void => {
-  void describe('constructor', (): void => {
-    void it('preserves the message and exposes its concrete type and stable code', (): void => {
+describe('InvalidDataError', (): void => {
+  describe('constructor', (): void => {
+    test('preserves the message and exposes its concrete type and stable code', (): void => {
       const error: InvalidDataError = new InvalidDataError('message');
       assert.equal(error.message, 'message');
       assert.equal(error.code, 'invalid-data');

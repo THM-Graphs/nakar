@@ -1,13 +1,13 @@
 import { NotFoundError } from '../error/NotFoundError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { ShowShortestPathAction } from './ShowShortestPathAction';
 
-void describe('ShowShortestPathAction', (): void => {
-  void describe('apply', (): void => {
-    void it('deduplicates selected native identities and expands cluster members', async (): Promise<void> => {
+describe('ShowShortestPathAction', (): void => {
+  describe('apply', (): void => {
+    test('deduplicates selected native identities and expands cluster members', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.data.graph.nodes[2].sourceId = 'other';
       c.context.data.graph.nodes[0].compressed = ['member-1', 'member-2'];
@@ -20,12 +20,12 @@ void describe('ShowShortestPathAction', (): void => {
       });
       assert.equal(c.context.data.graph.nodes.length, 4);
     });
-    void it('skips a source with fewer than two selected nodes', async (): Promise<void> => {
+    test('skips a source with fewer than two selected nodes', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await new ShowShortestPathAction(['a']).apply(c.context);
       assert.equal(c.h.source.calls.length, 0);
     });
-    void it('rejects an unknown node', async (): Promise<void> => {
+    test('rejects an unknown node', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         new ShowShortestPathAction(['missing']).apply(c.context),
@@ -33,8 +33,8 @@ void describe('ShowShortestPathAction', (): void => {
       );
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.data.graph.nodes[2].sourceId = 'other';
       c.context.data.graph.nodes[0].compressed = ['member-1', 'member-2'];

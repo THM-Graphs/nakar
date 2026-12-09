@@ -2,14 +2,14 @@ import { NotFoundError } from '../error/NotFoundError';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { LoadScenarioAction } from './LoadScenarioAction';
 import type { GraphRequest } from '../database/GraphRequest';
 
-void describe('LoadScenarioAction', (): void => {
-  void describe('apply', (): void => {
-    void it('retains relationships from an earlier query when their endpoints arrive later', async (): Promise<void> => {
+describe('LoadScenarioAction', (): void => {
+  describe('apply', (): void => {
+    test('retains relationships from an earlier query when their endpoints arrive later', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries.push({
         sourceId: 'source',
@@ -37,7 +37,7 @@ void describe('LoadScenarioAction', (): void => {
         'loadScenario',
       );
     });
-    void it('preserves cross-query relationships and individual limit counts when adding a scenario', async (): Promise<void> => {
+    test('preserves cross-query relationships and individual limit counts when adding a scenario', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries.push({
         sourceId: 'source',
@@ -62,7 +62,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(c.context.graph.getEdge('link').id, 'link');
       assert.deepEqual(c.context.limits, [3, 1]);
     });
-    void it('converts scenario parameters and executes queries and follow-up actions in order', async (): Promise<void> => {
+    test('converts scenario parameters and executes queries and follow-up actions in order', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 4, y: 5 });
       const types: (typeof c.h.storage.scenario.parameters)[number]['dataType'][] =
@@ -129,7 +129,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.deepEqual(c.context.data.graph.table, [{ value: 9 }]);
       assert.equal(c.context.settings.label('Person').radius, 100);
     });
-    void it('reloads the current scenario', async (): Promise<void> => {
+    test('reloads the current scenario', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 4, y: 5 });
       const types: (typeof c.h.storage.scenario.parameters)[number]['dataType'][] =
@@ -171,7 +171,7 @@ void describe('LoadScenarioAction', (): void => {
       await new LoadScenarioAction(null).apply(c.context);
       assert.equal(c.h.source.calls.length, 4);
     });
-    void it('adds results without replacing scenario metadata or applying follow-up actions', async (): Promise<void> => {
+    test('adds results without replacing scenario metadata or applying follow-up actions', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.title = null;
       c.h.storage.scenario.actions = [
@@ -183,7 +183,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(c.context.data.graph.scenarioId, null);
       assert.equal(c.context.title, null);
     });
-    void it('uses a default title for an untitled scenario', async (): Promise<void> => {
+    test('uses a default title for an untitled scenario', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.title = null;
       c.h.storage.scenario.actions = [
@@ -192,14 +192,14 @@ void describe('LoadScenarioAction', (): void => {
       await new LoadScenarioAction('scenario').apply(c.context);
       assert.equal(c.context.title, 'New Canvas');
     });
-    void it('rejects reloading when no current scenario exists', async (): Promise<void> => {
+    test('rejects reloading when no current scenario exists', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         new LoadScenarioAction(null).apply(c.context),
         NotFoundError,
       );
     });
-    void it('rejects a scenario whose identity differs from the requested one', async (): Promise<void> => {
+    test('rejects a scenario whose identity differs from the requested one', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.id = 'foreign';
       await assert.rejects(
@@ -207,7 +207,7 @@ void describe('LoadScenarioAction', (): void => {
         NotFoundError,
       );
     });
-    void it('requests a scenario for the current canvas and rejects an unavailable definition', async (): Promise<void> => {
+    test('requests a scenario for the current canvas and rejects an unavailable definition', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.delegates.storage.getScenario = (
         canvasId: string,
@@ -222,7 +222,7 @@ void describe('LoadScenarioAction', (): void => {
         NotFoundError,
       );
     });
-    void it('rejects a scenario with no queries', async (): Promise<void> => {
+    test('rejects a scenario with no queries', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries = [];
       await assert.rejects(
@@ -230,7 +230,7 @@ void describe('LoadScenarioAction', (): void => {
         NotFoundError,
       );
     });
-    void it('passes SPARQL argument types and applies scenario defaults', async (): Promise<void> => {
+    test('passes SPARQL argument types and applies scenario defaults', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -265,14 +265,14 @@ void describe('LoadScenarioAction', (): void => {
         { entity: 'https://example.test/entity', segment: 'A/B' },
       );
     });
-    void it('rejects unknown supplied parameters', async (): Promise<void> => {
+    test('rejects unknown supplied parameters', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         new LoadScenarioAction('scenario', { unknown: 'x' }).apply(c.context),
         InvalidDataError,
       );
     });
-    void it("rejects numeric parameter ''", async (): Promise<void> => {
+    test("rejects numeric parameter ''", async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         { identifier: 'n', dataType: 'number', title: null, allowedLabels: [] },
@@ -282,7 +282,7 @@ void describe('LoadScenarioAction', (): void => {
         InvalidDataError,
       );
     });
-    void it("rejects numeric parameter 'bad'", async (): Promise<void> => {
+    test("rejects numeric parameter 'bad'", async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         { identifier: 'n', dataType: 'number', title: null, allowedLabels: [] },
@@ -292,7 +292,7 @@ void describe('LoadScenarioAction', (): void => {
         InvalidDataError,
       );
     });
-    void it("rejects numeric parameter 'Infinity'", async (): Promise<void> => {
+    test("rejects numeric parameter 'Infinity'", async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         { identifier: 'n', dataType: 'number', title: null, allowedLabels: [] },
@@ -302,7 +302,7 @@ void describe('LoadScenarioAction', (): void => {
         InvalidDataError,
       );
     });
-    void it('rejects malformed JSON parameters', async (): Promise<void> => {
+    test('rejects malformed JSON parameters', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         { identifier: 'n', dataType: 'number', title: null, allowedLabels: [] },
@@ -313,7 +313,7 @@ void describe('LoadScenarioAction', (): void => {
         SyntaxError,
       );
     });
-    void it('converts a string parameter for the source delegate', async (): Promise<void> => {
+    test('converts a string parameter for the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -331,7 +331,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(request.type, 'query');
       assert.deepEqual({ ...request.arguments }, { value: 'caption' });
     });
-    void it('converts a number parameter for the source delegate', async (): Promise<void> => {
+    test('converts a number parameter for the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -349,7 +349,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(request.type, 'query');
       assert.deepEqual({ ...request.arguments }, { value: 42 });
     });
-    void it('converts a json parameter for the source delegate', async (): Promise<void> => {
+    test('converts a json parameter for the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -367,7 +367,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(request.type, 'query');
       assert.deepEqual({ ...request.arguments }, { value: { x: 1 } });
     });
-    void it('converts a startDateTime parameter for the source delegate', async (): Promise<void> => {
+    test('converts a startDateTime parameter for the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -385,7 +385,7 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(request.type, 'query');
       assert.deepEqual({ ...request.arguments }, { value: 'start' });
     });
-    void it('converts a endDateTime parameter for the source delegate', async (): Promise<void> => {
+    test('converts a endDateTime parameter for the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.parameters = [
         {
@@ -403,13 +403,13 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(request.type, 'query');
       assert.deepEqual({ ...request.arguments }, { value: 'end' });
     });
-    void it('skips scenario queries without query text', async (): Promise<void> => {
+    test('skips scenario queries without query text', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries[0].query = null;
       await new LoadScenarioAction('scenario').apply(c.context);
       assert.equal(c.h.source.calls.length, 0);
     });
-    void it('collects the row count when a table query reaches its limit', async (): Promise<void> => {
+    test('collects the row count when a table query reaches its limit', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries[0].isTableQuery = true;
       c.h.source.response = {
@@ -423,7 +423,7 @@ void describe('LoadScenarioAction', (): void => {
         { value: 2 },
       ]);
     });
-    void it('counts every returned collection in a limited table query without inserting its graph elements', async (): Promise<void> => {
+    test('counts every returned collection in a limited table query without inserting its graph elements', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.storage.scenario.queries[0].isTableQuery = true;
       c.h.source.response = {
@@ -440,8 +440,8 @@ void describe('LoadScenarioAction', (): void => {
       assert.equal(c.context.data.graph.table.length, 2);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 4, y: 5 });
       const types: (typeof c.h.storage.scenario.parameters)[number]['dataType'][] =

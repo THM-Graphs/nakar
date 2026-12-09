@@ -8,12 +8,12 @@ import type { Position } from '../graph/Position';
 import { NotFoundError } from '../error/NotFoundError';
 
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import type { CanvasActionContext } from './CanvasActionContext';
 
-void describe('CanvasActionContext', (): void => {
-  void describe('getPosition', (): void => {
-    void it('reads the latest referenced live position and returns a detached value', (): void => {
+describe('CanvasActionContext', (): void => {
+  describe('getPosition', (): void => {
+    test('reads the latest referenced live position and returns a detached value', (): void => {
       const nodes: NodeData[] = [TestHarness.node('a')];
       const c: ReturnType<typeof TestHarness.context> =
         TestHarness.context(nodes);
@@ -23,12 +23,12 @@ void describe('CanvasActionContext', (): void => {
       position.x = 999;
       assert.equal(nodes[0].position.x, 100);
     });
-    void it('uses the draft position when no live node is available', (): void => {
+    test('uses the draft position when no live node is available', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 3, y: 4 });
       assert.deepEqual(c.context.getPosition('a'), { x: 3, y: 4 });
     });
-    void it('uses the draft for a newly inserted node absent from the live references', (): void => {
+    test('uses the draft for a newly inserted node absent from the live references', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context([
         TestHarness.node('a'),
       ]);
@@ -39,14 +39,14 @@ void describe('CanvasActionContext', (): void => {
       );
       assert.deepEqual(c.context.getPosition('new'), { x: 5, y: 6 });
     });
-    void it('rejects a node absent from live references and the draft', (): void => {
+    test('rejects a node absent from live references and the draft', (): void => {
       assert.throws((): void => {
         TestHarness.context().context.getPosition('missing');
       }, NotFoundError);
     });
   });
-  void describe('preservePositions', (): void => {
-    void it('retains live interaction positions and locks over conflicting draft edits', (): void => {
+  describe('preservePositions', (): void => {
+    test('retains live interaction positions and locks over conflicting draft edits', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 50, y: 60 });
       c.context.preservePositions(
@@ -59,7 +59,7 @@ void describe('CanvasActionContext', (): void => {
       });
       assert.equal(c.context.data.graph.nodes[0].locked, true);
     });
-    void it('retains interaction state even when the user returns to the original values', (): void => {
+    test('retains interaction state even when the user returns to the original values', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 50, y: 60 });
       c.context.graph.getNode('a').setLocked(true);
@@ -67,7 +67,7 @@ void describe('CanvasActionContext', (): void => {
       assert.deepEqual(c.context.data.graph.nodes[0].position, { x: 0, y: 0 });
       assert.equal(c.context.data.graph.nodes[0].locked, false);
     });
-    void it('does not resurrect a node removed by the action after an interaction', (): void => {
+    test('does not resurrect a node removed by the action after an interaction', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.deleteElements(['a'], [], [], []);
       c.context.preservePositions([TestHarness.node('a')], ['a']);
@@ -78,7 +78,7 @@ void describe('CanvasActionContext', (): void => {
         false,
       );
     });
-    void it('preserves newer positions of unchanged nodes', (): void => {
+    test('preserves newer positions of unchanged nodes', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.preservePositions([
         TestHarness.node('a', { position: { x: 100, y: 200 } }),
@@ -88,7 +88,7 @@ void describe('CanvasActionContext', (): void => {
         y: 200,
       });
     });
-    void it('retains explicit layout edits and ignores new or removed live nodes', (): void => {
+    test('retains explicit layout edits and ignores new or removed live nodes', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 5, y: 6 });
       c.context.graph.getNode('b').setLocked(true);
@@ -102,8 +102,8 @@ void describe('CanvasActionContext', (): void => {
       assert.equal(c.context.data.graph.nodes.at(-1)?.id, 'new');
     });
   });
-  void describe('finish', (): void => {
-    void it('returns a detached snapshot of the modified draft', (): void => {
+  describe('finish', (): void => {
+    test('returns a detached snapshot of the modified draft', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 4, y: 5 });
       assert.equal(c.context.finish().graph.nodes[0].position.x, 4);
@@ -112,7 +112,7 @@ void describe('CanvasActionContext', (): void => {
       data.graph.nodes[0].position.x = 99;
       assert.equal(c.context.data.graph.nodes[0].position.x, 4);
     });
-    void it('rejects invalid visualization settings', (): void => {
+    test('rejects invalid visualization settings', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.settings.label('Person').radius = -1;
       assert.throws((): void => {
@@ -120,8 +120,8 @@ void describe('CanvasActionContext', (): void => {
       }, InvalidDataError);
     });
   });
-  void describe('request', (): void => {
-    void it('forwards an authorized detached request to the source delegate', async (): Promise<void> => {
+  describe('request', (): void => {
+    test('forwards an authorized detached request to the source delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await c.context.request('source', { type: 'node', nativeIds: ['a'] });
       assert.equal(c.h.source.calls.length, 1);
@@ -130,7 +130,7 @@ void describe('CanvasActionContext', (): void => {
         request: { type: 'node', nativeIds: ['a'] },
       });
     });
-    void it('rejects sources unavailable to the canvas before calling the delegate', async (): Promise<void> => {
+    test('rejects sources unavailable to the canvas before calling the delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         c.context.request('foreign', { type: 'node', nativeIds: [] }),
@@ -138,7 +138,7 @@ void describe('CanvasActionContext', (): void => {
       );
       assert.equal(c.h.source.calls.length, 0);
     });
-    void it('protects caller-owned request data from a mutating delegate', async (): Promise<void> => {
+    test('protects caller-owned request data from a mutating delegate', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.execute = (
         sourceId: string,
@@ -155,8 +155,8 @@ void describe('CanvasActionContext', (): void => {
       assert.deepEqual(request.nativeIds, ['a']);
     });
   });
-  void describe('constructor', (): void => {
-    void it('retains its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('retains its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('a').move({ x: 3, y: 4 });
       assert.deepEqual(c.context.data.graph.nodes[0].position, { x: 3, y: 4 });

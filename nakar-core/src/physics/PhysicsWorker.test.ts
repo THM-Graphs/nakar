@@ -8,14 +8,14 @@ import { InvalidStateError } from '../error/InvalidStateError';
 import { TestHarness } from '../testing/TestHarness.test';
 import type { WorkerCommand } from './WorkerCommand';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { PhysicsWorker } from './PhysicsWorker';
 import type { WorkerEvent } from './WorkerEvent';
 
-void describe('PhysicsWorker', (): void => {
-  void describe('start', (): void => {
-    void it('waits for startup before terminating when destroyed concurrently', async (): Promise<void> => {
+describe('PhysicsWorker', (): void => {
+  describe('start', (): void => {
+    test('waits for startup before terminating when destroyed concurrently', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       const start: Promise<void> = h.worker.start();
       assert.throws((): void => {
@@ -26,22 +26,22 @@ void describe('PhysicsWorker', (): void => {
       await stop;
       assert.equal(h.delegate.terminations, 1);
     });
-    void it('starts through the injected delegate', async (): Promise<void> => {
+    test('starts through the injected delegate', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       assert.equal(h.delegate.starts, 1);
     });
-    void it('rejects duplicate startup', async (): Promise<void> => {
+    test('rejects duplicate startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       await assert.rejects(h.worker.start(), InvalidStateError);
     });
-    void it('rejects startup after destruction', async (): Promise<void> => {
+    test('rejects startup after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.destroy();
       await assert.rejects(h.worker.start(), InvalidStateError);
     });
-    void it('cleans up after failed startup exactly once', async (): Promise<void> => {
+    test('cleans up after failed startup exactly once', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       h.delegate.startError = new Error('start failed');
       await assert.rejects(h.worker.start(), /start failed/);
@@ -49,7 +49,7 @@ void describe('PhysicsWorker', (): void => {
       assert.equal(h.delegate.terminations, 1);
     });
 
-    void it('starts a real worker thread through Canvas', async (): Promise<void> => {
+    test('starts a real worker thread through Canvas', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const worker: NodeWorkerDelegate = new NodeWorkerDelegate();
       h.delegates.worker = worker;
@@ -65,20 +65,20 @@ void describe('PhysicsWorker', (): void => {
         await canvas.destroy(false);
       }
     });
-    void it('rejects commands before the worker has started', (): void => {
+    test('rejects commands before the worker has started', (): void => {
       assert.throws((): void => {
         new NodeWorkerDelegate().post({ type: 'stop' });
       }, /No worker/);
     });
   });
-  void describe('setGraph', (): void => {
-    void it('rejects an inactive worker', (): void => {
+  describe('setGraph', (): void => {
+    test('rejects an inactive worker', (): void => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       assert.throws((): void => {
         h.worker.setGraph({ nodes: {}, edges: {} });
       }, InvalidStateError);
     });
-    void it('advances revisions with each graph update', async (): Promise<void> => {
+    test('advances revisions with each graph update', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.setGraph({ nodes: {}, edges: {} });
@@ -91,8 +91,8 @@ void describe('PhysicsWorker', (): void => {
       );
     });
   });
-  void describe('update', (): void => {
-    void it(
+  describe('update', (): void => {
+    test(
       'continues delivering results after a delta in a real worker thread',
       { timeout: 10000 },
       async (): Promise<void> => {
@@ -134,7 +134,7 @@ void describe('PhysicsWorker', (): void => {
         }
       },
     );
-    void it('sends detached deltas under a new revision', async (): Promise<void> => {
+    test('sends detached deltas under a new revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       const positions: Record<string, Position> = { a: { x: 1, y: 2 } };
@@ -155,12 +155,12 @@ void describe('PhysicsWorker', (): void => {
         milliseconds: 1000,
       });
     });
-    void it('rejects a worker before startup', (): void => {
+    test('rejects a worker before startup', (): void => {
       assert.throws((): void => {
         TestHarness.setup().worker.update({}, {});
       }, InvalidStateError);
     });
-    void it('rejects a worker during startup', async (): Promise<void> => {
+    test('rejects a worker during startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       const start: Promise<void> = h.worker.start();
       assert.throws((): void => {
@@ -168,7 +168,7 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidStateError);
       await start;
     });
-    void it('rejects a worker after destruction', async (): Promise<void> => {
+    test('rejects a worker after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       await h.worker.destroy();
@@ -177,8 +177,8 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidStateError);
     });
   });
-  void describe('run', (): void => {
-    void it('sends a custom finite duration', async (): Promise<void> => {
+  describe('run', (): void => {
+    test('sends a custom finite duration', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.run({ maxMs: 250 });
@@ -186,7 +186,7 @@ void describe('PhysicsWorker', (): void => {
         { type: 'run', revision: 0, milliseconds: 250 },
       ]);
     });
-    void it('sends an unlimited duration', async (): Promise<void> => {
+    test('sends an unlimited duration', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.run({ maxMs: null });
@@ -194,7 +194,7 @@ void describe('PhysicsWorker', (): void => {
         { type: 'run', revision: 0, milliseconds: null },
       ]);
     });
-    void it('rejects a custom duration of 0', async (): Promise<void> => {
+    test('rejects a custom duration of 0', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       assert.throws((): void => {
@@ -202,7 +202,7 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidDataError);
       assert.deepEqual(h.delegate.commands, []);
     });
-    void it('rejects a custom duration of -1', async (): Promise<void> => {
+    test('rejects a custom duration of -1', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       assert.throws((): void => {
@@ -210,7 +210,7 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidDataError);
       assert.deepEqual(h.delegate.commands, []);
     });
-    void it('rejects a custom duration of Infinity', async (): Promise<void> => {
+    test('rejects a custom duration of Infinity', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       assert.throws((): void => {
@@ -218,7 +218,7 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidDataError);
       assert.deepEqual(h.delegate.commands, []);
     });
-    void it('rejects a custom duration of NaN', async (): Promise<void> => {
+    test('rejects a custom duration of NaN', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       assert.throws((): void => {
@@ -226,13 +226,13 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidDataError);
       assert.deepEqual(h.delegate.commands, []);
     });
-    void it('rejects an inactive worker', (): void => {
+    test('rejects an inactive worker', (): void => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       assert.throws((): void => {
         h.worker.run('short');
       }, InvalidStateError);
     });
-    void it('sends a short run for the current revision', async (): Promise<void> => {
+    test('sends a short run for the current revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.run('short');
@@ -240,7 +240,7 @@ void describe('PhysicsWorker', (): void => {
         { type: 'run', revision: 0, milliseconds: 1000 },
       ]);
     });
-    void it('sends a long run for the current revision', async (): Promise<void> => {
+    test('sends a long run for the current revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.run('long');
@@ -249,7 +249,7 @@ void describe('PhysicsWorker', (): void => {
       ]);
     });
 
-    void it(
+    test(
       'executes physics in the real thread and delivers results through the event delegate',
       { timeout: 10000 },
       async (): Promise<void> => {
@@ -289,8 +289,8 @@ void describe('PhysicsWorker', (): void => {
       },
     );
   });
-  void describe('stop', (): void => {
-    void it('stops a run without terminating the worker', async (): Promise<void> => {
+  describe('stop', (): void => {
+    test('stops a run without terminating the worker', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.run({ maxMs: null });
@@ -300,12 +300,12 @@ void describe('PhysicsWorker', (): void => {
       h.worker.run('short');
       assert.equal(h.delegate.commands.at(-1)?.type, 'run');
     });
-    void it('rejects a worker before startup', (): void => {
+    test('rejects a worker before startup', (): void => {
       assert.throws((): void => {
         TestHarness.setup().worker.stop();
       }, InvalidStateError);
     });
-    void it('rejects a worker during startup', async (): Promise<void> => {
+    test('rejects a worker during startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       const starting: Promise<void> = h.worker.start();
       assert.throws((): void => {
@@ -313,7 +313,7 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidStateError);
       await starting;
     });
-    void it('rejects a destroyed worker', async (): Promise<void> => {
+    test('rejects a destroyed worker', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       await h.worker.destroy();
@@ -322,33 +322,33 @@ void describe('PhysicsWorker', (): void => {
       }, InvalidStateError);
     });
   });
-  void describe('onMessage', (): void => {
-    void it('ignores a notification before startup', (): void => {
+  describe('onMessage', (): void => {
+    test('ignores a notification before startup', (): void => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       h.worker.onMessage({ type: 'stopped', revision: 0 });
       assert.deepEqual(h.messages, []);
     });
-    void it('ignores a stale graph revision', async (): Promise<void> => {
+    test('ignores a stale graph revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.setGraph({ nodes: {}, edges: {} });
       h.worker.onMessage({ type: 'stopped', revision: 0 });
       assert.deepEqual(h.messages, []);
     });
-    void it('forwards the current graph revision', async (): Promise<void> => {
+    test('forwards the current graph revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.setGraph({ nodes: {}, edges: {} });
       h.worker.onMessage({ type: 'stopped', revision: 1 });
       assert.deepEqual(h.messages, [{ type: 'stopped', revision: 1 }]);
     });
-    void it('forwards protocol errors', async (): Promise<void> => {
+    test('forwards protocol errors', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.onMessage({ type: 'error', error: 'failed' });
       assert.deepEqual(h.messages, [{ type: 'error', error: 'failed' }]);
     });
-    void it('ignores notifications after termination', async (): Promise<void> => {
+    test('ignores notifications after termination', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.setGraph({ nodes: {}, edges: {} });
@@ -357,19 +357,19 @@ void describe('PhysicsWorker', (): void => {
       assert.deepEqual(h.messages, []);
     });
   });
-  void describe('onError', (): void => {
-    void it('ignores transport errors before startup', (): void => {
+  describe('onError', (): void => {
+    test('ignores transport errors before startup', (): void => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       h.worker.onError('before');
       assert.deepEqual(h.errors, []);
     });
-    void it('forwards transport errors while active', async (): Promise<void> => {
+    test('forwards transport errors while active', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.worker.onError('during');
       assert.deepEqual(h.errors, ['during']);
     });
-    void it('ignores transport errors after termination', async (): Promise<void> => {
+    test('ignores transport errors after termination', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       await h.worker.destroy();
@@ -377,8 +377,8 @@ void describe('PhysicsWorker', (): void => {
       assert.deepEqual(h.errors, []);
     });
   });
-  void describe('destroy', (): void => {
-    void it('terminates only once even when termination fails', async (): Promise<void> => {
+  describe('destroy', (): void => {
+    test('terminates only once even when termination fails', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       await h.worker.start();
       h.delegate.terminateError = new Error('termination failed');
@@ -387,15 +387,15 @@ void describe('PhysicsWorker', (): void => {
       assert.equal(h.delegate.terminations, 1);
     });
 
-    void it('allows repeated termination of an unused adapter', async (): Promise<void> => {
+    test('allows repeated termination of an unused adapter', async (): Promise<void> => {
       const worker: NodeWorkerDelegate = new NodeWorkerDelegate();
       await worker.terminate();
       await worker.terminate();
       assert.equal(worker.threadId, 0);
     });
   });
-  void describe('constructor', (): void => {
-    void it('retains its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('retains its initial data and collaborators', (): void => {
       const h: ReturnType<typeof TestHarness.setup> = TestHarness.setup();
       assert.equal(h.delegate.starts, 0);
       assert.deepEqual(h.messages, []);

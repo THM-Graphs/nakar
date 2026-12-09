@@ -13,7 +13,7 @@ import type { RenderedCanvasData } from './RenderedCanvasData';
 import type { RenderedEdgeData } from '../graph/RenderedEdgeData';
 import type { RenderedNodeData } from '../graph/RenderedNodeData';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { DeleteElementsAction } from '../actions/DeleteElementsAction';
 import { FlipCanvasAction } from '../actions/FlipCanvasAction';
 import { FocusNodesAction } from '../actions/FocusNodesAction';
@@ -47,31 +47,31 @@ const performance: {
   tickCount: 1,
 };
 
-void describe('Canvas', (): void => {
-  void describe('state', (): void => {
-    void it('reports a new canvas', (): void => {
+describe('Canvas', (): void => {
+  describe('state', (): void => {
+    test('reports a new canvas', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       assert.equal(h.canvas.state, 'new');
     });
-    void it('reports a ready canvas', async (): Promise<void> => {
+    test('reports a ready canvas', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       assert.equal(h.canvas.state, 'ready');
     });
-    void it('reports a destroyed canvas', async (): Promise<void> => {
+    test('reports a destroyed canvas', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.destroy(false);
       assert.equal(h.canvas.state, 'destroyed');
     });
   });
-  void describe('history', (): void => {
-    void it('reports an initially empty history', (): void => {
+  describe('history', (): void => {
+    test('reports an initially empty history', (): void => {
       assert.equal(TestHarness.harness().canvas.history.canUndo, false);
     });
   });
-  void describe('toData', (): void => {
-    void it('detaches nested graph and view data', async (): Promise<void> => {
+  describe('toData', (): void => {
+    test('detaches nested graph and view data', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const data: CanvasData = h.canvas.toData();
@@ -84,8 +84,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('getActiveUsers', (): void => {
-    void it('returns detached presence data', async (): Promise<void> => {
+  describe('getActiveUsers', (): void => {
+    test('returns detached presence data', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -94,8 +94,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.getActiveUsers()[0].username, 'owner');
     });
   });
-  void describe('observerErrors', (): void => {
-    void it('isolates failing event delegates and bounds retained errors', (): void => {
+  describe('observerErrors', (): void => {
+    test('isolates failing event delegates and bounds retained errors', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.events.error = new Error('observer failed');
       for (let i: number = 0; i < 120; i++) {
@@ -104,8 +104,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.observerErrors.length, 100);
     });
   });
-  void describe('read', (): void => {
-    void it('does not save reads, presence, cursor changes or grabs', async (): Promise<void> => {
+  describe('read', (): void => {
+    test('does not save reads, presence, cursor changes or grabs', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.read(TestHarness.user());
@@ -117,7 +117,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('allows a read when the host authorizes the identity', async (): Promise<void> => {
+    test('allows a read when the host authorizes the identity', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.allowedUsers.push('viewer');
@@ -125,14 +125,14 @@ void describe('Canvas', (): void => {
         TestHarness.user('viewer');
       assert.deepEqual(await h.canvas.read(actor), h.canvas.toData());
     });
-    void it('returns a detached authorized snapshot', async (): Promise<void> => {
+    test('returns a detached authorized snapshot', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const data: GraphData = (await h.canvas.read(TestHarness.user())).graph;
       data.nodes[0].position.x = 99;
       assert.equal(h.canvas.toData().graph.nodes[0].position.x, 0);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -141,8 +141,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('getRenderedData', (): void => {
-    void it('derives renderer and inspector values from the authorized snapshot', async (): Promise<void> => {
+  describe('getRenderedData', (): void => {
+    test('derives renderer and inspector values from the authorized snapshot', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const data: CanvasData = TestHarness.canvasData(
         [
@@ -230,7 +230,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes[0].position.x, 0);
     });
 
-    void it('rejects unauthorized reads and supports an empty graph', async (): Promise<void> => {
+    test('rejects unauthorized reads and supports an empty graph', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = TestHarness.canvasData([], []);
       await h.canvas.bootstrap();
@@ -248,8 +248,8 @@ void describe('Canvas', (): void => {
       });
     });
   });
-  void describe('getHistogram', (): void => {
-    void it('returns the authorized histogram with canonical element identities', async (): Promise<void> => {
+  describe('getHistogram', (): void => {
+    test('returns the authorized histogram with canonical element identities', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const histogram: HistogramData = await h.canvas.getHistogram(
@@ -257,7 +257,7 @@ void describe('Canvas', (): void => {
       );
       assert.deepEqual(histogram.nodeLabels[0].elementIds, ['a', 'b', 'c']);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -266,8 +266,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('constructor', (): void => {
-    void it('starts independently and returns defensive snapshots', (): void => {
+  describe('constructor', (): void => {
+    test('starts independently and returns defensive snapshots', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       assert.equal(h.canvas.state, 'new');
       assert.equal(h.canvas.history.canUndo, false);
@@ -276,8 +276,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes.length, 0);
     });
   });
-  void describe('bootstrap', (): void => {
-    void it('rejects synchronous reentrant startup', async (): Promise<void> => {
+  describe('bootstrap', (): void => {
+    test('rejects synchronous reentrant startup', async (): Promise<void> => {
       const other: ReturnType<typeof TestHarness.harness> =
         TestHarness.harness();
       other.storage.load = async (): Promise<CanvasData | null> => {
@@ -286,7 +286,7 @@ void describe('Canvas', (): void => {
       };
       await other.canvas.bootstrap();
     });
-    void it('loads persisted data, starts one worker and shares an in-progress startup', async (): Promise<void> => {
+    test('loads persisted data, starts one worker and shares an in-progress startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       const one: Promise<void> = h.canvas.bootstrap();
       assert.equal(h.canvas.state, 'starting');
@@ -302,13 +302,13 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('creates an empty graph when no persisted snapshot exists', async (): Promise<void> => {
+    test('creates an empty graph when no persisted snapshot exists', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = null;
       await h.canvas.bootstrap();
       assert.equal(h.canvas.toData().graph.nodes.length, 0);
     });
-    void it('cleans up after storage.loadError', async (): Promise<void> => {
+    test('cleans up after storage.loadError', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.loadError = new Error('failed');
       await assert.rejects(h.canvas.bootstrap(), /failed/);
@@ -320,7 +320,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('cleans up after worker.startError', async (): Promise<void> => {
+    test('cleans up after worker.startError', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.worker.startError = new Error('failed');
       await assert.rejects(h.canvas.bootstrap(), /failed/);
@@ -332,14 +332,14 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('rejects startup after destruction', async (): Promise<void> => {
+    test('rejects startup after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.destroy(false);
       await assert.rejects(h.canvas.bootstrap(), InvalidStateError);
     });
   });
-  void describe('execute', (): void => {
-    void it('commits scenario relationships whose endpoints are loaded by a later query and synchronizes them to the worker', async (): Promise<void> => {
+  describe('execute', (): void => {
+    test('commits scenario relationships whose endpoints are loaded by a later query and synchronizes them to the worker', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = TestHarness.canvasData([], []);
       h.storage.scenario.queries.push({
@@ -370,7 +370,7 @@ void describe('Canvas', (): void => {
       await h.canvas.undo(TestHarness.user());
       assert.deepEqual(h.canvas.toData().graph.edges, []);
     });
-    void it('places expanded neighbors around an origin moved by physics during the source request', async (): Promise<void> => {
+    test('places expanded neighbors around an origin moved by physics during the source request', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       assert.equal(
@@ -406,7 +406,7 @@ void describe('Canvas', (): void => {
         },
       );
     });
-    void it('places expanded cluster members around a cluster moved by the user during the source request', async (): Promise<void> => {
+    test('places expanded cluster members around a cluster moved by the user during the source request', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = TestHarness.canvasData(
         [
@@ -445,7 +445,7 @@ void describe('Canvas', (): void => {
         y: 200 + Math.sin(Math.PI / 4) * 10,
       });
     });
-    void it('reports table-only query limits with their full row count', async (): Promise<void> => {
+    test('reports table-only query limits with their full row count', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.source.response = {
         ...TestHarness.result([], [], true),
@@ -467,7 +467,7 @@ void describe('Canvas', (): void => {
         [3],
       );
     });
-    void it('continues later independent expansions after an earlier source failure', async (): Promise<void> => {
+    test('continues later independent expansions after an earlier source failure', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       let count: number = 0;
@@ -485,7 +485,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes.length, 4);
       assert.equal(h.canvas.history.undoStackSize, 1);
     });
-    void it('does not request storage for an action that only adds a history entry', async (): Promise<void> => {
+    test('does not request storage for an action that only adds a history entry', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(TestHarness.user(), new FlipCanvasAction('x'));
@@ -494,7 +494,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.history.undoStackSize, 1);
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('preserves physics positions received while a query is awaiting its source', async (): Promise<void> => {
+    test('preserves physics positions received while a query is awaiting its source', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       let release: (() => void) | undefined;
@@ -534,7 +534,7 @@ void describe('Canvas', (): void => {
         y: 200,
       });
     });
-    void it('preserves redo and graph history across visualization changes', async (): Promise<void> => {
+    test('preserves redo and graph history across visualization changes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -548,14 +548,14 @@ void describe('Canvas', (): void => {
       await h.canvas.redo(TestHarness.user());
       assert.equal(h.canvas.toData().graph.nodes.length, 2);
     });
-    void it('does not reload derived data for local reflections', async (): Promise<void> => {
+    test('does not reload derived data for local reflections', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notesError = new Error('must not load notes');
       await h.canvas.execute(TestHarness.user(), new FlipCanvasAction('x'));
       assert.equal(h.canvas.history.undoStackSize, 1);
     });
-    void it('keeps a successful expansion when a later selected node fails', async (): Promise<void> => {
+    test('keeps a successful expansion when a later selected node fails', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       let count: number = 0;
@@ -575,7 +575,7 @@ void describe('Canvas', (): void => {
       await h.canvas.undo(TestHarness.user());
       assert.equal(h.canvas.toData().graph.nodes.length, 3);
     });
-    void it('creates a separate undo entry for each expanded node', async (): Promise<void> => {
+    test('creates a separate undo entry for each expanded node', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -584,7 +584,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.history.undoStackSize, 2);
     });
-    void it('does not start physics for focus or relationship compression policies', async (): Promise<void> => {
+    test('does not start physics for focus or relationship compression policies', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -598,7 +598,7 @@ void describe('Canvas', (): void => {
         false,
       );
     });
-    void it('coalesces successful actions into one detached save after one second', async (): Promise<void> => {
+    test('coalesces successful actions into one detached save after one second', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -621,7 +621,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('reports failed automatic saves and retries the latest state', async (): Promise<void> => {
+    test('reports failed automatic saves and retries the latest state', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -650,7 +650,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.storage.saves.length, 1);
       assert.deepEqual(h.storage.saves[0], h.canvas.toData());
     });
-    void it('does not save a failed draft', async (): Promise<void> => {
+    test('does not save a failed draft', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -660,7 +660,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('allows a host-authorized user to join and mutate the canvas', async (): Promise<void> => {
+    test('allows a host-authorized user to join and mutate the canvas', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.allowedUsers.push('viewer');
@@ -672,7 +672,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes.length, 2);
       assert.equal(h.canvas.history.canUndo, true);
     });
-    void it('publishes committed domain changes even if the worker transport fails', async (): Promise<void> => {
+    test('publishes committed domain changes even if the worker transport fails', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.worker.postError = new Error('worker transport failed');
@@ -693,7 +693,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('emits graph changes and keeps the bounded history at ten entries', async (): Promise<void> => {
+    test('emits graph changes and keeps the bounded history at ten entries', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       for (let i: number = 0; i < 11; i++) {
@@ -708,7 +708,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('commits a query draft, reports limits and publishes progress and history', async (): Promise<void> => {
+    test('commits a query draft, reports limits and publishes progress and history', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.source.response = TestHarness.result([TestHarness.node('d')], [], true);
@@ -741,7 +741,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('serializes actions and continues after rejected actions without publishing failed drafts', async (): Promise<void> => {
+    test('serializes actions and continues after rejected actions without publishing failed drafts', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const bad: Promise<void> = h.canvas.execute(
@@ -768,7 +768,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -776,7 +776,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('allows guest actions when authorized by the host', async (): Promise<void> => {
+    test('allows guest actions when authorized by the host', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.allowedUsers.push(null);
@@ -786,7 +786,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.toData().graph.nodes.length, 2);
     });
-    void it('rechecks access after asynchronous source work before publishing its draft', async (): Promise<void> => {
+    test('rechecks access after asynchronous source work before publishing its draft', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.allowedUsers.push(null);
@@ -809,7 +809,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.toData().graph.nodes.length, 2);
     });
-    void it('rolls back a draft when postprocessing fails', async (): Promise<void> => {
+    test('rolls back a draft when postprocessing fails', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notesError = new Error('notes failed');
@@ -819,7 +819,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.toData().graph.nodes.length, 3);
     });
-    void it('assigns matching scenario groups and graph notes', async (): Promise<void> => {
+    test('assigns matching scenario groups and graph notes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notes = [
@@ -903,7 +903,7 @@ void describe('Canvas', (): void => {
         ['match', 'unrestricted'],
       );
     });
-    void it('removes stale note references after a later mutation', async (): Promise<void> => {
+    test('removes stale note references after a later mutation', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notes = [
@@ -920,7 +920,7 @@ void describe('Canvas', (): void => {
       await h.canvas.execute(TestHarness.user(), new DeleteElementsAction());
       assert.deepEqual(h.canvas.toData().graph.nodes[0].noteIds, []);
     });
-    void it('renames the canvas after a scenario commits', async (): Promise<void> => {
+    test('renames the canvas after a scenario commits', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.source.response = TestHarness.result([TestHarness.node('new')]);
@@ -938,7 +938,7 @@ void describe('Canvas', (): void => {
       await restored.canvas.bootstrap();
       assert.equal(restored.canvas.title, 'Scenario');
     });
-    void it('isolates failures thrown by event observers', async (): Promise<void> => {
+    test('isolates failures thrown by event observers', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.source.response = TestHarness.result([TestHarness.node('new')]);
@@ -954,14 +954,14 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes.length, 0);
       assert.ok(h.canvas.observerErrors.length > 0);
     });
-    void it('rejects actions before startup', async (): Promise<void> => {
+    test('rejects actions before startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await assert.rejects(
         h.canvas.execute(TestHarness.user(), new DeleteElementsAction()),
         InvalidStateError,
       );
     });
-    void it('rejects actions after destruction', async (): Promise<void> => {
+    test('rejects actions after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.destroy(false);
@@ -971,8 +971,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('undo', (): void => {
-    void it('retries a failed history save automatically', async (): Promise<void> => {
+  describe('undo', (): void => {
+    test('retries a failed history save automatically', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -987,13 +987,13 @@ void describe('Canvas', (): void => {
       assert.equal(h.storage.saves.length, 1);
       assert.equal(h.storage.saves[0].graph.nodes.length, 3);
     });
-    void it('leaves an empty history unchanged without saving', async (): Promise<void> => {
+    test('leaves an empty history unchanged without saving', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.undo(TestHarness.user());
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('restores and persists the previous graph snapshot', async (): Promise<void> => {
+    test('restores and persists the previous graph snapshot', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -1005,7 +1005,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.history.canRedo, true);
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1014,15 +1014,15 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('redo', (): void => {
-    void it('leaves an empty redo history unchanged', async (): Promise<void> => {
+  describe('redo', (): void => {
+    test('leaves an empty redo history unchanged', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.redo(TestHarness.user());
       assert.equal(h.canvas.history.canRedo, false);
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('restores an undone mutation', async (): Promise<void> => {
+    test('restores an undone mutation', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -1033,7 +1033,7 @@ void describe('Canvas', (): void => {
       await h.canvas.redo(TestHarness.user());
       assert.equal(h.canvas.toData().graph.nodes.length, 2);
     });
-    void it('invalidates redo after a new graph action', async (): Promise<void> => {
+    test('invalidates redo after a new graph action', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -1047,7 +1047,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.history.canRedo, false);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1056,8 +1056,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('saveGraph', (): void => {
-    void it('skips a queued automatic save when an earlier manual save already persisted its revision', async (): Promise<void> => {
+  describe('saveGraph', (): void => {
+    test('skips a queued automatic save when an earlier manual save already persisted its revision', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -1070,7 +1070,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('cancels a pending automatic save and fences its stale callback', async (): Promise<void> => {
+    test('cancels a pending automatic save and fences its stale callback', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -1085,13 +1085,13 @@ void describe('Canvas', (): void => {
       assert.equal(timer.cancelled, true);
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('sends the current snapshot to storage', async (): Promise<void> => {
+    test('sends the current snapshot to storage', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.saveGraph(TestHarness.user());
       assert.deepEqual(h.storage.saves[0], h.canvas.toData());
     });
-    void it('propagates a storage failure', async (): Promise<void> => {
+    test('propagates a storage failure', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.saveError = new Error('save failed');
@@ -1100,7 +1100,7 @@ void describe('Canvas', (): void => {
         /save failed/,
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1109,8 +1109,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('relayout', (): void => {
-    void it('unlocks the graph and requests a long simulation', async (): Promise<void> => {
+  describe('relayout', (): void => {
+    test('unlocks the graph and requests a long simulation', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.relayout(TestHarness.user());
@@ -1121,7 +1121,7 @@ void describe('Canvas', (): void => {
         milliseconds: 4000,
       });
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1130,8 +1130,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('addUser', (): void => {
-    void it('does not rejoin a session removed while its authorization is pending', async (): Promise<void> => {
+  describe('addUser', (): void => {
+    test('does not rejoin a session removed while its authorization is pending', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const entered: ReturnType<typeof TestHarness.deferred> =
@@ -1157,7 +1157,7 @@ void describe('Canvas', (): void => {
       await h.canvas.addUser(TestHarness.user());
       assert.equal(h.canvas.getActiveUsers().length, 1);
     });
-    void it('joins while a source query is pending without publishing interaction progress', async (): Promise<void> => {
+    test('joins while a source query is pending without publishing interaction progress', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       assert.equal(
@@ -1182,7 +1182,7 @@ void describe('Canvas', (): void => {
         true,
       );
     });
-    void it('joins once and cancels pending idle shutdown', async (): Promise<void> => {
+    test('joins once and cancels pending idle shutdown', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.scheduleShutdown();
@@ -1191,7 +1191,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.runtime.timers[0].cancelled, true);
       assert.equal(h.canvas.getActiveUsers().length, 1);
     });
-    void it('retains separate sessions for one identity', async (): Promise<void> => {
+    test('retains separate sessions for one identity', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1199,7 +1199,7 @@ void describe('Canvas', (): void => {
       await h.canvas.addUser(TestHarness.user('owner', 'second'));
       assert.equal(h.canvas.getActiveUsers().length, 2);
     });
-    void it('rejects session takeover by a different identity', async (): Promise<void> => {
+    test('rejects session takeover by a different identity', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1208,7 +1208,7 @@ void describe('Canvas', (): void => {
         ConflictError,
       );
     });
-    void it('returns isolated presence data', async (): Promise<void> => {
+    test('returns isolated presence data', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1216,7 +1216,7 @@ void describe('Canvas', (): void => {
       users[0].username = 'altered';
       assert.equal(h.canvas.getActiveUsers()[0].username, 'owner');
     });
-    void it('does not schedule idle shutdown while users remain', async (): Promise<void> => {
+    test('does not schedule idle shutdown while users remain', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.scheduleShutdown();
@@ -1224,7 +1224,7 @@ void describe('Canvas', (): void => {
       h.canvas.scheduleShutdown();
       assert.equal(h.runtime.timers.length, 1);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1233,8 +1233,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('removeUser', (): void => {
-    void it('removes a session and releases its grab while a query is pending', async (): Promise<void> => {
+  describe('removeUser', (): void => {
+    test('removes a session and releases its grab while a query is pending', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1278,14 +1278,14 @@ void describe('Canvas', (): void => {
         true,
       );
     });
-    void it('ignores an unknown session', async (): Promise<void> => {
+    test('ignores an unknown session', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
       await h.canvas.removeUser('missing');
       assert.equal(h.canvas.getActiveUsers().length, 1);
     });
-    void it('releases grabs while keeping the canvas active for remaining users', async (): Promise<void> => {
+    test('releases grabs while keeping the canvas active for remaining users', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1298,7 +1298,7 @@ void describe('Canvas', (): void => {
         false,
       );
     });
-    void it('schedules shutdown when the last session leaves', async (): Promise<void> => {
+    test('schedules shutdown when the last session leaves', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1309,8 +1309,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.runtime.timers.length, 1);
     });
   });
-  void describe('setCursorPosition', (): void => {
-    void it('updates the cursor before a pending query completes', async (): Promise<void> => {
+  describe('setCursorPosition', (): void => {
+    test('updates the cursor before a pending query completes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1332,14 +1332,14 @@ void describe('Canvas', (): void => {
         true,
       );
     });
-    void it('rejects interactions before startup', async (): Promise<void> => {
+    test('rejects interactions before startup', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await assert.rejects(
         h.canvas.setCursorPosition(TestHarness.user(), null),
         InvalidStateError,
       );
     });
-    void it('rejects an interaction whose authorization finishes after destruction', async (): Promise<void> => {
+    test('rejects an interaction whose authorization finishes after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1372,7 +1372,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.events.events.length, count);
       assert.deepEqual(h.canvas.getActiveUsers(), []);
     });
-    void it('rejects an unregistered session', async (): Promise<void> => {
+    test('rejects an unregistered session', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1380,7 +1380,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('updates the registered cursor and emits presence', async (): Promise<void> => {
+    test('updates the registered cursor and emits presence', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1393,7 +1393,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('rejects non-finite cursor coordinates', async (): Promise<void> => {
+    test('rejects non-finite cursor coordinates', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1402,7 +1402,7 @@ void describe('Canvas', (): void => {
         InvalidDataError,
       );
     });
-    void it('clears the registered cursor', async (): Promise<void> => {
+    test('clears the registered cursor', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1416,7 +1416,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1425,8 +1425,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('grabNode', (): void => {
-    void it('grabs a node during a query and retains its worker lock after commit', async (): Promise<void> => {
+  describe('grabNode', (): void => {
+    test('grabs a node during a query and retains its worker lock after commit', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1457,7 +1457,7 @@ void describe('Canvas', (): void => {
         y: 5,
       });
     });
-    void it('rejects an unregistered session', async (): Promise<void> => {
+    test('rejects an unregistered session', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1465,7 +1465,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('allows multiple sessions to grab the same node', async (): Promise<void> => {
+    test('allows multiple sessions to grab the same node', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1477,7 +1477,7 @@ void describe('Canvas', (): void => {
         true,
       );
     });
-    void it('rejects an unknown node', async (): Promise<void> => {
+    test('rejects an unknown node', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1486,7 +1486,7 @@ void describe('Canvas', (): void => {
         NotFoundError,
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1495,8 +1495,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('moveNodes', (): void => {
-    void it('retains an interactive position over a scenario layout calculated after its query', async (): Promise<void> => {
+  describe('moveNodes', (): void => {
+    test('retains an interactive position over a scenario layout calculated after its query', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1531,7 +1531,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.toData().graph.nodes[1].locked, true);
     });
-    void it('retains an interactive move when the pending action fails to commit', async (): Promise<void> => {
+    test('retains an interactive move when the pending action fails to commit', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1556,7 +1556,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes[0].locked, true);
       assert.equal(h.canvas.history.canUndo, false);
     });
-    void it('does not retain nodes removed by a replacing query after they were moved', async (): Promise<void> => {
+    test('does not retain nodes removed by a replacing query after they were moved', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1583,7 +1583,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('moves a grabbed node during a query and retains its position and persistent lock after commit', async (): Promise<void> => {
+    test('moves a grabbed node during a query and retains its position and persistent lock after commit', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1626,7 +1626,7 @@ void describe('Canvas', (): void => {
         y: -10,
       });
     });
-    void it('sends only position and lock deltas to the worker', async (): Promise<void> => {
+    test('sends only position and lock deltas to the worker', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1645,7 +1645,7 @@ void describe('Canvas', (): void => {
       });
       assert.equal(commands[1].type, 'run');
     });
-    void it('automatically saves dragged positions and locks', async (): Promise<void> => {
+    test('automatically saves dragged positions and locks', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1657,7 +1657,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.deepEqual(h.storage.saves[0], h.canvas.toData());
     });
-    void it('does not save unchanged or ungrabbed positions', async (): Promise<void> => {
+    test('does not save unchanged or ungrabbed positions', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1674,7 +1674,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('moves grabbed nodes only and excludes movement from undo history', async (): Promise<void> => {
+    test('moves grabbed nodes only and excludes movement from undo history', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1692,7 +1692,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes[1].position.x, 0);
       assert.equal(h.canvas.history.canUndo, false);
     });
-    void it('rejects invalid coordinates without committing any draft positions', async (): Promise<void> => {
+    test('rejects invalid coordinates without committing any draft positions', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1710,7 +1710,7 @@ void describe('Canvas', (): void => {
       );
       assert.equal(h.canvas.toData().graph.nodes[0].position.x, 2);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1718,7 +1718,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('rolls back the entire movement batch when a later grabbed node has invalid coordinates', async (): Promise<void> => {
+    test('rolls back the entire movement batch when a later grabbed node has invalid coordinates', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1738,8 +1738,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.history.canUndo, false);
     });
   });
-  void describe('ungrabNode', (): void => {
-    void it('retains a released original position and unlocked state over a pending scenario layout', async (): Promise<void> => {
+  describe('ungrabNode', (): void => {
+    test('retains a released original position and unlocked state over a pending scenario layout', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1771,7 +1771,7 @@ void describe('Canvas', (): void => {
         false,
       );
     });
-    void it('releases a grab during a query without reintroducing it at commit', async (): Promise<void> => {
+    test('releases a grab during a query without reintroducing it at commit', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1804,7 +1804,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('does not request persistence for a grab and release without movement', async (): Promise<void> => {
+    test('does not request persistence for a grab and release without movement', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1814,7 +1814,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('does not persistently lock a node that was grabbed without moving it', async (): Promise<void> => {
+    test('does not persistently lock a node that was grabbed without moving it', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1823,7 +1823,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.toData().graph.nodes[0].locked, false);
       assert.equal(h.worker.commands.at(-1)?.type, 'update');
     });
-    void it('automatically persists the final drag position', async (): Promise<void> => {
+    test('automatically persists the final drag position', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1833,7 +1833,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.deepEqual(h.storage.saves[0], h.canvas.toData());
     });
-    void it('rejects a node not grabbed by the session', async (): Promise<void> => {
+    test('rejects a node not grabbed by the session', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1842,7 +1842,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('stores the final position and releases the grab', async (): Promise<void> => {
+    test('stores the final position and releases the grab', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -1857,7 +1857,7 @@ void describe('Canvas', (): void => {
         ForbiddenError,
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1866,8 +1866,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('unlockAllNodes', (): void => {
-    void it('resolves the current graph in queue order and preserves locks of grabbed nodes', async (): Promise<void> => {
+  describe('unlockAllNodes', (): void => {
+    test('resolves the current graph in queue order and preserves locks of grabbed nodes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = TestHarness.canvasData([
         TestHarness.node('a', { locked: true }),
@@ -1889,7 +1889,7 @@ void describe('Canvas', (): void => {
         true,
       );
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -1898,8 +1898,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('refreshNotes', (): void => {
-    void it('preserves live positions and does not invoke merge or group delegates', async (): Promise<void> => {
+  describe('refreshNotes', (): void => {
+    test('preserves live positions and does not invoke merge or group delegates', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       let release: (() => void) | undefined;
@@ -1938,7 +1938,7 @@ void describe('Canvas', (): void => {
         y: 200,
       });
     });
-    void it('automatically saves refreshed note associations', async (): Promise<void> => {
+    test('automatically saves refreshed note associations', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.refreshNotes(TestHarness.user());
@@ -1946,7 +1946,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.deepEqual(h.storage.saves[0], h.canvas.toData());
     });
-    void it('assigns notes to freshly compressed scenario result nodes', async (): Promise<void> => {
+    test('assigns notes to freshly compressed scenario result nodes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notes = [
@@ -1983,7 +1983,7 @@ void describe('Canvas', (): void => {
       assert.deepEqual(cluster.compressedIds, ['a', 'b']);
       assert.deepEqual(cluster.noteIds, ['note']);
     });
-    void it('reloads notes without creating an undo entry', async (): Promise<void> => {
+    test('reloads notes without creating an undo entry', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.notes = [
@@ -2000,7 +2000,7 @@ void describe('Canvas', (): void => {
       assert.deepEqual(h.canvas.toData().graph.nodes[0].noteIds, ['note']);
       assert.equal(h.canvas.history.canUndo, false);
     });
-    void it('rejects an identity without access', async (): Promise<void> => {
+    test('rejects an identity without access', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await assert.rejects(
@@ -2009,8 +2009,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('scheduleShutdown', (): void => {
-    void it('defers shutdown while operations are pending', async (): Promise<void> => {
+  describe('scheduleShutdown', (): void => {
+    test('defers shutdown while operations are pending', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const action: Promise<void> = h.canvas.execute(
@@ -2028,7 +2028,7 @@ void describe('Canvas', (): void => {
         1,
       );
     });
-    void it('keeps one pending shutdown timer after an idle operation completes', async (): Promise<void> => {
+    test('keeps one pending shutdown timer after an idle operation completes', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const action: Promise<void> = h.canvas.execute(
@@ -2044,12 +2044,12 @@ void describe('Canvas', (): void => {
         1,
       );
     });
-    void it('does not schedule a canvas before startup', (): void => {
+    test('does not schedule a canvas before startup', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.canvas.scheduleShutdown();
       assert.equal(h.runtime.timers.length, 0);
     });
-    void it('does not request shutdown before the idle deadline', async (): Promise<void> => {
+    test('does not request shutdown before the idle deadline', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.scheduleShutdown();
@@ -2063,7 +2063,7 @@ void describe('Canvas', (): void => {
         0,
       );
     });
-    void it('requests shutdown at the idle deadline', async (): Promise<void> => {
+    test('requests shutdown at the idle deadline', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.scheduleShutdown();
@@ -2078,8 +2078,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('cancelShutdown', (): void => {
-    void it('cancels prior timers and fences callbacks already queued by the environment', async (): Promise<void> => {
+  describe('cancelShutdown', (): void => {
+    test('cancels prior timers and fences callbacks already queued by the environment', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.scheduleShutdown();
@@ -2098,8 +2098,8 @@ void describe('Canvas', (): void => {
       );
     });
   });
-  void describe('destroy', (): void => {
-    void it('cancels automatic saves when final persistence is disabled', async (): Promise<void> => {
+  describe('destroy', (): void => {
+    test('cancels automatic saves when final persistence is disabled', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -2112,7 +2112,7 @@ void describe('Canvas', (): void => {
       h.runtime.advance(1000);
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('skips an automatic save already queued when destruction begins', async (): Promise<void> => {
+    test('skips an automatic save already queued when destruction begins', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.execute(
@@ -2123,7 +2123,7 @@ void describe('Canvas', (): void => {
       await h.canvas.destroy(false);
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('terminates physics before taking the final persistence snapshot', async (): Promise<void> => {
+    test('terminates physics before taking the final persistence snapshot', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.storage.save = (id: string, data: CanvasData): Promise<void> => {
@@ -2135,7 +2135,7 @@ void describe('Canvas', (): void => {
       await h.canvas.destroy();
       assert.equal(h.storage.saves.length, 1);
     });
-    void it('drains pending actions, rejects new work, saves the final state and terminates once', async (): Promise<void> => {
+    test('drains pending actions, rejects new work, saves the final state and terminates once', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       const action: Promise<void> = h.canvas.execute(
@@ -2154,7 +2154,7 @@ void describe('Canvas', (): void => {
       assert.equal(h.worker.terminations, 1);
       assert.equal(h.canvas.state, 'destroyed');
     });
-    void it('waits for startup to complete before shutting down', async (): Promise<void> => {
+    test('waits for startup to complete before shutting down', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       let release: (() => void) | undefined;
       h.storage.loadGate = new Promise<void>((resolve: () => void): void => {
@@ -2167,7 +2167,7 @@ void describe('Canvas', (): void => {
       await shutdown;
       assert.equal(h.canvas.state, 'destroyed');
     });
-    void it('completes cleanup and propagates a persistence failure', async (): Promise<void> => {
+    test('completes cleanup and propagates a persistence failure', async (): Promise<void> => {
       const fail: ReturnType<typeof TestHarness.harness> =
         TestHarness.harness();
       await fail.canvas.bootstrap();
@@ -2176,14 +2176,14 @@ void describe('Canvas', (): void => {
       assert.equal(fail.worker.terminations, 1);
       assert.equal(fail.canvas.state, 'destroyed');
     });
-    void it('can skip the final save', async (): Promise<void> => {
+    test('can skip the final save', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.destroy(false);
       assert.equal(h.storage.saves.length, 0);
       assert.equal(h.canvas.state, 'destroyed');
     });
-    void it('completes cleanup and propagates a worker termination failure', async (): Promise<void> => {
+    test('completes cleanup and propagates a worker termination failure', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.worker.terminateError = new Error('terminate failed');
@@ -2192,8 +2192,8 @@ void describe('Canvas', (): void => {
       assert.equal(h.canvas.state, 'destroyed');
     });
   });
-  void describe('onMessage', (): void => {
-    void it('persists continuous physics changes without postponing the deadline', async (): Promise<void> => {
+  describe('onMessage', (): void => {
+    test('persists continuous physics changes without postponing the deadline', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.onMessage({
@@ -2226,7 +2226,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 2);
     });
-    void it('does not save unchanged or rejected physics positions', async (): Promise<void> => {
+    test('does not save unchanged or rejected physics positions', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.onMessage({
@@ -2243,7 +2243,7 @@ void describe('Canvas', (): void => {
       await h.canvas.read(TestHarness.user());
       assert.equal(h.storage.saves.length, 0);
     });
-    void it('retains physics changes received while storage awaits completion', async (): Promise<void> => {
+    test('retains physics changes received while storage awaits completion', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       let release: (() => void) | undefined;
@@ -2294,12 +2294,12 @@ void describe('Canvas', (): void => {
         y: 4,
       });
     });
-    void it('ignores notifications before startup', (): void => {
+    test('ignores notifications before startup', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.canvas.onMessage({ type: 'stopped', revision: 0 });
       assert.deepEqual(h.events.events, []);
     });
-    void it('updates only finite positions of unlocked nodes without an active grab', async (): Promise<void> => {
+    test('updates only finite positions of unlocked nodes without an active grab', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.addUser(TestHarness.user());
@@ -2324,7 +2324,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('forwards worker errors to the event delegate', async (): Promise<void> => {
+    test('forwards worker errors to the event delegate', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.onMessage({ type: 'error', error: 'physics failed' });
@@ -2334,7 +2334,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('forwards stopped notifications to the event delegate', async (): Promise<void> => {
+    test('forwards stopped notifications to the event delegate', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       h.canvas.onMessage({ type: 'stopped', revision: 1 });
@@ -2346,7 +2346,7 @@ void describe('Canvas', (): void => {
         ),
       );
     });
-    void it('ignores notifications after destruction', async (): Promise<void> => {
+    test('ignores notifications after destruction', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       await h.canvas.bootstrap();
       await h.canvas.destroy(false);
@@ -2354,7 +2354,7 @@ void describe('Canvas', (): void => {
       h.canvas.onMessage({ type: 'stopped', revision: 1 });
       assert.equal(h.events.events.length, count);
     });
-    void it('preserves persistently locked nodes when physics reports a new position', async (): Promise<void> => {
+    test('preserves persistently locked nodes when physics reports a new position', async (): Promise<void> => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.storage.data = TestHarness.canvasData(
         [TestHarness.node('a', { locked: true })],
@@ -2373,8 +2373,8 @@ void describe('Canvas', (): void => {
       });
     });
   });
-  void describe('onError', (): void => {
-    void it('emits worker errors through the event delegate', (): void => {
+  describe('onError', (): void => {
+    test('emits worker errors through the event delegate', (): void => {
       const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
       h.canvas.onError('worker error');
       const event: CanvasEvent = h.events.events[0];

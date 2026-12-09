@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { CanvasErrorEvent } from './CanvasErrorEvent';
 
-void describe('CanvasErrorEvent', (): void => {
-  void describe('constructor', (): void => {
-    void it('retains the canvas identity, event type and payload', (): void => {
+describe('CanvasErrorEvent', (): void => {
+  describe('constructor', (): void => {
+    test('retains the canvas identity, event type and payload', (): void => {
       const event: CanvasErrorEvent = new CanvasErrorEvent(
         'canvas',
         new Error('test'),

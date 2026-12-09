@@ -52,7 +52,7 @@ function query(
   };
 }
 
-void test('builds Cypher expansion and normalizes raw Neo4j values', async (): Promise<void> => {
+test('builds Cypher expansion and normalizes raw Neo4j values', async (): Promise<void> => {
   const source: DatabaseSource = {
     type: 'neo4j',
     id: 'source',
@@ -102,7 +102,7 @@ void test('builds Cypher expansion and normalizes raw Neo4j values', async (): P
   assert.equal(result.edges[0].endNodeId, result.nodes[0].id);
 });
 
-void test('publishes RAMEN virtual edges through the live canvas and preserves unmatched annotations', async (): Promise<void> => {
+test('publishes RAMEN virtual edges through the live canvas and preserves unmatched annotations', async (): Promise<void> => {
   const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
   const cypherParameters: Readonly<Record<string, unknown>>[] = [];
   h.storage.sources = [
@@ -197,7 +197,7 @@ void test('publishes RAMEN virtual edges through the live canvas and preserves u
   }
 });
 
-void test('formats SPARQL arguments and fills missing binding columns', async (): Promise<void> => {
+test('formats SPARQL arguments and fills missing binding columns', async (): Promise<void> => {
   const factory: DataFactory = new DataFactory();
   const request: Extract<GraphRequest, { type: 'query' }> = query(
     'SELECT ?label ?extra WHERE { $entity <https://example.test/$segment> ?label }',
@@ -234,7 +234,7 @@ void test('formats SPARQL arguments and fills missing binding columns', async ()
   ]);
 });
 
-void test('resolves Wikidata names with one binding query and prioritizes the source language', async (): Promise<void> => {
+test('resolves Wikidata names with one binding query and prioritizes the source language', async (): Promise<void> => {
   const factory: DataFactory = new DataFactory();
   const subject: NamedNode = factory.namedNode(
     'http://www.wikidata.org/entity/Q1',
@@ -280,7 +280,7 @@ void test('resolves Wikidata names with one binding query and prioritizes the so
   assert.equal(result.edges[0].endNodeId, result.nodes[1].id);
 });
 
-void test('searches and previews Neo4j through raw queries and applies source links to the hits', async (): Promise<void> => {
+test('searches and previews Neo4j through raw queries and applies source links to the hits', async (): Promise<void> => {
   const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
   const source: DatabaseSource = {
     id: 'source',
@@ -386,7 +386,7 @@ void test('searches and previews Neo4j through raw queries and applies source li
   }
 });
 
-void test('Wikidata resolves Q-ID search hits and preserves predicate identifiers in previews', async (): Promise<void> => {
+test('Wikidata resolves Q-ID search hits and preserves predicate identifiers in previews', async (): Promise<void> => {
   const factory: DataFactory = new DataFactory();
   const subject: NamedNode = factory.namedNode(
     'http://www.wikidata.org/entity/Q1',
@@ -460,7 +460,7 @@ void test('Wikidata resolves Q-ID search hits and preserves predicate identifier
   ]);
 });
 
-void test('refreshes node links from the current canvas source configuration when read', async (): Promise<void> => {
+test('refreshes node links from the current canvas source configuration when read', async (): Promise<void> => {
   const h: ReturnType<typeof TestHarness.harness> = TestHarness.harness();
   const data: CanvasData = TestHarness.canvasData();
   data.graph.nodes[0].properties['slug'] = 'A/B';

@@ -4,7 +4,7 @@ import { TestHarness } from '../testing/TestHarness.test';
 import type { QueryResult } from '../database/QueryResult';
 import type { PhysicalGraph } from '../physics/physical-graph/PhysicalGraph';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { Graph } from './Graph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 
@@ -13,42 +13,42 @@ import type { GraphData } from './GraphData';
 import type { MergeData } from './MergeData';
 import type { NodeData } from './NodeData';
 
-void describe('Graph', (): void => {
-  void describe('toData', (): void => {
-    void it('returns a deep snapshot', (): void => {
+describe('Graph', (): void => {
+  describe('toData', (): void => {
+    test('returns a deep snapshot', (): void => {
       const data: GraphData = TestHarness.canvasData().graph;
       const model: Graph = new Graph(data);
       model.toData().nodes[0].position.x = 9;
       assert.equal(data.nodes[0].position.x, 0);
     });
   });
-  void describe('getNode', (): void => {
-    void it('returns a wrapper referencing the graph data', (): void => {
+  describe('getNode', (): void => {
+    test('returns a wrapper referencing the graph data', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.getNode('a').move({ x: 1, y: 2 });
       assert.equal(graph.toData().nodes[0].position.x, 1);
     });
-    void it('rejects an unknown node', (): void => {
+    test('rejects an unknown node', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       assert.throws((): void => {
         graph.getNode('missing');
       }, NotFoundError);
     });
   });
-  void describe('getEdge', (): void => {
-    void it('returns the matching relationship', (): void => {
+  describe('getEdge', (): void => {
+    test('returns the matching relationship', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       assert.equal(graph.getEdge('ab').id, 'ab');
     });
-    void it('rejects an unknown relationship', (): void => {
+    test('rejects an unknown relationship', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       assert.throws((): void => {
         graph.getEdge('missing');
       }, NotFoundError);
     });
   });
-  void describe('add', (): void => {
-    void it('resolves cluster endpoints while distinguishing source-native identities by source', (): void => {
+  describe('add', (): void => {
+    test('resolves cluster endpoints while distinguishing source-native identities by source', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -94,7 +94,7 @@ void describe('Graph', (): void => {
       assert.equal(graph.getEdge('new').toData().startNodeId, 'left');
       assert.equal(graph.getEdge('new').toData().endNodeId, 'right');
     });
-    void it('detaches input data before inserting it', (): void => {
+    test('detaches input data before inserting it', (): void => {
       const graph: Graph = new Graph();
       const input: QueryResult = TestHarness.result(
         [TestHarness.node('a'), TestHarness.node('b')],
@@ -104,7 +104,7 @@ void describe('Graph', (): void => {
       input.nodes[0].position.x = 999;
       assert.equal(graph.toData().nodes[0].position.x, 0);
     });
-    void it('suppresses duplicate canonical identities', (): void => {
+    test('suppresses duplicate canonical identities', (): void => {
       const graph: Graph = new Graph();
       const input: QueryResult = TestHarness.result(
         [TestHarness.node('a'), TestHarness.node('b')],
@@ -117,7 +117,7 @@ void describe('Graph', (): void => {
       assert.equal(graph.toData().nodes.length, 2);
       assert.equal(graph.toData().edges.length, 1);
     });
-    void it('drops relationships with missing endpoints', (): void => {
+    test('drops relationships with missing endpoints', (): void => {
       const graph: Graph = new Graph();
       const input: QueryResult = TestHarness.result(
         [TestHarness.node('a'), TestHarness.node('b')],
@@ -126,7 +126,7 @@ void describe('Graph', (): void => {
       graph.add(input);
       assert.equal(graph.toData().edges.length, 1);
     });
-    void it('rejects non-finite node positions', (): void => {
+    test('rejects non-finite node positions', (): void => {
       const graph: Graph = new Graph();
       assert.throws((): void => {
         graph.add(
@@ -137,8 +137,8 @@ void describe('Graph', (): void => {
       }, InvalidDataError);
     });
   });
-  void describe('removeDanglingEdges', (): void => {
-    void it('retains only edges with both endpoints', (): void => {
+  describe('removeDanglingEdges', (): void => {
+    test('retains only edges with both endpoints', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a')],
@@ -152,8 +152,8 @@ void describe('Graph', (): void => {
       );
     });
   });
-  void describe('neighbors', (): void => {
-    void it('deduplicates outgoing neighbors and includes self-loops', (): void => {
+  describe('neighbors', (): void => {
+    test('deduplicates outgoing neighbors and includes self-loops', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b'), TestHarness.node('c')],
@@ -166,7 +166,7 @@ void describe('Graph', (): void => {
       );
       assert.deepEqual(graph.neighbors('a'), ['a', 'b']);
     });
-    void it('finds incoming neighbors', (): void => {
+    test('finds incoming neighbors', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b'), TestHarness.node('c')],
@@ -179,7 +179,7 @@ void describe('Graph', (): void => {
       );
       assert.deepEqual(graph.neighbors('b'), ['a']);
     });
-    void it('returns no neighbors for an isolated node', (): void => {
+    test('returns no neighbors for an isolated node', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b'), TestHarness.node('c')],
@@ -193,8 +193,8 @@ void describe('Graph', (): void => {
       assert.deepEqual(graph.neighbors('c'), []);
     });
   });
-  void describe('degree', (): void => {
-    void it('counts self-loops twice and weights clusters by representation count', (): void => {
+  describe('degree', (): void => {
+    test('counts self-loops twice and weights clusters by representation count', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b')],
@@ -206,7 +206,7 @@ void describe('Graph', (): void => {
       );
       assert.equal(graph.degree('a'), 4);
     });
-    void it('counts incoming cluster representations', (): void => {
+    test('counts incoming cluster representations', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b')],
@@ -218,7 +218,7 @@ void describe('Graph', (): void => {
       );
       assert.equal(graph.degree('b'), 2);
     });
-    void it('returns zero for a node without incident relationships', (): void => {
+    test('returns zero for a node without incident relationships', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b')],
@@ -231,8 +231,8 @@ void describe('Graph', (): void => {
       assert.equal(graph.degree('missing'), 0);
     });
   });
-  void describe('deleteElements', (): void => {
-    void it('deletes matching labels, relationship IDs and types and prunes incident relationships', (): void => {
+  describe('deleteElements', (): void => {
+    test('deletes matching labels, relationship IDs and types and prunes incident relationships', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -255,7 +255,7 @@ void describe('Graph', (): void => {
       );
       assert.deepEqual(graph.toData().edges, []);
     });
-    void it('deletes matching node IDs', (): void => {
+    test('deletes matching node IDs', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -278,7 +278,7 @@ void describe('Graph', (): void => {
       );
       assert.equal(graph.toData().edges.length, 2);
     });
-    void it('ignores unknown selections', (): void => {
+    test('ignores unknown selections', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -299,47 +299,47 @@ void describe('Graph', (): void => {
       assert.equal(graph.toData().edges.length, 3);
     });
   });
-  void describe('focusNodes', (): void => {
-    void it('keeps the selected induced subgraph', (): void => {
+  describe('focusNodes', (): void => {
+    test('keeps the selected induced subgraph', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusNodes(['a', 'b']);
       assert.equal(graph.toData().nodes.length, 2);
       assert.equal(graph.toData().edges.length, 1);
     });
-    void it('clears the graph for an empty selection', (): void => {
+    test('clears the graph for an empty selection', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusNodes([]);
       assert.equal(graph.toData().edges.length, 0);
       assert.deepEqual(graph.toData().nodes, []);
     });
   });
-  void describe('focusRelationships', (): void => {
-    void it('keeps the selected relationships and endpoints', (): void => {
+  describe('focusRelationships', (): void => {
+    test('keeps the selected relationships and endpoints', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusRelationships(['ab']);
       assert.equal(graph.toData().nodes.length, 2);
     });
-    void it('clears the graph when no relationships match', (): void => {
+    test('clears the graph when no relationships match', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusRelationships(['absent']);
       assert.equal(graph.toData().nodes.length, 0);
     });
   });
-  void describe('focusRelationshipTypes', (): void => {
-    void it('keeps relationships of the selected types', (): void => {
+  describe('focusRelationshipTypes', (): void => {
+    test('keeps relationships of the selected types', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusRelationshipTypes(['KNOWS']);
       assert.equal(graph.toData().edges.length, 1);
     });
-    void it('removes all relationships while preserving nodes for an empty selection', (): void => {
+    test('removes all relationships while preserving nodes for an empty selection', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.focusRelationshipTypes([]);
       assert.equal(graph.toData().nodes.length, 3);
       assert.equal(graph.toData().edges.length, 0);
     });
   });
-  void describe('removeDanglingNodes', (): void => {
-    void it('removes isolated nodes and retains connected nodes', (): void => {
+  describe('removeDanglingNodes', (): void => {
+    test('removes isolated nodes and retains connected nodes', (): void => {
       const graph: Graph = new Graph(TestHarness.canvasData().graph);
       graph.removeDanglingNodes();
       assert.deepEqual(
@@ -348,8 +348,8 @@ void describe('Graph', (): void => {
       );
     });
   });
-  void describe('compressRelationships', (): void => {
-    void it('clusters matching directed relationships without combining other sources or types', (): void => {
+  describe('compressRelationships', (): void => {
+    test('clusters matching directed relationships without combining other sources or types', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b')],
@@ -369,7 +369,7 @@ void describe('Graph', (): void => {
       assert.deepEqual(compressed.namesInQuery, ['r']);
       assert.equal(graph.toData().edges.length, 5);
     });
-    void it('does not create nested clusters on a repeated call', (): void => {
+    test('does not create nested clusters on a repeated call', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [TestHarness.node('a'), TestHarness.node('b')],
@@ -388,8 +388,8 @@ void describe('Graph', (): void => {
       assert.equal(graph.toData().edges.length, 5);
     });
   });
-  void describe('compressNodes', (): void => {
-    void it('clusters matching siblings and redirects relationships to the cluster', (): void => {
+  describe('compressNodes', (): void => {
+    test('clusters matching siblings and redirects relationships to the cluster', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -431,7 +431,7 @@ void describe('Graph', (): void => {
         4,
       );
     });
-    void it('leaves the graph unchanged when no label matches', (): void => {
+    test('leaves the graph unchanged when no label matches', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -459,8 +459,8 @@ void describe('Graph', (): void => {
       assert.equal(graph.toData().nodes.length, 6);
     });
   });
-  void describe('merge', (): void => {
-    void it('connects equal non-null properties across matching sources and labels', (): void => {
+  describe('merge', (): void => {
+    test('connects equal non-null properties across matching sources and labels', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -500,7 +500,7 @@ void describe('Graph', (): void => {
         [['a', 'b', 'CONNECTED_TO']],
       );
     });
-    void it('does not add a second relationship for the same merge', (): void => {
+    test('does not add a second relationship for the same merge', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -541,8 +541,8 @@ void describe('Graph', (): void => {
       );
     });
   });
-  void describe('toPhysicalGraph', (): void => {
-    void it('preserves locks and arbitrary IDs in detached physics data', (): void => {
+  describe('toPhysicalGraph', (): void => {
+    test('preserves locks and arbitrary IDs in detached physics data', (): void => {
       const graph: Graph = new Graph(
         TestHarness.canvasData(
           [
@@ -564,7 +564,7 @@ void describe('Graph', (): void => {
       physical.nodes['b'].positionX = 99;
       assert.equal(graph.getNode('b').toData().position.x, 0);
     });
-    void it('returns empty dictionaries without prototypes for an empty graph', (): void => {
+    test('returns empty dictionaries without prototypes for an empty graph', (): void => {
       const empty: PhysicalGraph = new Graph().toPhysicalGraph(
         new CanvasViewSettings(),
       );
@@ -573,14 +573,14 @@ void describe('Graph', (): void => {
       assert.equal(Object.getPrototypeOf(empty.nodes), null);
     });
   });
-  void describe('constructor', (): void => {
-    void it('creates an independent empty graph by default', (): void => {
+  describe('constructor', (): void => {
+    test('creates an independent empty graph by default', (): void => {
       const first: Graph = new Graph();
       const second: Graph = new Graph();
       first.add(TestHarness.result([TestHarness.node('a')]));
       assert.deepEqual(second.toData().nodes, []);
     });
-    void it('references the supplied graph data', (): void => {
+    test('references the supplied graph data', (): void => {
       const data: GraphData = TestHarness.canvasData().graph;
       new Graph(data).getNode('a').move({ x: 4, y: 5 });
       assert.deepEqual(data.nodes[0].position, { x: 4, y: 5 });

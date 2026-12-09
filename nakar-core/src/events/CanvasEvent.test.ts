@@ -1,6 +1,6 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { CanvasEvent } from './CanvasEvent';
 import { CanvasChangedEvent } from './CanvasChangedEvent';
@@ -53,9 +53,9 @@ const events: { name: string; event: CanvasEvent; type: string }[] = [
   },
 ];
 
-void describe('CanvasEvent', (): void => {
-  void describe('constructor', (): void => {
-    void it('provides a shared base for polymorphic delegate dispatch', (): void => {
+describe('CanvasEvent', (): void => {
+  describe('constructor', (): void => {
+    test('provides a shared base for polymorphic delegate dispatch', (): void => {
       for (const entry of events) {
         assert.ok(entry.event instanceof CanvasEvent);
       }

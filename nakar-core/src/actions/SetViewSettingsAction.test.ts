@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { SetViewSettingsAction } from './SetViewSettingsAction';
 
 import type { ViewSettingsData } from '../view-settings/ViewSettingsData';
 
-void describe('SetViewSettingsAction', (): void => {
-  void describe('apply', (): void => {
-    void it('detaches the supplied settings before using them', (): void => {
+describe('SetViewSettingsAction', (): void => {
+  describe('apply', (): void => {
+    test('detaches the supplied settings before using them', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       const settings: ViewSettingsData = c.context.settings.toData();
       settings.growNodesBasedOnDegreeFactor = 9;
@@ -16,7 +16,7 @@ void describe('SetViewSettingsAction', (): void => {
       settings.growNodesBasedOnDegreeFactor = 4;
       assert.equal(c.context.settings.toData().growNodesBasedOnDegreeFactor, 9);
     });
-    void it('resets existing settings to defaults', (): void => {
+    test('resets existing settings to defaults', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       const settings: ViewSettingsData = c.context.settings.toData();
       settings.growNodesBasedOnDegreeFactor = 9;
@@ -25,8 +25,8 @@ void describe('SetViewSettingsAction', (): void => {
       assert.equal(c.context.settings.toData().growNodesBasedOnDegreeFactor, 2);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       const settings: ViewSettingsData = c.context.settings.toData();
       settings.growNodesBasedOnDegreeFactor = 9;

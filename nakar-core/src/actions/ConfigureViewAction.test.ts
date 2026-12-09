@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { ConfigureViewAction } from './ConfigureViewAction';
 
 import type { ViewSettingsData } from '../view-settings/ViewSettingsData';
 
-void describe('ConfigureViewAction', (): void => {
-  void describe('apply', (): void => {
-    void it('applies setGrowNodesBasedOnDegree', (): void => {
+describe('ConfigureViewAction', (): void => {
+  describe('apply', (): void => {
+    test('applies setGrowNodesBasedOnDegree', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setGrowNodesBasedOnDegree',
@@ -18,7 +18,7 @@ void describe('ConfigureViewAction', (): void => {
       assert.equal(settings.growNodesBasedOnDegree, true);
       assert.equal(settings.growNodesBasedOnDegreeFactor, 4);
     });
-    void it('applies setRelationshipClusterSize', (): void => {
+    test('applies setRelationshipClusterSize', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setRelationshipClusterSize',
@@ -27,7 +27,7 @@ void describe('ConfigureViewAction', (): void => {
       const settings: ViewSettingsData = c.context.finish().viewSettings;
       assert.equal(settings.compressRelationshipsWidthFactor, 20);
     });
-    void it('applies setNodeColor', (): void => {
+    test('applies setNodeColor', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setNodeColor',
@@ -37,7 +37,7 @@ void describe('ConfigureViewAction', (): void => {
       const settings: ViewSettingsData = c.context.finish().viewSettings;
       assert.equal(settings.labels['Person'].colorIndex, 3);
     });
-    void it('applies setNodeRadius', (): void => {
+    test('applies setNodeRadius', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setNodeRadius',
@@ -48,7 +48,7 @@ void describe('ConfigureViewAction', (): void => {
       assert.equal(settings.labels['Person'].radius, 50);
       assert.equal(settings.labels['Person'].customRadius, true);
     });
-    void it('applies setNodeTitleProperty', (): void => {
+    test('applies setNodeTitleProperty', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setNodeTitleProperty',
@@ -59,7 +59,7 @@ void describe('ConfigureViewAction', (): void => {
       assert.equal(settings.labels['Person'].titleProperty, 'name');
       assert.equal(settings.labels['Person'].customTitleProperty, true);
     });
-    void it('applies setRelationshipColor', (): void => {
+    test('applies setRelationshipColor', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setRelationshipColor',
@@ -70,7 +70,7 @@ void describe('ConfigureViewAction', (): void => {
       assert.equal(settings.edges['KNOWS'].colorIndex, 2);
       assert.equal(settings.edges['KNOWS'].customColor, true);
     });
-    void it('applies setRelationshipWidth', (): void => {
+    test('applies setRelationshipWidth', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new ConfigureViewAction({
         type: 'setRelationshipWidth',
@@ -82,8 +82,8 @@ void describe('ConfigureViewAction', (): void => {
       assert.equal(settings.edges['KNOWS'].customWidth, true);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const instance: ConfigureViewAction = new ConfigureViewAction({
         type: 'setGrowNodesBasedOnDegree',
         factor: 4,

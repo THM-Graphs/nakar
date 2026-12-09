@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { FocusRelationshipsAction } from './FocusRelationshipsAction';
 
 import type { NodeData } from '../graph/NodeData';
 
-void describe('FocusRelationshipsAction', (): void => {
-  void describe('apply', (): void => {
-    void it('applies the requested graph selection or removal', (): void => {
+describe('FocusRelationshipsAction', (): void => {
+  describe('apply', (): void => {
+    test('applies the requested graph selection or removal', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new FocusRelationshipsAction(['ab']).apply(c.context);
       assert.deepEqual(
@@ -18,8 +18,8 @@ void describe('FocusRelationshipsAction', (): void => {
       assert.equal(c.context.finish().graph.edges.length, 1);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const instance: FocusRelationshipsAction = new FocusRelationshipsAction([
         'ab',
       ]);

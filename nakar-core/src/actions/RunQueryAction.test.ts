@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { RunQueryAction } from './RunQueryAction';
 
 import type { NodeData } from '../graph/NodeData';
 
-void describe('RunQueryAction', (): void => {
-  void describe('apply', (): void => {
-    void it('extends the graph while retaining scenario metadata and reporting limits', async (): Promise<void> => {
+describe('RunQueryAction', (): void => {
+  describe('apply', (): void => {
+    test('extends the graph while retaining scenario metadata and reporting limits', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = {
         ...TestHarness.result([TestHarness.node('d')], [], true),
@@ -24,7 +24,7 @@ void describe('RunQueryAction', (): void => {
       );
       assert.deepEqual(c.context.limits, [2]);
     });
-    void it('replaces the graph, table and scenario metadata', async (): Promise<void> => {
+    test('replaces the graph, table and scenario metadata', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = {
         ...TestHarness.result([TestHarness.node('d')], [], true),
@@ -41,8 +41,8 @@ void describe('RunQueryAction', (): void => {
       assert.deepEqual(c.context.limits, [2]);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = {
         ...TestHarness.result([TestHarness.node('d')], [], true),

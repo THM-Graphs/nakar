@@ -1,16 +1,16 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import type { PhysicalNode } from './physical-graph/PhysicalNode';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import type { PhysicalGraph } from './physical-graph/PhysicalGraph';
 import { PhysicsSimulation } from './PhysicsSimulation';
 import { InvalidDataError } from '../error/InvalidDataError';
 import type { PhysicsOptions } from './PhysicsOptions';
 import { MockRuntimeDelegate } from '../testing/MockRuntimeDelegate.test';
 
-void describe('PhysicsSimulation', (): void => {
-  void describe('tick', (): void => {
-    void it('matches the established interleaved center and pair force calculation', (): void => {
+describe('PhysicsSimulation', (): void => {
+  describe('tick', (): void => {
+    test('matches the established interleaved center and pair force calculation', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const a: PhysicalNode | null = graph.nodes['a'];
       const b: PhysicalNode | null = graph.nodes['b'];
@@ -22,7 +22,7 @@ void describe('PhysicsSimulation', (): void => {
       new PhysicsSimulation(graph).tick(1);
       assert.ok(Math.abs(b.positionX - 100235.65421935407) < 0.000001);
     });
-    void it('separates coincident nodes in two dimensions using injected randomness', (): void => {
+    test('separates coincident nodes in two dimensions using injected randomness', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const random: MockRuntimeDelegate = new MockRuntimeDelegate();
       const simulation: PhysicsSimulation = new PhysicsSimulation(
@@ -40,7 +40,7 @@ void describe('PhysicsSimulation', (): void => {
         ),
       );
     });
-    void it('uses the established proximity threshold before calculating pair forces', (): void => {
+    test('uses the established proximity threshold before calculating pair forces', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const b: PhysicalNode | null = graph.nodes['b'];
       assert.ok(b);
@@ -54,7 +54,7 @@ void describe('PhysicsSimulation', (): void => {
       new PhysicsSimulation(graph, {}, random).tick(1);
       assert.ok(samples > 0);
     });
-    void it('does not perturb two overlapping locked nodes', (): void => {
+    test('does not perturb two overlapping locked nodes', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       for (const node of Object.values(graph.nodes)) {
         if (node !== null) {
@@ -68,7 +68,7 @@ void describe('PhysicsSimulation', (): void => {
         );
       }
     });
-    void it('caps velocity before displacement using the configured maximum', (): void => {
+    test('caps velocity before displacement using the configured maximum', (): void => {
       const graph: PhysicalGraph = TestHarness.driftingPhysicalGraph();
       new PhysicsSimulation(graph, {
         maximumVelocity: 2,
@@ -77,7 +77,7 @@ void describe('PhysicsSimulation', (): void => {
       assert.equal(graph.nodes['a']?.positionX, 2);
       assert.equal(graph.nodes['a'].velocityX, 2);
     });
-    void it('caps force contributions using the configured maximum', (): void => {
+    test('caps force contributions using the configured maximum', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       new PhysicsSimulation(graph, {
         maximumForce: 5,
@@ -90,19 +90,19 @@ void describe('PhysicsSimulation', (): void => {
         );
       }
     });
-    void it('applies configured friction after moving nodes', (): void => {
+    test('applies configured friction after moving nodes', (): void => {
       const graph: PhysicalGraph = TestHarness.driftingPhysicalGraph();
       new PhysicsSimulation(graph, { frictionFactor: 0.25 }).tick(1);
       assert.equal(graph.nodes['a']?.positionX, 10);
       assert.equal(graph.nodes['a'].velocityX, 7.5);
     });
-    void it('removes all velocity when friction is one', (): void => {
+    test('removes all velocity when friction is one', (): void => {
       const graph: PhysicalGraph = TestHarness.driftingPhysicalGraph();
       new PhysicsSimulation(graph, { frictionFactor: 1 }).tick(1);
       assert.equal(graph.nodes['a']?.positionX, 10);
       assert.equal(graph.nodes['a'].velocityX, 0);
     });
-    void it('scales displacement with heat while still applying friction', (): void => {
+    test('scales displacement with heat while still applying friction', (): void => {
       const graph: PhysicalGraph = TestHarness.driftingPhysicalGraph();
       const simulation: PhysicsSimulation = new PhysicsSimulation(graph);
       simulation.tick(0.5);
@@ -112,7 +112,7 @@ void describe('PhysicsSimulation', (): void => {
       assert.equal(graph.nodes['a'].positionX, 5);
       assert.ok(Math.abs(graph.nodes['a'].velocityX - 3.6) < 0.000001);
     });
-    void it('separates coincident nodes deterministically and keeps values finite', (): void => {
+    test('separates coincident nodes deterministically and keeps values finite', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       new PhysicsSimulation(graph).tick(1);
       assert.notEqual(graph.nodes['a']?.positionX, graph.nodes['b']?.positionX);
@@ -124,7 +124,7 @@ void describe('PhysicsSimulation', (): void => {
         );
       }
     });
-    void it('preserves locked positions and resets existing velocity even with overlapping nodes', (): void => {
+    test('preserves locked positions and resets existing velocity even with overlapping nodes', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const a: PhysicalNode | null = graph.nodes['a'];
       assert.ok(a);
@@ -137,7 +137,7 @@ void describe('PhysicsSimulation', (): void => {
       assert.equal(a.velocityX, 0);
       assert.equal(a.velocityY, 0);
     });
-    void it('applies center/link forces, caps force, ignores null nodes, loops, missing endpoints and duplicate links', (): void => {
+    test('applies center/link forces, caps force, ignores null nodes, loops, missing endpoints and duplicate links', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const a: PhysicalNode | null = graph.nodes['a'];
       const b: PhysicalNode | null = graph.nodes['b'];
@@ -182,8 +182,8 @@ void describe('PhysicsSimulation', (): void => {
       new PhysicsSimulation({ nodes: {}, edges: {} }).tick(1);
     });
   });
-  void describe('constructor', (): void => {
-    void it('snapshots settings so later caller mutations cannot affect simulation', (): void => {
+  describe('constructor', (): void => {
+    test('snapshots settings so later caller mutations cannot affect simulation', (): void => {
       const graph: PhysicalGraph = TestHarness.driftingPhysicalGraph();
       const options: Partial<PhysicsOptions> = { frictionFactor: 0 };
       const simulation: PhysicsSimulation = new PhysicsSimulation(
@@ -194,14 +194,14 @@ void describe('PhysicsSimulation', (): void => {
       simulation.tick(1);
       assert.equal(graph.nodes['a']?.velocityX, 10);
     });
-    void it('rejects invalid simulation options', (): void => {
+    test('rejects invalid simulation options', (): void => {
       assert.throws((): void => {
         new PhysicsSimulation(TestHarness.physical(), {
           maximumVelocity: 0,
         });
       }, InvalidDataError);
     });
-    void it('retains its initial data and collaborators', (): void => {
+    test('retains its initial data and collaborators', (): void => {
       const graph: PhysicalGraph = TestHarness.physical();
       const simulation: PhysicsSimulation = new PhysicsSimulation(graph);
       simulation.tick(1);

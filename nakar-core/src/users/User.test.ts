@@ -1,21 +1,21 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { User } from './User';
 
 import type { UserData } from './UserData';
 
-void describe('User', (): void => {
-  void describe('constructor', (): void => {
-    void it('references the supplied identity data', (): void => {
+describe('User', (): void => {
+  describe('constructor', (): void => {
+    test('references the supplied identity data', (): void => {
       const data: UserData = TestHarness.user().toData();
       const actor: User = new User(data);
       data.username = 'changed';
       assert.equal(actor.toData().username, 'changed');
     });
   });
-  void describe('toData', (): void => {
-    void it('detaches nested cursor and identity data', (): void => {
+  describe('toData', (): void => {
+    test('detaches nested cursor and identity data', (): void => {
       const data: UserData = TestHarness.user().toData();
       data.position = { x: 1, y: 2 };
       const actor: User = new User(data);

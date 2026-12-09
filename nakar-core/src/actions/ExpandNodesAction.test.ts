@@ -1,15 +1,15 @@
 import { NotFoundError } from '../error/NotFoundError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { ExpandNodesAction } from './ExpandNodesAction';
 
 import type { NodeData } from '../graph/NodeData';
 
-void describe('ExpandNodesAction', (): void => {
-  void describe('actions', (): void => {
-    void it('provides an ordered independent action for each node', async (): Promise<void> => {
+describe('ExpandNodesAction', (): void => {
+  describe('actions', (): void => {
+    test('provides an ordered independent action for each node', async (): Promise<void> => {
       const action: ExpandNodesAction = new ExpandNodesAction(['a', 'b']);
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       assert.equal(action.actions.length, 2);
@@ -22,12 +22,12 @@ void describe('ExpandNodesAction', (): void => {
         ['b'],
       );
     });
-    void it('provides no operations for an empty selection', (): void => {
+    test('provides no operations for an empty selection', (): void => {
       assert.deepEqual(new ExpandNodesAction([]).actions, []);
     });
   });
-  void describe('apply', (): void => {
-    void it('positions new neighbors around the live origin after the source request completes', async (): Promise<void> => {
+  describe('apply', (): void => {
+    test('positions new neighbors around the live origin after the source request completes', async (): Promise<void> => {
       const nodes: NodeData[] = [TestHarness.node('a')];
       const c: ReturnType<typeof TestHarness.context> =
         TestHarness.context(nodes);
@@ -43,7 +43,7 @@ void describe('ExpandNodesAction', (): void => {
         y: 200 + Math.sin(Math.PI / 4) * 10,
       });
     });
-    void it('expands an individual node with label and relationship limits', async (): Promise<void> => {
+    test('expands an individual node with label and relationship limits', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = TestHarness.result(
         [TestHarness.node('d')],
@@ -63,7 +63,7 @@ void describe('ExpandNodesAction', (): void => {
         limit: { labels: ['Person'], relationships: ['KNOWS'] },
       });
     });
-    void it('replaces a cluster using native identities and preserves existing neighbor positions', async (): Promise<void> => {
+    test('replaces a cluster using native identities and preserves existing neighbor positions', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = TestHarness.result(
         [TestHarness.node('d')],
@@ -108,7 +108,7 @@ void describe('ExpandNodesAction', (): void => {
         limit: null,
       });
     });
-    void it('rejects an unknown node before querying the source', async (): Promise<void> => {
+    test('rejects an unknown node before querying the source', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await assert.rejects(
         new ExpandNodesAction(['absent']).apply(c.context),
@@ -117,8 +117,8 @@ void describe('ExpandNodesAction', (): void => {
       assert.equal(c.h.source.calls.length, 0);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.h.source.response = TestHarness.result(
         [TestHarness.node('d')],

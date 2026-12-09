@@ -2,16 +2,16 @@ import { TestHarness } from '../testing/TestHarness.test';
 import type { HistogramData } from './HistogramData';
 import type { HistogramEntry } from './HistogramEntry';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { Graph } from './Graph';
 import { Histogram } from './Histogram';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 
 import type { GraphData } from './GraphData';
 
-void describe('Histogram', (): void => {
-  void describe('toData', (): void => {
-    void it('keeps primitive types distinct using the persisted JSON representation', (): void => {
+describe('Histogram', (): void => {
+  describe('toData', (): void => {
+    test('keeps primitive types distinct using the persisted JSON representation', (): void => {
       const data: GraphData = TestHarness.canvasData(
         [
           TestHarness.node('number', { properties: { value: 1 } }),
@@ -39,7 +39,7 @@ void describe('Histogram', (): void => {
         ['string'],
       );
     });
-    void it('weights relationship types by represented members while retaining visible IDs', (): void => {
+    test('weights relationship types by represented members while retaining visible IDs', (): void => {
       const data: GraphData = TestHarness.canvasData(undefined, [
         TestHarness.edge('cluster', 'a', 'b', {
           compressed: ['one', 'two', 'three'],
@@ -54,7 +54,7 @@ void describe('Histogram', (): void => {
       assert.equal(histogram.edgeTypes[0].percentage, 0.75);
       assert.deepEqual(histogram.edgeTypes[0].elementIds, ['cluster']);
     });
-    void it('reports sorted label and property values with matching IDs and weighted degrees', (): void => {
+    test('reports sorted label and property values with matching IDs and weighted degrees', (): void => {
       const data: GraphData = TestHarness.canvasData(
         [
           TestHarness.node('a', {
@@ -92,7 +92,7 @@ void describe('Histogram', (): void => {
       );
       assert.equal(histogram.edgeProperties[0].values[0].value, '3');
     });
-    void it('uses zero degree percentages for isolated nodes', (): void => {
+    test('uses zero degree percentages for isolated nodes', (): void => {
       assert.equal(
         new Histogram(
           TestHarness.canvasData([TestHarness.node('a')], []).graph,
@@ -101,7 +101,7 @@ void describe('Histogram', (): void => {
         0,
       );
     });
-    void it('returns no node entries for an empty graph', (): void => {
+    test('returns no node entries for an empty graph', (): void => {
       assert.deepEqual(
         new Histogram(new Graph().toData(), new CanvasViewSettings()).toData()
           .nodes,
@@ -109,8 +109,8 @@ void describe('Histogram', (): void => {
       );
     });
   });
-  void describe('constructor', (): void => {
-    void it('retains its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('retains its initial data and collaborators', (): void => {
       const data: GraphData = TestHarness.canvasData().graph;
       const histogram: Histogram = new Histogram(
         data,

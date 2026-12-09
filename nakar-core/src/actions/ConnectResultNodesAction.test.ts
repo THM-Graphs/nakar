@@ -1,13 +1,13 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import type { GraphRequest } from '../database/GraphRequest';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { ConnectResultNodesAction } from './ConnectResultNodesAction';
 
-void describe('ConnectResultNodesAction', (): void => {
-  void describe('apply', (): void => {
-    void it('groups queries by source and adds only connecting relationships', async (): Promise<void> => {
+describe('ConnectResultNodesAction', (): void => {
+  describe('apply', (): void => {
+    test('groups queries by source and adds only connecting relationships', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.data.graph.nodes[2].sourceId = 'other';
       c.context.data.graph.nodes[2].compressed = ['member-1', 'member-2'];

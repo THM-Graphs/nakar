@@ -1,28 +1,28 @@
 import { InvalidDataError } from '../error/InvalidDataError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { CanvasViewSettings } from './CanvasViewSettings';
 
 import type { ViewSettingsData } from './ViewSettingsData';
 
-void describe('CanvasViewSettings', (): void => {
-  void describe('constructor', (): void => {
-    void it('creates defaults', (): void => {
+describe('CanvasViewSettings', (): void => {
+  describe('constructor', (): void => {
+    test('creates defaults', (): void => {
       assert.equal(
         new CanvasViewSettings().toData().growNodesBasedOnDegreeFactor,
         2,
       );
     });
-    void it('references supplied settings', (): void => {
+    test('references supplied settings', (): void => {
       const data: ViewSettingsData = new CanvasViewSettings().toData();
       const settings: CanvasViewSettings = new CanvasViewSettings(data);
       settings.label('Person').radius = 75;
       assert.equal(data.labels['Person'].radius, 75);
     });
   });
-  void describe('toData', (): void => {
-    void it('detaches nested settings', (): void => {
+  describe('toData', (): void => {
+    test('detaches nested settings', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       const data: ViewSettingsData = settings.toData();
@@ -32,8 +32,8 @@ void describe('CanvasViewSettings', (): void => {
       assert.equal(settings.toData().growNodesBasedOnDegreeFactor, 2);
     });
   });
-  void describe('merge', (): void => {
-    void it('preserves unrelated settings and scale while copying incoming values', (): void => {
+  describe('merge', (): void => {
+    test('preserves unrelated settings and scale while copying incoming values', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('retained').radius = 70;
       settings.edge('retained').width = 9;
@@ -51,14 +51,14 @@ void describe('CanvasViewSettings', (): void => {
       assert.equal(settings.toData().growNodesBasedOnDegreeFactor, 5);
     });
   });
-  void describe('label', (): void => {
-    void it('chooses the least used palette color after custom assignments', (): void => {
+  describe('label', (): void => {
+    test('chooses the least used palette color after custom assignments', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('first').colorIndex = 5;
       assert.equal(settings.label('second').colorIndex, 0);
       assert.equal(settings.label('third').colorIndex, 1);
     });
-    void it('creates the default label configuration', (): void => {
+    test('creates the default label configuration', (): void => {
       assert.deepEqual(new CanvasViewSettings().label('Person'), {
         radius: 40,
         customRadius: false,
@@ -67,26 +67,26 @@ void describe('CanvasViewSettings', (): void => {
         customTitleProperty: false,
       });
     });
-    void it('returns an existing mutable label configuration', (): void => {
+    test('returns an existing mutable label configuration', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').radius = 70;
       assert.equal(settings.label('Person').radius, 70);
     });
-    void it('wraps palette indices after six labels', (): void => {
+    test('wraps palette indices after six labels', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       for (let i: number = 0; i < 6; i++) {
         settings.label(String(i));
       }
       assert.equal(settings.label('seventh').colorIndex, 0);
     });
-    void it('supports prototype property names', (): void => {
+    test('supports prototype property names', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('__proto__').radius = 70;
       assert.equal(settings.label('__proto__').radius, 70);
     });
   });
-  void describe('edge', (): void => {
-    void it('creates relationship defaults', (): void => {
+  describe('edge', (): void => {
+    test('creates relationship defaults', (): void => {
       assert.deepEqual(new CanvasViewSettings().edge('OTHER'), {
         width: 2,
         customWidth: false,
@@ -94,69 +94,69 @@ void describe('CanvasViewSettings', (): void => {
         customColor: false,
       });
     });
-    void it('returns an existing mutable relationship configuration', (): void => {
+    test('returns an existing mutable relationship configuration', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.edge('KNOWS').width = 5;
       assert.equal(settings.edge('KNOWS').width, 5);
     });
-    void it('supports prototype property names', (): void => {
+    test('supports prototype property names', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.edge('__proto__').width = 5;
       assert.equal(settings.edge('__proto__').width, 5);
     });
   });
-  void describe('setFactor', (): void => {
-    void it('clamps the lower bound for grow', (): void => {
+  describe('setFactor', (): void => {
+    test('clamps the lower bound for grow', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('grow', 0);
       assert.equal(settings.toData().growNodesBasedOnDegreeFactor, 1);
       assert.equal(settings.toData().growNodesBasedOnDegree, true);
     });
-    void it('clamps the upper bound for grow', (): void => {
+    test('clamps the upper bound for grow', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('grow', 2000);
       assert.equal(settings.toData().growNodesBasedOnDegreeFactor, 1000);
       assert.equal(settings.toData().growNodesBasedOnDegree, true);
     });
-    void it('accepts an in-range factor for grow', (): void => {
+    test('accepts an in-range factor for grow', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('grow', 4);
       assert.equal(settings.toData().growNodesBasedOnDegreeFactor, 4);
       assert.equal(settings.toData().growNodesBasedOnDegree, true);
     });
-    void it('clamps the lower bound for relationships', (): void => {
+    test('clamps the lower bound for relationships', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('relationships', 0);
       assert.equal(settings.toData().compressRelationshipsWidthFactor, 1);
     });
-    void it('clamps the upper bound for relationships', (): void => {
+    test('clamps the upper bound for relationships', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('relationships', 2000);
       assert.equal(settings.toData().compressRelationshipsWidthFactor, 1000);
     });
-    void it('accepts an in-range factor for relationships', (): void => {
+    test('accepts an in-range factor for relationships', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('relationships', 4);
       assert.equal(settings.toData().compressRelationshipsWidthFactor, 4);
     });
-    void it('rejects NaN', (): void => {
+    test('rejects NaN', (): void => {
       assert.throws((): void => {
         new CanvasViewSettings().setFactor('grow', NaN);
       }, InvalidDataError);
     });
-    void it('rejects Infinity', (): void => {
+    test('rejects Infinity', (): void => {
       assert.throws((): void => {
         new CanvasViewSettings().setFactor('grow', Infinity);
       }, InvalidDataError);
     });
-    void it('rejects -Infinity', (): void => {
+    test('rejects -Infinity', (): void => {
       assert.throws((): void => {
         new CanvasViewSettings().setFactor('grow', -Infinity);
       }, InvalidDataError);
     });
   });
-  void describe('title', (): void => {
-    void it('resolves conflicting labels in alphabetical order', (): void => {
+  describe('title', (): void => {
+    test('resolves conflicting labels in alphabetical order', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Z').customTitleProperty = true;
       settings.label('Z').titleProperty = 'z';
@@ -172,7 +172,7 @@ void describe('CanvasViewSettings', (): void => {
         'first',
       );
     });
-    void it('uses the cluster labels for a cluster title', (): void => {
+    test('uses the cluster labels for a cluster title', (): void => {
       assert.equal(
         new CanvasViewSettings().title(
           TestHarness.node('a', { compressed: ['1', '2'] }),
@@ -180,10 +180,10 @@ void describe('CanvasViewSettings', (): void => {
         'Person Cluster',
       );
     });
-    void it('uses the default name property', (): void => {
+    test('uses the default name property', (): void => {
       assert.equal(new CanvasViewSettings().title(TestHarness.node('a')), 'a');
     });
-    void it('prefers label over name', (): void => {
+    test('prefers label over name', (): void => {
       assert.equal(
         new CanvasViewSettings().title(
           TestHarness.node('a', {
@@ -193,7 +193,7 @@ void describe('CanvasViewSettings', (): void => {
         'Label',
       );
     });
-    void it('uses another non-empty string property as fallback', (): void => {
+    test('uses another non-empty string property as fallback', (): void => {
       assert.equal(
         new CanvasViewSettings().title(
           TestHarness.node('a', { properties: { custom: 'Caption' } }),
@@ -201,7 +201,7 @@ void describe('CanvasViewSettings', (): void => {
         'Caption',
       );
     });
-    void it('falls back to labels when no string property is usable', (): void => {
+    test('falls back to labels when no string property is usable', (): void => {
       assert.equal(
         new CanvasViewSettings().title(
           TestHarness.node('a', {
@@ -211,7 +211,7 @@ void describe('CanvasViewSettings', (): void => {
         'Person',
       );
     });
-    void it('handles a configured title', (): void => {
+    test('handles a configured title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'chosen';
@@ -222,7 +222,7 @@ void describe('CanvasViewSettings', (): void => {
         'Caption',
       );
     });
-    void it('uses the first non-blank configured property unless the exact key exists', (): void => {
+    test('uses the first non-blank configured property unless the exact key exists', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'prefLabel, label, name';
@@ -246,7 +246,7 @@ void describe('CanvasViewSettings', (): void => {
         'Exact',
       );
     });
-    void it('handles a whitespace-only title', (): void => {
+    test('handles a whitespace-only title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'chosen';
@@ -255,7 +255,7 @@ void describe('CanvasViewSettings', (): void => {
         '',
       );
     });
-    void it('handles a numeric title', (): void => {
+    test('handles a numeric title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'chosen';
@@ -264,7 +264,7 @@ void describe('CanvasViewSettings', (): void => {
         '',
       );
     });
-    void it('handles a null title', (): void => {
+    test('handles a null title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'chosen';
@@ -273,7 +273,7 @@ void describe('CanvasViewSettings', (): void => {
         '',
       );
     });
-    void it('handles a missing title', (): void => {
+    test('handles a missing title', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customTitleProperty = true;
       settings.label('Person').titleProperty = 'chosen';
@@ -283,8 +283,8 @@ void describe('CanvasViewSettings', (): void => {
       );
     });
   });
-  void describe('radius', (): void => {
-    void it('uses the last alphabetical custom radius independently of input order', (): void => {
+  describe('radius', (): void => {
+    test('uses the last alphabetical custom radius independently of input order', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Z').customRadius = true;
       settings.label('Z').radius = 90;
@@ -295,24 +295,24 @@ void describe('CanvasViewSettings', (): void => {
         90,
       );
     });
-    void it('uses the default radius when degree scaling is disabled', (): void => {
+    test('uses the default radius when degree scaling is disabled', (): void => {
       assert.equal(
         new CanvasViewSettings().radius(TestHarness.node('a'), 0, 0, 1),
         40,
       );
     });
-    void it('uses a custom label radius', (): void => {
+    test('uses a custom label radius', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customRadius = true;
       settings.label('Person').radius = 20;
       assert.equal(settings.radius(TestHarness.node('a'), 1, 1, 2), 20);
     });
-    void it('avoids scaling a graph with equal degrees', (): void => {
+    test('avoids scaling a graph with equal degrees', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.setFactor('grow', 3);
       assert.equal(settings.radius(TestHarness.node('a'), 1, 1, 1), 40);
     });
-    void it('scales degrees with linear', (): void => {
+    test('scales degrees with linear', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customRadius = true;
       settings.label('Person').radius = 20;
@@ -324,7 +324,7 @@ void describe('CanvasViewSettings', (): void => {
         60,
       );
     });
-    void it('scales degrees with log2', (): void => {
+    test('scales degrees with log2', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customRadius = true;
       settings.label('Person').radius = 20;
@@ -336,7 +336,7 @@ void describe('CanvasViewSettings', (): void => {
         60,
       );
     });
-    void it('scales degrees with logn', (): void => {
+    test('scales degrees with logn', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customRadius = true;
       settings.label('Person').radius = 20;
@@ -348,7 +348,7 @@ void describe('CanvasViewSettings', (): void => {
         60,
       );
     });
-    void it('scales degrees with log10', (): void => {
+    test('scales degrees with log10', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person').customRadius = true;
       settings.label('Person').radius = 20;
@@ -361,14 +361,14 @@ void describe('CanvasViewSettings', (): void => {
       );
     });
   });
-  void describe('edgeWidth', (): void => {
-    void it('uses the minimum width for an individual relationship', (): void => {
+  describe('edgeWidth', (): void => {
+    test('uses the minimum width for an individual relationship', (): void => {
       assert.equal(
         new CanvasViewSettings().edgeWidth(TestHarness.edge('single'), 1, 4),
         2,
       );
     });
-    void it('scales a cluster by its represented relationships', (): void => {
+    test('scales a cluster by its represented relationships', (): void => {
       assert.equal(
         new CanvasViewSettings().edgeWidth(
           TestHarness.edge('cluster', 'a', 'b', {
@@ -380,15 +380,15 @@ void describe('CanvasViewSettings', (): void => {
         20,
       );
     });
-    void it('honors custom widths with equal representation bounds', (): void => {
+    test('honors custom widths with equal representation bounds', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.edge('KNOWS').customWidth = true;
       settings.edge('KNOWS').width = 5;
       assert.equal(settings.edgeWidth(TestHarness.edge('single'), 1, 1), 5);
     });
   });
-  void describe('validate', (): void => {
-    void it('accepts valid label and relationship settings', (): void => {
+  describe('validate', (): void => {
+    test('accepts valid label and relationship settings', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -396,7 +396,7 @@ void describe('CanvasViewSettings', (): void => {
         settings.validate();
       });
     });
-    void it('rejects a non-finite growth factor', (): void => {
+    test('rejects a non-finite growth factor', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -406,7 +406,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a growth factor below one', (): void => {
+    test('rejects a growth factor below one', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -416,7 +416,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects an excessive cluster factor', (): void => {
+    test('rejects an excessive cluster factor', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -426,7 +426,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a non-finite radius', (): void => {
+    test('rejects a non-finite radius', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -436,7 +436,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a non-positive radius', (): void => {
+    test('rejects a non-positive radius', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -446,7 +446,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a negative node color', (): void => {
+    test('rejects a negative node color', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -456,7 +456,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a node color above the palette', (): void => {
+    test('rejects a node color above the palette', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -466,7 +466,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a fractional node color', (): void => {
+    test('rejects a fractional node color', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -476,7 +476,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a non-finite relationship width', (): void => {
+    test('rejects a non-finite relationship width', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -486,7 +486,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a non-positive relationship width', (): void => {
+    test('rejects a non-positive relationship width', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -496,7 +496,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a fractional relationship color', (): void => {
+    test('rejects a fractional relationship color', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -506,7 +506,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a negative relationship color', (): void => {
+    test('rejects a negative relationship color', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');
@@ -516,7 +516,7 @@ void describe('CanvasViewSettings', (): void => {
         new CanvasViewSettings(data).validate();
       }, InvalidDataError);
     });
-    void it('rejects a relationship color above the palette', (): void => {
+    test('rejects a relationship color above the palette', (): void => {
       const settings: CanvasViewSettings = new CanvasViewSettings();
       settings.label('Person');
       settings.edge('KNOWS');

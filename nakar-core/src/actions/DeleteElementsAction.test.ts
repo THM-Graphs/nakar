@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { DeleteElementsAction } from './DeleteElementsAction';
 
 import type { NodeData } from '../graph/NodeData';
 
-void describe('DeleteElementsAction', (): void => {
-  void describe('apply', (): void => {
-    void it('applies the requested graph selection or removal', (): void => {
+describe('DeleteElementsAction', (): void => {
+  describe('apply', (): void => {
+    test('applies the requested graph selection or removal', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new DeleteElementsAction(['a']).apply(c.context);
       assert.deepEqual(
@@ -18,8 +18,8 @@ void describe('DeleteElementsAction', (): void => {
       assert.equal(c.context.finish().graph.edges.length, 0);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const instance: DeleteElementsAction = new DeleteElementsAction(['a']);
       assert.ok(instance instanceof DeleteElementsAction);
     });

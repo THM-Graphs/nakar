@@ -1,7 +1,7 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import type { PhysicalNode } from '../physics/physical-graph/PhysicalNode';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { HierarchyLayout } from './HierarchyLayout';
 import { Graph } from './Graph';
 import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
@@ -9,9 +9,9 @@ import { CanvasViewSettings } from '../view-settings/CanvasViewSettings';
 import type { PhysicalGraph } from '../physics/physical-graph/PhysicalGraph';
 import { HierarchyGraphLayoutEngine } from '../physics/hierarchy-graph-layout/HierarchyGraphLayoutEngine';
 
-void describe('HierarchyLayout', (): void => {
-  void describe('layout', (): void => {
-    void it('matches the existing layout engine for branching, cycles and disconnected nodes', async (): Promise<void> => {
+describe('HierarchyLayout', (): void => {
+  describe('layout', (): void => {
+    test('matches the existing layout engine for branching, cycles and disconnected nodes', async (): Promise<void> => {
       const graph: PhysicalGraph = new Graph(
         TestHarness.canvasData(
           [
@@ -33,7 +33,7 @@ void describe('HierarchyLayout', (): void => {
       await new HierarchyLayout(graph).layout('KNOWS');
       assert.deepEqual(structuredClone(graph), expected);
     });
-    void it('lays out directed hierarchies in ordered layers and centers the bounding box', async (): Promise<void> => {
+    test('lays out directed hierarchies in ordered layers and centers the bounding box', async (): Promise<void> => {
       const graph: PhysicalGraph = new Graph(
         TestHarness.canvasData(
           [
@@ -61,7 +61,7 @@ void describe('HierarchyLayout', (): void => {
       assert.ok(Math.abs(b.positionX - c.positionX) >= b.radius + c.radius);
       assert.equal(a.positionY, -d.positionY);
     });
-    void it('handles cycles, duplicate component links, loops, disconnected nodes and arbitrary ids deterministically', async (): Promise<void> => {
+    test('handles cycles, duplicate component links, loops, disconnected nodes and arbitrary ids deterministically', async (): Promise<void> => {
       const graph: PhysicalGraph = new Graph(
         TestHarness.canvasData(
           [
@@ -111,10 +111,10 @@ void describe('HierarchyLayout', (): void => {
         ),
       );
     });
-    void it('accepts an empty physical graph', async (): Promise<void> => {
+    test('accepts an empty physical graph', async (): Promise<void> => {
       await new HierarchyLayout({ nodes: {}, edges: {} }).layout('KNOWS');
     });
-    void it('places disconnected nodes in one layer for an unmatched relationship type', async (): Promise<void> => {
+    test('places disconnected nodes in one layer for an unmatched relationship type', async (): Promise<void> => {
       const graph: PhysicalGraph = new Graph(
         TestHarness.canvasData().graph,
       ).toPhysicalGraph(new CanvasViewSettings());
@@ -122,8 +122,8 @@ void describe('HierarchyLayout', (): void => {
       assert.ok(Number.isFinite(graph.nodes['a']?.positionY));
     });
   });
-  void describe('constructor', (): void => {
-    void it('retains its initial data and collaborators', async (): Promise<void> => {
+  describe('constructor', (): void => {
+    test('retains its initial data and collaborators', async (): Promise<void> => {
       const graph: PhysicalGraph = { nodes: {}, edges: {} };
       const layout: HierarchyLayout = new HierarchyLayout(graph);
       await layout.layout('KNOWS');

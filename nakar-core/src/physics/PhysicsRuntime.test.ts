@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { InvalidDataError } from '../error/InvalidDataError';
 import { InvalidStateError } from '../error/InvalidStateError';
 import { TestHarness } from '../testing/TestHarness.test';
@@ -9,9 +9,9 @@ import { PhysicsRuntime } from './PhysicsRuntime';
 import { MockRuntimeDelegate } from '../testing/MockRuntimeDelegate.test';
 import type { WorkerEvent } from './WorkerEvent';
 
-void describe('PhysicsRuntime', (): void => {
-  void describe('handle', (): void => {
-    void it('applies position and lock deltas without resetting velocity or the active deadline', (): void => {
+describe('PhysicsRuntime', (): void => {
+  describe('handle', (): void => {
+    test('applies position and lock deltas without resetting velocity or the active deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(1, {
           fps: 1000,
@@ -48,7 +48,7 @@ void describe('PhysicsRuntime', (): void => {
       }
       assert.ok(h.delegate.time < 15);
     });
-    void it('applies temporary locks without restarting or replacing the graph', (): void => {
+    test('applies temporary locks without restarting or replacing the graph', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(1, { fps: 1000 });
       h.runtime.handle({
@@ -69,7 +69,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.positions['a'].x, 0);
       h.runtime.destroy();
     });
-    void it('runs fast ticks and emits a single snapshot per default output interval', (): void => {
+    test('runs fast ticks and emits a single snapshot per default output interval', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(0.5);
       h.runtime.handle({
@@ -101,7 +101,7 @@ void describe('PhysicsRuntime', (): void => {
       }
       h.runtime.destroy();
     });
-    void it('uses configured output frequency and performance reference', (): void => {
+    test('uses configured output frequency and performance reference', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(2, {
           fps: 50,
@@ -117,7 +117,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.performance.performance, 'bad');
       h.runtime.destroy();
     });
-    void it('yields after a slow tick without attempting catch-up messages', (): void => {
+    test('yields after a slow tick without attempting catch-up messages', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(80);
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 1000 });
@@ -129,7 +129,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(h.delegate.events.length, 1);
       h.runtime.destroy();
     });
-    void it('publishes a final partial batch before stopping at the deadline', (): void => {
+    test('publishes a final partial batch before stopping at the deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 10 });
@@ -145,7 +145,7 @@ void describe('PhysicsRuntime', (): void => {
         0,
       );
     });
-    void it('applies the configured cooling duration to the remaining run time', (): void => {
+    test('applies the configured cooling duration to the remaining run time', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(10, {
           fps: 50,
@@ -164,7 +164,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.positions['a'].x, 17);
       h.runtime.destroy();
     });
-    void it('keeps full heat before the cooling phase', (): void => {
+    test('keeps full heat before the cooling phase', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(10, {
           fps: 50,
@@ -183,7 +183,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.positions['a'].x, 20);
       h.runtime.destroy();
     });
-    void it('clamps heat to zero when the scheduler resumes after the deadline', (): void => {
+    test('clamps heat to zero when the scheduler resumes after the deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(1, { frictionFactor: 0 });
       h.runtime.handle({
@@ -200,7 +200,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.performance.tickCount, 1);
       assert.equal(h.delegate.events.at(-1)?.type, 'stopped');
     });
-    void it('runs indefinitely at full heat until explicitly stopped', (): void => {
+    test('runs indefinitely at full heat until explicitly stopped', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(10, { fps: 50, frictionFactor: 0 });
       h.runtime.handle({
@@ -226,7 +226,7 @@ void describe('PhysicsRuntime', (): void => {
       });
       assert.equal(h.delegate.events.length, 3);
     });
-    void it('can replace an unlimited run with a finite deadline', (): void => {
+    test('can replace an unlimited run with a finite deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: null });
@@ -234,7 +234,7 @@ void describe('PhysicsRuntime', (): void => {
       TestHarness.runPhysicsBatch(h.delegate);
       assert.equal(h.delegate.events.at(-1)?.type, 'stopped');
     });
-    void it('ignores stale graph and run revisions', (): void => {
+    test('ignores stale graph and run revisions', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({
@@ -250,7 +250,7 @@ void describe('PhysicsRuntime', (): void => {
       h.runtime.handle({ type: 'run', revision: 1, milliseconds: 60 });
       assert.equal(h.delegate.timers.length, 0);
     });
-    void it('extends an active run without scheduling duplicate loops', (): void => {
+    test('extends an active run without scheduling duplicate loops', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 10 });
@@ -260,7 +260,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(h.delegate.events.at(-1)?.type, 'positions');
       h.runtime.destroy();
     });
-    void it('starts another run after the previous deadline', (): void => {
+    test('starts another run after the previous deadline', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 10 });
@@ -274,7 +274,7 @@ void describe('PhysicsRuntime', (): void => {
         2,
       );
     });
-    void it('continues the active deadline after replacing the graph and preserves configuration', (): void => {
+    test('continues the active deadline after replacing the graph and preserves configuration', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime(1, { fps: 100 });
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 100 });
@@ -293,7 +293,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(event.performance.tickCount, 10);
       h.runtime.destroy();
     });
-    void it('reports an explicit stop for the current revision', (): void => {
+    test('reports an explicit stop for the current revision', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({
@@ -304,7 +304,7 @@ void describe('PhysicsRuntime', (): void => {
       h.runtime.handle({ type: 'stop' });
       assert.deepEqual(h.delegate.events, [{ type: 'stopped', revision: 3 }]);
     });
-    void it('rejects a duration of 0', (): void => {
+    test('rejects a duration of 0', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       assert.throws((): void => {
@@ -312,7 +312,7 @@ void describe('PhysicsRuntime', (): void => {
       }, InvalidDataError);
       assert.equal(h.delegate.timers.length, 0);
     });
-    void it('rejects a duration of -1', (): void => {
+    test('rejects a duration of -1', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       assert.throws((): void => {
@@ -320,7 +320,7 @@ void describe('PhysicsRuntime', (): void => {
       }, InvalidDataError);
       assert.equal(h.delegate.timers.length, 0);
     });
-    void it('rejects a duration of Infinity', (): void => {
+    test('rejects a duration of Infinity', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       assert.throws((): void => {
@@ -328,7 +328,7 @@ void describe('PhysicsRuntime', (): void => {
       }, InvalidDataError);
       assert.equal(h.delegate.timers.length, 0);
     });
-    void it('rejects a duration of NaN', (): void => {
+    test('rejects a duration of NaN', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       assert.throws((): void => {
@@ -336,7 +336,7 @@ void describe('PhysicsRuntime', (): void => {
       }, InvalidDataError);
       assert.equal(h.delegate.timers.length, 0);
     });
-    void it('rejects commands after destruction', (): void => {
+    test('rejects commands after destruction', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.destroy();
@@ -344,7 +344,7 @@ void describe('PhysicsRuntime', (): void => {
         h.runtime.handle({ type: 'stop' });
       }, InvalidStateError);
     });
-    void it('ignores null nodes in position snapshots', (): void => {
+    test('ignores null nodes in position snapshots', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       const graph: PhysicalGraph = TestHarness.physical();
@@ -357,7 +357,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.equal(Object.hasOwn(event.positions, 'null'), false);
       h.runtime.destroy();
     });
-    void it('reports runtime failures and stops scheduling', (): void => {
+    test('reports runtime failures and stops scheduling', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: 100 });
@@ -375,7 +375,7 @@ void describe('PhysicsRuntime', (): void => {
         0,
       );
     });
-    void it('does not restart a loop stopped by its outgoing event delegate', (): void => {
+    test('does not restart a loop stopped by its outgoing event delegate', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       const post: (event: WorkerEvent) => void = h.delegate.post.bind(
@@ -398,8 +398,8 @@ void describe('PhysicsRuntime', (): void => {
       );
     });
   });
-  void describe('destroy', (): void => {
-    void it('cancels pending work and fences queued callbacks idempotently', (): void => {
+  describe('destroy', (): void => {
+    test('cancels pending work and fences queued callbacks idempotently', (): void => {
       const h: ReturnType<typeof TestHarness.physicsRuntime> =
         TestHarness.physicsRuntime();
       h.runtime.handle({ type: 'run', revision: 0, milliseconds: null });
@@ -411,8 +411,8 @@ void describe('PhysicsRuntime', (): void => {
       assert.deepEqual(h.delegate.events, []);
     });
   });
-  void describe('constructor', (): void => {
-    void it('does not read the clock or start work before a run command', (): void => {
+  describe('constructor', (): void => {
+    test('does not read the clock or start work before a run command', (): void => {
       const delegate: MockRuntimeDelegate = new MockRuntimeDelegate();
       delegate.now = (): number => {
         throw new Error('not started');
@@ -421,7 +421,7 @@ void describe('PhysicsRuntime', (): void => {
       assert.ok(runtime instanceof PhysicsRuntime);
       assert.deepEqual(delegate.timers, []);
     });
-    void it('rejects invalid simulation options', (): void => {
+    test('rejects invalid simulation options', (): void => {
       assert.throws((): void => {
         new PhysicsRuntime(new MockRuntimeDelegate(), { fps: 0 });
       }, InvalidDataError);

@@ -1,14 +1,14 @@
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 import { CanvasActionContext } from './CanvasActionContext';
 import { HierarchyLayoutAction } from './HierarchyLayoutAction';
 
 import type { NodeData } from '../graph/NodeData';
 
-void describe('HierarchyLayoutAction', (): void => {
-  void describe('apply', (): void => {
-    void it('lays out a hierarchy and locks the resulting graph', async (): Promise<void> => {
+describe('HierarchyLayoutAction', (): void => {
+  describe('apply', (): void => {
+    test('lays out a hierarchy and locks the resulting graph', async (): Promise<void> => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       await new HierarchyLayoutAction('KNOWS').apply(c.context);
       const a: NodeData = c.context.graph.getNode('a').toData();
@@ -29,8 +29,8 @@ void describe('HierarchyLayoutAction', (): void => {
       });
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const instance: HierarchyLayoutAction = new HierarchyLayoutAction(
         'KNOWS',
       );

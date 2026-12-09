@@ -1,13 +1,13 @@
 import { InvalidDataError } from '../error/InvalidDataError';
 import { TestHarness } from '../testing/TestHarness.test';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, test } from 'node:test';
 
 import { CircleLayoutAction } from './CircleLayoutAction';
 
-void describe('CircleLayoutAction', (): void => {
-  void describe('apply', (): void => {
-    void it('resolves a scenario label against nodes present when the action is applied', (): void => {
+describe('CircleLayoutAction', (): void => {
+  describe('apply', (): void => {
+    test('resolves a scenario label against nodes present when the action is applied', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       const action: CircleLayoutAction = new CircleLayoutAction(
         'Selected',
@@ -20,7 +20,7 @@ void describe('CircleLayoutAction', (): void => {
       assert.equal(c.context.data.graph.nodes[1].locked, true);
       assert.equal(c.context.data.graph.nodes[2].locked, false);
     });
-    void it('places selected nodes on a circle and centers adjacent unlocked nodes', (): void => {
+    test('places selected nodes on a circle and centers adjacent unlocked nodes', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.data.graph.edges.push(TestHarness.edge('bc', 'b', 'c'));
       new CircleLayoutAction(['a', 'b', 'missing'], 100).apply(c.context);
@@ -45,12 +45,12 @@ void describe('CircleLayoutAction', (): void => {
         ) < 0.000001,
       );
     });
-    void it('leaves a selection with fewer than two nodes unchanged', (): void => {
+    test('leaves a selection with fewer than two nodes unchanged', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new CircleLayoutAction(['a'], 100).apply(c.context);
       assert.equal(c.context.graph.getNode('a').toData().locked, false);
     });
-    void it('preserves locked nodes outside the selection', (): void => {
+    test('preserves locked nodes outside the selection', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.graph.getNode('c').setLocked(true);
       new CircleLayoutAction(['a', 'b'], 100).apply(c.context);
@@ -59,7 +59,7 @@ void describe('CircleLayoutAction', (): void => {
         y: 0,
       });
     });
-    void it('preserves isolated unlocked nodes outside the selection', (): void => {
+    test('preserves isolated unlocked nodes outside the selection', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       new CircleLayoutAction(['a', 'b'], 100).apply(c.context);
       assert.deepEqual(c.context.graph.getNode('c').toData().position, {
@@ -67,33 +67,33 @@ void describe('CircleLayoutAction', (): void => {
         y: 0,
       });
     });
-    void it('rejects radius 0', (): void => {
+    test('rejects radius 0', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       assert.throws((): void => {
         new CircleLayoutAction([], 0).apply(c.context);
       }, InvalidDataError);
     });
-    void it('rejects radius -1', (): void => {
+    test('rejects radius -1', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       assert.throws((): void => {
         new CircleLayoutAction([], -1).apply(c.context);
       }, InvalidDataError);
     });
-    void it('rejects radius NaN', (): void => {
+    test('rejects radius NaN', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       assert.throws((): void => {
         new CircleLayoutAction([], NaN).apply(c.context);
       }, InvalidDataError);
     });
-    void it('rejects radius Infinity', (): void => {
+    test('rejects radius Infinity', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       assert.throws((): void => {
         new CircleLayoutAction([], Infinity).apply(c.context);
       }, InvalidDataError);
     });
   });
-  void describe('constructor', (): void => {
-    void it('accepts its initial data and collaborators', (): void => {
+  describe('constructor', (): void => {
+    test('accepts its initial data and collaborators', (): void => {
       const c: ReturnType<typeof TestHarness.context> = TestHarness.context();
       c.context.data.graph.edges.push(TestHarness.edge('bc', 'b', 'c'));
       const instance: CircleLayoutAction = new CircleLayoutAction(
