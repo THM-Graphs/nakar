@@ -3,25 +3,26 @@
   "version": "0.0.0",
   "description": "Runtime-independent NAKAR core library.",
   "type": "commonjs",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./artifacts/dist/index.js",
+  "types": "./artifacts/dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./artifacts/dist/index.d.ts",
+      "default": "./artifacts/dist/index.js"
     }
   },
   "files": [
-    "dist"
+    "artifacts/dist"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf artifacts",
     "docs": "typedoc --options typedoc.json",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "format": "prettier . --check",
     "format:fix": "prettier . --write",
-    "test": "tsc -p tsconfig.test.json && c8 node --experimental-config-file=node.config.json --import tsx --test \"src/**/*.test.ts\"",
+    "test": "tsc -p tsconfig.test.json && c8 --reports-dir artifacts/coverage --temp-directory artifacts/coverage/tmp node --experimental-config-file=node.config.json --import tsx --test \"src/**/*.test.ts\"",
     "pre-commit": "npm run build && npm run lint && npm run format && npm run test"
   },
   "dependencies": {

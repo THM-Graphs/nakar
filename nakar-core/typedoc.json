@@ -8,5 +8,5 @@
   "readme": "README.md",
   "exclude": ["**/*.test.ts", "**/testing/**"],
   "excludePrivate": false,
-  "out": "docs"
+  "out": "artifacts/docs"
 }

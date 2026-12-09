@@ -6,7 +6,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "incremental": true,
-    "tsBuildInfoFile": ".cache/tsconfig.tsbuildinfo",
+    "tsBuildInfoFile": "artifacts/cache/tsconfig.tsbuildinfo",
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "noEmitOnError": true,
@@ -18,7 +18,7 @@
     "noFallthroughCasesInSwitch": true,
     "noPropertyAccessFromIndexSignature": true,
     "useUnknownInCatchVariables": true,
-    "outDir": "dist",
+    "outDir": "artifacts/dist",
     "rootDir": "src",
     "sourceMap": true,
     "declaration": true

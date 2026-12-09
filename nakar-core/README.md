@@ -18,8 +18,11 @@ npm run lint
 npm run format
 ```
 
-`npm run build` erzeugt JavaScript und TypeScript-Deklarationen in `dist/`.
-`npm run docs` erzeugt die API-Dokumentation in `docs/`.
+`npm run build` erzeugt JavaScript und TypeScript-Deklarationen in
+`artifacts/dist/` und speichert den TypeScript-Cache in `artifacts/cache/`.
+`npm test` schreibt die Coverage-Daten nach `artifacts/coverage/`.
+`npm run docs` erzeugt die API-Dokumentation in `artifacts/docs/`.
+`npm run clean` löscht `artifacts/`.
 
 ## Aufbau
 
