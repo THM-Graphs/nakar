@@ -16,6 +16,21 @@ npm run lint
 npm run format
 ```
 
+### Code conventions
+
+- Use object-oriented design to encapsulate behavior in classes.
+- Avoid classes that merely wrap plain data. Declare every property directly
+  on the class and provide a `serialize()` instance method or a static
+  `deserialize()` method as appropriate.
+- Keep each declaration in its own file.
+- Use named exports.
+- Define plain data structures with Zod schemas.
+- Document the public API with TypeDoc-compatible comments.
+- Group related files in directories by domain.
+- The host application supplies and configures delegates. It can use the
+  default implementations provided by the library where available.
+- The library supplies and configures adapters.
+
 ### Test structure
 
 Use one test file per class and one top-level `describe` block per class. Inside
