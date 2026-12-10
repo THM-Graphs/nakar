@@ -117,6 +117,59 @@ describe('UndoWrapper', (): void => {
   });
 
   describe('redo', (): void => {
+    it('discards redo history after a new transaction', (): void => {
+      // given
+      const undo: UndoWrapper<TestState> = createUndoWrapper(5);
+      undo.transaction('old change', (): TestState => {
+        return { count: 1, tags: [] };
+      });
+      undo.undo();
+      assert.equal(undo.info.redoAction, 'old change');
+
+      // when
+      undo.transaction('new change', (): TestState => {
+        return { count: 2, tags: [] };
+      });
+
+      // then
+      assert.equal(undo.current.count, 2);
+      assert.equal(undo.info.undoAction, 'new change');
+      assert.equal(undo.info.canRedo, false);
+      assert.equal(undo.info.redoStackSize, 0);
+      assert.equal(undo.info.redoAction, null);
+      assert.throws(
+        (): TestState => undo.redo(),
+        /Unable to get element from stack\./,
+      );
+      assert.equal(undo.undo().count, 0);
+    });
+
+    it('discards redo history after a new snapshot', (): void => {
+      // given
+      const undo: UndoWrapper<TestState> = createUndoWrapper(5);
+      undo.transaction('old change', (): TestState => {
+        return { count: 1, tags: [] };
+      });
+      undo.undo();
+      assert.equal(undo.info.redoAction, 'old change');
+
+      // when
+      undo.snapshot('new change');
+      undo.current.count = 2;
+
+      // then
+      assert.equal(undo.current.count, 2);
+      assert.equal(undo.info.undoAction, 'new change');
+      assert.equal(undo.info.canRedo, false);
+      assert.equal(undo.info.redoStackSize, 0);
+      assert.equal(undo.info.redoAction, null);
+      assert.throws(
+        (): TestState => undo.redo(),
+        /Unable to get element from stack\./,
+      );
+      assert.equal(undo.undo().count, 0);
+    });
+
     it('restores the undone state and exposes undo action', (): void => {
       // given
       const undo: UndoWrapper<TestState> = createUndoWrapper(5);

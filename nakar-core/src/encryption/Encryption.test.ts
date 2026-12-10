@@ -265,6 +265,26 @@ describe('Encryption', (): void => {
       assert.ok(error instanceof Error);
     });
 
+    it('rejects a payload with modified ciphertext and its original auth tag', (): void => {
+      // given
+      const service: Encryption = new Encryption({
+        currentKeyId: 'key1',
+        keys: {
+          key1: 'b876c4ba-a3f7-45d0-9953-15df7074943b',
+        },
+      });
+      const payload: EncryptedPayload = service.encrypt('Hello World');
+      const ciphertext: Buffer = Buffer.from(payload.ciphertext, 'base64');
+      ciphertext[0] ^= 1;
+      const corrupted: EncryptedPayload = {
+        ...payload,
+        ciphertext: ciphertext.toString('base64'),
+      };
+
+      // when / then
+      assert.throws((): string => service.decrypt(corrupted), Error);
+    });
+
     it('throws when the payload contains non-base64 characters in the iv', (): void => {
       // given
       const service: Encryption = new Encryption({

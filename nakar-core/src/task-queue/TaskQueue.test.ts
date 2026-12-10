@@ -126,6 +126,45 @@ describe('TaskQueue', (): void => {
     });
   });
 
+  describe('onLog', (): void => {
+    it('logs task start, non-Error failure, and subsequent success', async (): Promise<void> => {
+      // given
+      const queue: TaskQueue = new TaskQueue();
+      const logs: string[] = [];
+      const errors: unknown[] = [];
+      const failure: string = 'boom';
+      queue.onLog.subscribe((message: string): void => {
+        logs.push(message);
+      });
+      queue.onError$.subscribe((error: unknown): void => {
+        errors.push(error);
+      });
+
+      // when
+      queue.addTask(
+        new TaskQueueTask('failing', (): Promise<void> =>
+          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Exercise TaskQueue's handling of non-Error rejections.
+          Promise.reject(failure),
+        ),
+      );
+      queue.addTask(
+        new TaskQueueTask('next', (): Promise<void> => Promise.resolve()),
+      );
+      await waitUntil((): boolean => {
+        return logs.length >= 4;
+      });
+
+      // then
+      assert.deepEqual(logs, [
+        "Will start task: 'failing'.",
+        `Task 'failing' did error: "boom"`,
+        "Will start task: 'next'.",
+        "Task 'next' did finish successfully.",
+      ]);
+      assert.deepEqual(errors, [failure]);
+    });
+  });
+
   describe('shutdown', (): void => {
     it('clears pending queue entries on shutdown', async (): Promise<void> => {
       // given
