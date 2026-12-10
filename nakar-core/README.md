@@ -33,4 +33,3 @@ npm run format
 - Inside that block, add a `describe` block for each public API endpoint, such as a method, getter, or constructor.
 - Add one `it()` test for each code path.
 - Use `// given`, `// when`, `// then`.
-
