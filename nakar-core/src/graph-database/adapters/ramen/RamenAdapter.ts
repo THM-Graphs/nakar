@@ -6,11 +6,11 @@ import type { Node } from '../../data/Node';
 import type { LimitConfig } from '../../data/LimitConfig';
 import type { QueryResult } from '../../data/QueryResult';
 import type { Edge } from '../../data/Edge';
-import { Neo4jExternalDatabase } from '../neo4j/Neo4jExternalDatabase';
+import { Neo4jAdapter } from '../neo4j/Neo4jAdapter';
 import type { QueryArgument } from '../../data/QueryArgument';
 import type { AnnotationCandidate } from './AnnotationCandidate';
 
-export class RamenExternalDatabase extends Neo4jExternalDatabase {
+export class RamenAdapter extends Neo4jAdapter {
   public override async executeQuery(
     credentials: Credentials,
     query: string,

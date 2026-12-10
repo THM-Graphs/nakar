@@ -34,7 +34,7 @@ import type { SparqlLabel } from './SparqlLabel';
 import type { QueryArgument } from '../../data/QueryArgument';
 import { QueryArgumentDataType } from '../../data/QueryArgumentDataType';
 
-export class SparqlExternalDatabase implements GraphDatabaseAdapter {
+export class SparqlAdapter implements GraphDatabaseAdapter {
   protected _queryEngine: QueryEngine | null = null;
 
   public constructor(

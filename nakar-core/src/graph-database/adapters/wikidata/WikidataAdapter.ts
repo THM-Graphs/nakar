@@ -6,7 +6,7 @@ import type { ExpandNodePreviewResult } from '../../data/ExpandNodePreviewResult
 import { LimitConfig } from '../../data/LimitConfig';
 import type { QueryResult } from '../../data/QueryResult';
 import type { SearchCapabilities } from '../../data/SearchCapabilities';
-import { SparqlExternalDatabase } from '../sparql/SparqlExternalDatabase';
+import { SparqlAdapter } from '../sparql/SparqlAdapter';
 import type { Node } from '../../data/Node';
 import type { ExpandNodePreviewResultEntry } from '../../data/ExpandNodePreviewResultEntry';
 import type { BindingsStream } from '@comunica/types';
@@ -15,7 +15,7 @@ import toNT from '@rdfjs/to-ntriples';
 import type { Edge } from '../../data/Edge';
 import type { QueryArgument } from '../../data/QueryArgument';
 
-export class WikidataExternalDatabase extends SparqlExternalDatabase {
+export class WikidataAdapter extends SparqlAdapter {
   public constructor() {
     super((node: Node): void => {
       const url: URL | null = URL.parse(node.nativeId.slice(1, -1));

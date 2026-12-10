@@ -4,16 +4,16 @@
  * @module
  */
 
-export * from './adapters/neo4j/Neo4jExternalDatabase';
+export * from './adapters/neo4j/Neo4jAdapter';
 export * from './adapters/neo4j/Neo4jGraphElementsFactory';
 export * from './adapters/neo4j/Neo4jNode';
 export * from './adapters/neo4j/Neo4jRelationship';
 export type * from './adapters/ramen/AnnotationCandidate';
 export type * from './adapters/ramen/RamenEdgeConfig';
-export * from './adapters/ramen/RamenExternalDatabase';
-export * from './adapters/sparql/SparqlExternalDatabase';
+export * from './adapters/ramen/RamenAdapter';
+export * from './adapters/sparql/SparqlAdapter';
 export type * from './adapters/sparql/SparqlLabel';
-export * from './adapters/wikidata/WikidataExternalDatabase';
+export * from './adapters/wikidata/WikidataAdapter';
 export * from './adapters/wikidata/WikidataLanguagePattern';
 export type * from './data/Credentials';
 export * from './data/DatabaseType';

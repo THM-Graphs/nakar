@@ -28,7 +28,7 @@ import { LimitConfigCollectionType } from '../../data/LimitConfigCollectionType'
 import { QueryArgument } from '../../data/QueryArgument';
 import { QueryArgumentDataType } from '../../data/QueryArgumentDataType';
 
-export class Neo4jExternalDatabase implements GraphDatabaseAdapter {
+export class Neo4jAdapter implements GraphDatabaseAdapter {
   private readonly _driverPool: SMap<string, Driver>;
   private readonly _passwordHashSalt: string;
 

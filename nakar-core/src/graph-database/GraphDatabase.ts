@@ -6,14 +6,14 @@ import type { ExpandNodePreviewResult } from './data/ExpandNodePreviewResult';
 import type { SearchCapabilities } from './data/SearchCapabilities';
 import type { Node } from './data/Node';
 import type { LimitConfig } from './data/LimitConfig';
-import { Neo4jExternalDatabase } from './adapters/neo4j/Neo4jExternalDatabase';
-import { SparqlExternalDatabase } from './adapters/sparql/SparqlExternalDatabase';
+import { Neo4jAdapter } from './adapters/neo4j/Neo4jAdapter';
+import { SparqlAdapter } from './adapters/sparql/SparqlAdapter';
 import type { GraphDatabaseAdapter } from './GraphDatabaseAdapter';
 import type { Stats } from './data/Stats';
 import { match } from 'ts-pattern';
 import { DatabaseType } from './data/DatabaseType';
-import { WikidataExternalDatabase } from './adapters/wikidata/WikidataExternalDatabase';
-import { RamenExternalDatabase } from './adapters/ramen/RamenExternalDatabase';
+import { WikidataAdapter } from './adapters/wikidata/WikidataAdapter';
+import { RamenAdapter } from './adapters/ramen/RamenAdapter';
 import type { QueryArgument } from './data/QueryArgument';
 
 export class GraphDatabase {
@@ -21,10 +21,10 @@ export class GraphDatabase {
 
   public constructor() {
     this._adapters = new SMap<DatabaseType, GraphDatabaseAdapter>();
-    this._adapters.set(DatabaseType.neo4j, new Neo4jExternalDatabase());
-    this._adapters.set(DatabaseType.sparql, new SparqlExternalDatabase());
-    this._adapters.set(DatabaseType.wikidata, new WikidataExternalDatabase());
-    this._adapters.set(DatabaseType.ramen, new RamenExternalDatabase());
+    this._adapters.set(DatabaseType.neo4j, new Neo4jAdapter());
+    this._adapters.set(DatabaseType.sparql, new SparqlAdapter());
+    this._adapters.set(DatabaseType.wikidata, new WikidataAdapter());
+    this._adapters.set(DatabaseType.ramen, new RamenAdapter());
   }
 
   public async executeQuery(
