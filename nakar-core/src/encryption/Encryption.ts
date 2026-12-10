@@ -8,11 +8,13 @@ import { UnknownKeyIdError } from './errors/UnknownKeyIdError';
 import { EmptyKeyError } from './errors/EmptyKeyError';
 import { KeyTooShortError } from './errors/KeyTooShortError';
 
+/** Encrypts and decrypts UTF-8 strings using AES-256-GCM and configured key IDs. */
 export class Encryption {
   private readonly _keys: SMap<string, Buffer> = new SMap<string, Buffer>();
   private readonly _currentKeyId: string;
   private readonly _currentKey: Buffer;
 
+  /** Validates the key configuration and derives AES keys from the configured secrets. */
   public constructor(config: KeyConfig) {
     if (
       Object.keys(config.keys satisfies Record<string, string>).length === 0
@@ -50,6 +52,7 @@ export class Encryption {
     this._currentKey = currentKey;
   }
 
+  /** Encrypts text with the current key and a fresh random IV. */
   public encrypt(plainText: string): EncryptedPayload {
     const iv: Buffer = crypto.randomBytes(12);
 
@@ -73,6 +76,10 @@ export class Encryption {
     };
   }
 
+  /**
+   * Authenticates and decrypts the payload using its key ID. Throws if the key
+   * is unavailable or authentication fails.
+   */
   public decrypt(payload: EncryptedPayload): string {
     const key: Buffer | null = this._keys.get(payload.keyId) ?? null;
     if (key == null) {

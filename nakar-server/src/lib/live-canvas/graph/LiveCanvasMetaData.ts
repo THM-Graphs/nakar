@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SMap } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
 import { LiveCanvasParameter } from './LiveCanvasParameter';
 
 export class LiveCanvasMetaData {

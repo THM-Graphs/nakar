@@ -1,10 +1,6 @@
 # NAKAR Core
 
-For each instance, the core manages a canvas with a graph, scenarios,
-visualization, sessions, and physics. The embedding application provides
-permission checks, persistence, query execution, event handling, and runtime
-functionality through delegate interfaces. This allows the core to be embedded
-in Node.js, a browser, or Electron.
+A core to be embedded in Node.js, a browser, or Electron.
 
 ## Contribution Guide
 
@@ -38,35 +34,3 @@ npm run format
 - Add one `it()` test for each code path.
 - Use `// given`, `// when`, `// then`.
 
-## Usage
-
-[`src/index.ts`](./src/index.ts) defines the public interface for the canvas, actions, and
-delegate interfaces.
-
-```ts
-import { Canvas, User, LoadScenarioAction, type Delegates } from 'nakar-core';
-
-declare const delegates: Delegates;
-
-const canvas = new Canvas(
-  { id: 'canvas-id', title: 'Investigation' },
-  delegates,
-);
-const actor = new User({
-  id: 'user-id',
-  sessionId: 'session-id',
-  username: 'Name',
-  position: null,
-});
-
-try {
-  await canvas.bootstrap();
-  await canvas.addUser(actor);
-  await canvas.execute(actor, new LoadScenarioAction('scenario-id'));
-
-  const histogram = await canvas.getHistogram(actor);
-  // Pass the snapshot and histogram to the UI.
-} finally {
-  await canvas.destroy();
-}
-```

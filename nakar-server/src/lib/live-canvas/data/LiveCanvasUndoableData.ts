@@ -2,14 +2,14 @@ import { GraphNode } from '../graph/GraphNode';
 import { GraphEdge } from '../graph/GraphEdge';
 import { LiveCanvasMetaData } from '../graph/LiveCanvasMetaData';
 import { z } from 'zod';
-import {
-  SMap,
-  type PhysicalGraph,
-  type PhysicalNode,
-  type PhysicalEdge,
-  SSet,
-  type Range,
-} from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import type {
+  PhysicalGraph,
+  PhysicalNode,
+  PhysicalEdge,
+} from 'nakar-core/physics';
+import { SSet } from 'nakar-core/set';
+import type { Range } from 'nakar-core/range';
 import { v4 as uuidv4 } from 'uuid';
 import { NodeIndex } from '../graph/NodeIndex';
 import { EdgeIndex } from '../graph/EdgeIndex';

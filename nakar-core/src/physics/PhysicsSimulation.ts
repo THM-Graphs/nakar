@@ -8,12 +8,24 @@ import type { PhysicalEdge } from './physical-graph/PhysicalEdge';
 import { Range } from '../range/Range';
 import type { PhysicsSimulationEventSlowTick } from './PhysicsSimulationEventSlowTick';
 
+/** Runs a force-directed simulation over a mutable physical graph. */
 export class PhysicsSimulation {
+  /** Maximum velocity used by the simulation. */
   public static readonly maximumVelocity: number = 2000;
+
+  /** Threshold used to limit applied force. */
   public static readonly maximumForce: number = 300;
+
+  /** Target frequency for slow-tick updates, in hertz. */
   public static readonly fps: number = 16;
+
+  /** Cooldown duration in milliseconds. */
   public static readonly cooldownTime: number = 1000;
+
+  /** Friction factor used during velocity updates. */
   public static readonly frictionFactor: number = 0.4;
+
+  /** Target duration of a physics tick in milliseconds. */
   public static readonly targetPhysicsTickDuration: number = 15;
 
   private _graph: PhysicalGraph;
@@ -23,6 +35,7 @@ export class PhysicsSimulation {
   private readonly _onLog$: Subject<string>;
   private _targetDate: number;
 
+  /** Creates a stopped simulation for the supplied graph. */
   public constructor(graph: PhysicalGraph) {
     this._graph = graph;
     this._running = false;
@@ -32,14 +45,17 @@ export class PhysicsSimulation {
     this._targetDate = Date.now();
   }
 
+  /** Emits graph and performance data at the slow-tick cadence. */
   public get onSlowTick$(): Observable<PhysicsSimulationEventSlowTick> {
     return this._onSlowTick$.asObservable();
   }
 
+  /** Emits when the simulation loop stops. */
   public get onStopped$(): Observable<void> {
     return this._onStopped$.asObservable();
   }
 
+  /** Emits simulation log messages. */
   public get onLog$(): Observable<string> {
     return this._onLog$.asObservable();
   }
@@ -48,12 +64,14 @@ export class PhysicsSimulation {
     return (1 / PhysicsSimulation.fps) * 1000;
   }
 
+  /** Moves a node 10 units in a random direction. */
   public static jiggle(node: PhysicalNode): void {
     const radians: number = Math.random() * Math.PI * 2;
     node.positionX += Math.cos(radians) * 10;
     node.positionY += Math.sin(radians) * 10;
   }
 
+  /** Returns a random displacement of length 10. */
   public static jiggled(): { x: number; y: number } {
     const radians: number = Math.random() * Math.PI * 2;
     return {
@@ -62,10 +80,12 @@ export class PhysicsSimulation {
     };
   }
 
+  /** Requests that the simulation loop stop. */
   public stop(): void {
     this._running = false;
   }
 
+  /** Starts a run or updates the deadline of an active run. */
   public async run(options: PhysicsSimulationRunOptions): Promise<void> {
     if (options.maxMs == null) {
       this._targetDate = Number.MAX_SAFE_INTEGER;
@@ -84,10 +104,12 @@ export class PhysicsSimulation {
     }
   }
 
+  /** Replaces the graph used by subsequent ticks. */
   public setGraph(graph: PhysicalGraph): void {
     this._graph = graph;
   }
 
+  /** Returns the current graph by reference. */
   public getGraph(): PhysicalGraph {
     return this._graph;
   }

@@ -1,16 +1,18 @@
 import { LiveCanvasArgument } from './graph/LiveCanvasArgument';
 import { LiveCanvasParameter } from './graph/LiveCanvasParameter';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import {
-  SMap,
-  SSet,
-  TaskQueue,
-  type TaskQueueState,
-  TaskQueueTask,
   HierarchyGraphLayoutEngine,
   type PhysicalGraph,
   type PhysicalNode,
   CircleLayoutEngine,
-} from 'nakar-core';
+} from 'nakar-core/physics';
+import {
+  TaskQueue,
+  type TaskQueueState,
+  TaskQueueTask,
+} from 'nakar-core/task-queue';
 import type { LiveCanvasUndoableData } from './data/LiveCanvasUndoableData';
 import type { Observable, Subscription } from 'rxjs';
 import { Subject } from 'rxjs';

@@ -5,7 +5,7 @@ import {
   type PhysicalGraph,
   type PhysicalNode,
   type PhysicsSimulationEventSlowTick,
-} from 'nakar-core';
+} from 'nakar-core/physics';
 import type { LiveCanvasWorkerData } from './LiveCanvasWorkerData';
 import type { WTActionSetGraph } from './worker-events/WTActionSetGraph';
 import type { WTAction } from './worker-events/WTAction';

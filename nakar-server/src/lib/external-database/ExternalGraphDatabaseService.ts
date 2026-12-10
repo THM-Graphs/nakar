@@ -6,7 +6,8 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 import type { Modules } from '@strapi/strapi';
-import { SMap, SSet } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import type { ExternalGraphDatabaseCredentials } from './data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseQueryResult } from './data/ExternalGraphDatabaseQueryResult';
 import type { ExternalGraphDatabaseExpandNodePreview } from './data/ExternalGraphDatabaseExpandNodePreview';

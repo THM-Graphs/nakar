@@ -4,6 +4,10 @@
  */
 
 export class CircleLayoutEngine {
+  /**
+   * Returns a circular ordering that distributes the highest-valued third evenly
+   * around the circle.
+   */
   public layout<T>(arr: T[], getValue: (item: T) => number): T[] {
     const n: number = arr.length;
     const sorted: T[] = [...arr].sort(

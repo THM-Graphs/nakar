@@ -1,13 +1,16 @@
 import { SMap } from '../map/Map';
 import { SSet } from '../set/Set';
 
+/** Stores unordered pairs of strings for membership checks. */
 export class CombinationCache {
   private readonly _combinations: SMap<string, SSet<string>>;
 
+  /** Creates an empty cache. */
   public constructor() {
     this._combinations = new SMap();
   }
 
+  /** Records the pair in both orders. */
   public addCombination(str1: string, str2: string): void {
     let set1: SSet<string> | undefined = this._combinations.get(str1);
     if (!set1) {
@@ -24,6 +27,7 @@ export class CombinationCache {
     set2.add(str1);
   }
 
+  /** Checks whether the pair has been recorded. */
   public hasCombination(str1: string, str2: string): boolean {
     return (
       this._combinations.get(str1)?.has(str2) ??

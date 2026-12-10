@@ -1,5 +1,7 @@
+/** Map with transformation and copy helpers. */
 // eslint-disable-next-line no-restricted-globals
 export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
+  /** Creates a map from enumerable string keys in a record. */
   public static fromRecord<K extends string | number | symbol, V>(
     record: Record<K, V>,
   ): SMap<K, V> {
@@ -10,6 +12,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return map;
   }
 
+  /** Returns a new map containing the matching entries. */
   public filter(callback: (value: V, key: K) => boolean): SMap<K, V> {
     const filteredMap: SMap<K, V> = new SMap<K, V>();
     for (const [key, value] of this) {
@@ -20,6 +23,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return filteredMap;
   }
 
+  /** Transforms values in insertion order while preserving keys. */
   public map<U>(callback: (value: V, key: K, index: number) => U): SMap<K, U> {
     const mappedMap: SMap<K, U> = new SMap<K, U>();
     let index: number = 0;
@@ -30,6 +34,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return mappedMap;
   }
 
+  /** Folds entries into an accumulator in insertion order. */
   public reduce<U>(callback: (akku: U, key: K, value: V) => U, start: U): U {
     let s: U = start;
     for (const [key, value] of this.entries()) {
@@ -38,6 +43,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return s;
   }
 
+  /** Converts entries to object properties. */
   public toRecord(): Record<K, V> {
     return this.reduce<Record<K, V>>(
       (akku: Record<K, V>, key: K, value: V): Record<K, V> => {
@@ -51,28 +57,34 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     );
   }
 
+  /** Returns the entries in insertion order. */
   public toArray(): [K, V][] {
     return Array.from(this.entries());
   }
 
+  /** Returns the values in insertion order. */
   public toValueArray(): V[] {
     return Array.from(this.values());
   }
 
+  /** Returns the keys in insertion order. */
   public toKeyArray(): K[] {
     return Array.from(this.keys());
   }
 
+  /** Returns a shallow copy. */
   public copy(): SMap<K, V> {
     return new SMap<K, V>(this);
   }
 
+  /** Returns a copy with the given key set to the supplied value. */
   public bySetting(key: K, value: V): SMap<K, V> {
     const newMap: SMap<K, V> = this.copy();
     newMap.set(key, value);
     return newMap;
   }
 
+  /** Returns the first matching entry or `null`. */
   public find(search: (entry: [K, V]) => boolean): [K, V] | null {
     for (const entry of this.entries()) {
       if (search(entry)) {
@@ -82,6 +94,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return null;
   }
 
+  /** Awaits each value transformation in sequence and preserves the keys. */
   public async asyncMap<T>(
     mapper: (key: K, value: V) => Promise<T>,
   ): Promise<SMap<K, T>> {
@@ -92,6 +105,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return n;
   }
 
+  /** Awaits each entry transformation in sequence and collects the results. */
   public async asyncToArray<T>(
     mapper: (key: K, value: V) => Promise<T>,
   ): Promise<T[]> {
@@ -102,6 +116,7 @@ export class SMap<K extends string | number | symbol, V> extends Map<K, V> {
     return n;
   }
 
+  /** Merges two maps, giving the other map precedence for duplicate keys. */
   public byMergingAndOverwritingWith(other: SMap<K, V>): SMap<K, V> {
     const n: SMap<K, V> = new SMap<K, V>();
     for (const oldEntry of this.entries()) {

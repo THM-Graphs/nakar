@@ -1,4 +1,4 @@
-import { SMap } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
 import type { ElementPosition } from './ElementPosition';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 

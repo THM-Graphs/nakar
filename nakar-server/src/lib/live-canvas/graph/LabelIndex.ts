@@ -1,4 +1,4 @@
-import { SMap } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
 
 export class LabelIndex {
   private readonly _labelHistogram: SMap<string, number>;

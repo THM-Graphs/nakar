@@ -1,4 +1,4 @@
-import { SMap } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
 import type { ExternalGraphDatabaseNode } from './ExternalGraphDatabaseNode';
 import type { ExternalGraphDatabaseRelationship } from './ExternalGraphDatabaseRelationship';
 

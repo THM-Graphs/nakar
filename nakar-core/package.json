@@ -3,12 +3,38 @@
   "version": "0.0.0",
   "description": "Runtime-independent NAKAR core library.",
   "type": "commonjs",
-  "main": "./artifacts/dist/index.js",
-  "types": "./artifacts/dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./artifacts/dist/index.d.ts",
-      "default": "./artifacts/dist/index.js"
+    "./encryption": {
+      "types": "./artifacts/dist/encryption/index.d.ts",
+      "default": "./artifacts/dist/encryption/index.js"
+    },
+    "./hash": {
+      "types": "./artifacts/dist/hash/index.d.ts",
+      "default": "./artifacts/dist/hash/index.js"
+    },
+    "./map": {
+      "types": "./artifacts/dist/map/index.d.ts",
+      "default": "./artifacts/dist/map/index.js"
+    },
+    "./physics": {
+      "types": "./artifacts/dist/physics/index.d.ts",
+      "default": "./artifacts/dist/physics/index.js"
+    },
+    "./range": {
+      "types": "./artifacts/dist/range/index.d.ts",
+      "default": "./artifacts/dist/range/index.js"
+    },
+    "./set": {
+      "types": "./artifacts/dist/set/index.d.ts",
+      "default": "./artifacts/dist/set/index.js"
+    },
+    "./task-queue": {
+      "types": "./artifacts/dist/task-queue/index.d.ts",
+      "default": "./artifacts/dist/task-queue/index.js"
+    },
+    "./undo": {
+      "types": "./artifacts/dist/undo/index.d.ts",
+      "default": "./artifacts/dist/undo/index.js"
     }
   },
   "files": [

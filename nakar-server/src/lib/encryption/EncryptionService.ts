@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import z, { ZodError } from 'zod';
 import { getConfig } from '../config/getConfig';
-import { Encryption, KeyConfig, EncryptedPayload } from 'nakar-core';
+import { Encryption, KeyConfig, EncryptedPayload } from 'nakar-core/encryption';
 import { createChildLogger } from '../logger/createChildLogger';
 import { Logger } from '@strapi/logger';
 import { encryptionKeysSchema } from './encryptionKeysSchema';

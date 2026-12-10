@@ -1,10 +1,15 @@
 import type { ScaleType } from './ScaleType';
 import { match } from 'ts-pattern';
 
+/** A numeric interval with inclusive bounds. */
 export class Range {
+  /** Lower bound of the interval. */
   public readonly floor: number;
+
+  /** Upper bound of the interval. */
   public readonly ceiling: number;
 
+  /** Creates an interval and throws if the lower bound exceeds the upper bound. */
   public constructor(data: { floor: number; ceiling: number }) {
     if (data.floor > data.ceiling) {
       throw new Error(
@@ -16,22 +21,30 @@ export class Range {
     this.ceiling = data.ceiling;
   }
 
+  /** Difference between the upper and lower bounds. */
   public get delta(): number {
     return this.ceiling - this.floor;
   }
 
+  /** Restricts a value to the supplied bounds. */
   public static clamp(value: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, value));
   }
 
+  /** Returns the interval whose bounds are both `1`. */
   public static one(): Range {
     return new Range({ floor: 1, ceiling: 1 });
   }
 
+  /** Restricts a value to this interval. */
   public clamp(value: number): number {
     return Range.clamp(value, this.floor, this.ceiling);
   }
 
+  /**
+   * Transforms the value and source bounds using the chosen scale, then maps the
+   * result to the target interval.
+   */
   public scaleValue(to: Range, value: number, scaleType: ScaleType): number {
     const scaler = (i: number): number => {
       if (i === 0) {
@@ -48,6 +61,10 @@ export class Range {
     return this.scaled(scaler).scaleValueLinear(to, scaler(value));
   }
 
+  /**
+   * Linearly maps a value to the target interval. A zero-width source maps to
+   * the target's lower bound.
+   */
   public scaleValueLinear(to: Range, value: number): number {
     if (this.delta === 0) {
       return to.floor;
@@ -55,10 +72,15 @@ export class Range {
     return to.floor + to.delta * this.positionOfValueInPercent(value);
   }
 
+  /**
+   * Returns the relative position as a fraction, with `0` and `1` at the bounds
+   * of a nonzero-width interval.
+   */
   public positionOfValueInPercent(value: number): number {
     return (value - this.floor) / this.delta;
   }
 
+  /** Applies the supplied function to both bounds and constructs a new interval. */
   public scaled(scaler: (i: number) => number): Range {
     return new Range({
       floor: scaler(this.floor),

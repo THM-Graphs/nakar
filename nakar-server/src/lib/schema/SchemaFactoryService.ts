@@ -1,7 +1,9 @@
 import { LiveCanvasUndoableData } from '../live-canvas/data/LiveCanvasUndoableData';
 import { GraphNode } from '../live-canvas/graph/GraphNode';
 import { GraphEdge } from '../live-canvas/graph/GraphEdge';
-import { SMap, SSet, Range } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
 import { LiveCanvasMetaData } from '../live-canvas/graph/LiveCanvasMetaData';
 import { PropertyCollection } from '../live-canvas/graph/PropertyCollection';
 import { DatabaseService } from '../database/DatabaseService';

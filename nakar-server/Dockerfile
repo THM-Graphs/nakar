@@ -4,7 +4,7 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++ linux-headers
 
 COPY package.json package-lock.json .npmrc ./
-RUN npm ci
+RUN npm ci --install-links=true
 
 FROM deps AS production-deps
 RUN npm prune --omit=dev

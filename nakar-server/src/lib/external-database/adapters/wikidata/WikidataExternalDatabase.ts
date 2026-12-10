@@ -1,5 +1,6 @@
 import type { LiveCanvasArgument } from '../../../live-canvas/graph/LiveCanvasArgument';
-import { SSet, SMap } from 'nakar-core';
+import { SSet } from 'nakar-core/set';
+import { SMap } from 'nakar-core/map';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseExpandNodePreview } from '../../data/ExternalGraphDatabaseExpandNodePreview';
 import { ExternalGraphDatabaseQueryLimitConfig } from '../../data/ExternalGraphDatabaseQueryLimitConfig';

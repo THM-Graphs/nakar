@@ -1,1 +1,7 @@
-﻿export * from './Set';
+/**
+ * Set extensions.
+ *
+ * @module
+ */
+
+export * from './Set';

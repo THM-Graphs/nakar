@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import type { TaskQueueState } from './TaskQueueState';
 import { match, P } from 'ts-pattern';
 
+/** Runs synchronous and asynchronous tasks sequentially in submission order. */
 export class TaskQueue {
   private _queue: TaskQueueTask[];
   private _currentTask: TaskQueueTask | null;
@@ -11,6 +12,7 @@ export class TaskQueue {
   private readonly _onUpdate: Subject<TaskQueueState>;
   private readonly _onError: Subject<unknown>;
 
+  /** Creates an empty queue. */
   public constructor() {
     this._queue = [];
     this._currentTask = null;
@@ -19,23 +21,28 @@ export class TaskQueue {
     this._onError = new Subject();
   }
 
+  /** Emits task lifecycle log messages. */
   public get onLog(): Observable<string> {
     return this._onLog.asObservable();
   }
 
+  /** Emits the titles of pending tasks and the active task as the queue advances. */
   public get onUpdate$(): Observable<TaskQueueState> {
     return this._onUpdate.asObservable();
   }
 
+  /** Emits errors raised by task actions. */
   public get onError$(): Observable<unknown> {
     return this._onError.asObservable();
   }
 
+  /** Enqueues a task and starts processing if the queue is idle. */
   public addTask(task: TaskQueueTask): void {
     this._queue.push(task);
     this._check();
   }
 
+  /** Discards pending tasks while the active task may finish. */
   public shutdown(): void {
     this._queue = [];
   }

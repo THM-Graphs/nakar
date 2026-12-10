@@ -1,4 +1,5 @@
-import { SMap, SSet } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import type { GraphNode } from '../graph/GraphNode';
 import type { PhysicsWorker } from '../PhysicsWorker';
 import type { Subject } from 'rxjs';

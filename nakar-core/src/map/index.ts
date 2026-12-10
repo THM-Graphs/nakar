@@ -1,1 +1,7 @@
-﻿export * from './Map';
+/**
+ * Map extensions.
+ *
+ * @module
+ */
+
+export * from './Map';

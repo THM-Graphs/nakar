@@ -1,5 +1,5 @@
 import z from 'zod';
-import { SSet } from 'nakar-core';
+import { SSet } from 'nakar-core/set';
 import { LiveCanvasNoteAuthor } from './LiveCanvasNoteAuthor';
 import type { DatabaseService } from '../../database/DatabaseService';
 import { LiveCanvasNoteNodeReference } from './LiveCanvasNoteNodeReference';

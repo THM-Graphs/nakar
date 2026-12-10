@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PhysicsSimulation } from 'nakar-core';
+import { PhysicsSimulation } from 'nakar-core/physics';
 
 export class ElementPosition {
   // eslint-disable-next-line @typescript-eslint/typedef

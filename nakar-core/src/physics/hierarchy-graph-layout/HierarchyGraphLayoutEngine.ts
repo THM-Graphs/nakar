@@ -10,30 +10,24 @@ import { SSet } from '../../set/Set';
 import type { PhysicalEdge } from '../physical-graph/PhysicalEdge';
 import type { PhysicalGraph } from '../physical-graph/PhysicalGraph';
 import type { PhysicalNode } from '../physical-graph/PhysicalNode';
+import type { NodeMap } from './NodeMap';
+import type { OrderedHierarchyGraph } from './OrderedHierarchyGraph';
+import type { ElkHierarchyGraph } from './ElkHierarchyGraph';
+import type { LaidOutElkHierarchyGraph } from './LaidOutElkHierarchyGraph';
 
-type NodeMap = Record<string, PhysicalNode>;
-
-interface OrderedHierarchyGraph {
-  readonly nodeIds: string[];
-  readonly edges: PhysicalEdge[];
-}
-
-interface ElkHierarchyGraph extends ElkNode {
-  children: ElkNode[];
-  edges: ElkExtendedEdge[];
-}
-
-type LaidOutElkHierarchyGraph = Omit<ElkHierarchyGraph, 'children'> & {
-  children?: ElkNode[];
-};
-
+/** Computes layered graph layouts using ELK. */
 export class HierarchyGraphLayoutEngine {
   private readonly _elk: ElkLayoutEngine;
 
+  /** Creates an ELK layout engine. */
   public constructor() {
     this._elk = new ElkConstructor();
   }
 
+  /**
+   * Updates node positions in place using edges of the selected type, then
+   * centers the layout.
+   */
   public async layout(
     physicalGraph: PhysicalGraph,
     targetEdgeType: string,

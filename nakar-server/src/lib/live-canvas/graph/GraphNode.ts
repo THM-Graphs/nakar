@@ -1,7 +1,8 @@
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
 import { z } from 'zod';
-import { SSet, Range } from 'nakar-core';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
 import type { GraphEdge } from './GraphEdge';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';

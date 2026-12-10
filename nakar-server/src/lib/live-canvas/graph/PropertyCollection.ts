@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SMap } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
 
 export class PropertyCollection {
   // eslint-disable-next-line @typescript-eslint/typedef

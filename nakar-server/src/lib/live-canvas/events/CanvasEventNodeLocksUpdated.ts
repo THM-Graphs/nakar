@@ -1,4 +1,4 @@
-import type { SMap } from 'nakar-core';
+import type { SMap } from 'nakar-core/map';
 import type { LiveCanvas } from '../LiveCanvas';
 
 export interface CanvasEventNodeLocksUpdated {

@@ -1,7 +1,8 @@
 import { IriValidationStrategy, validateIri } from 'validate-iri';
 import type { LiveCanvasArgument } from '../../../live-canvas/graph/LiveCanvasArgument';
 import { LiveCanvasParameterDataType } from '../../../live-canvas/graph/LiveCanvasParameterDataType';
-import { SMap, SSet } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import type { ExternalGraphDatabase } from '../../ExternalGraphDatabase';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseNode } from '../../data/ExternalGraphDatabaseNode';

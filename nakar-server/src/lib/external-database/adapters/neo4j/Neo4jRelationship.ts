@@ -1,5 +1,5 @@
 import type { Relationship } from 'neo4j-driver';
-import { SSet } from 'nakar-core';
+import { SSet } from 'nakar-core/set';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 
 export class Neo4jRelationship {

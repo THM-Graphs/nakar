@@ -1,6 +1,8 @@
 import { PropertyCollection } from './PropertyCollection';
 import { z } from 'zod';
-import { SSet, SMap, Range } from 'nakar-core';
+import { SSet } from 'nakar-core/set';
+import { SMap } from 'nakar-core/map';
+import { Range } from 'nakar-core/range';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';
 import type { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';

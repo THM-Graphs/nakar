@@ -1,4 +1,7 @@
-import { SMap, SSet, Range, IdHash } from 'nakar-core';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
+import { IdHash } from 'nakar-core/hash';
 import { GraphEdge } from './GraphEdge';
 import type { GraphNode } from './GraphNode';
 import type { ExternalGraphDatabaseRelationship } from '../../external-database/data/ExternalGraphDatabaseRelationship';
