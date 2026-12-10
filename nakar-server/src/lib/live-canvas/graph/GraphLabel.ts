@@ -1,5 +1,5 @@
 import type { ElementColor } from './color/ElementColor';
-import type { SSet } from '../../../packages/set/Set';
+import type { SSet } from 'nakar-core';
 
 export class GraphLabel {
   public readonly color: ElementColor;

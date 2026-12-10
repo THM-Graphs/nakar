@@ -33,9 +33,10 @@ npm run format
 
 ### Test structure
 
-Use one test file per class and one top-level `describe` block per class. Inside
-that block, add a `describe` block for each public API endpoint, such as a method,
-getter, or constructor. Add one `it()` test for each code path.
+- Use one test file per class and one top-level `describe` block per class.
+- Inside that block, add a `describe` block for each public API endpoint, such as a method, getter, or constructor.
+- Add one `it()` test for each code path.
+- Use `// given`, `// when`, `// then`.
 
 ## Usage
 

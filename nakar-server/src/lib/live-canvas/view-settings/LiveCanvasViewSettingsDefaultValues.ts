@@ -1,5 +1,4 @@
-import type { ScaleType } from '../../../packages/range/ScaleType';
-import { Range } from '../../../packages/range/Range';
+import { type ScaleType, Range } from 'nakar-core';
 
 /**
  * Central default values for live canvas view settings.

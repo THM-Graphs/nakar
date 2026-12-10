@@ -1,6 +1,5 @@
 import type { ExternalGraphDatabaseCredentials } from '../external-database/data/ExternalGraphDatabaseCredentials';
-import type { SMap } from '../../packages/map/Map';
-import type { SSet } from '../../packages/set/Set';
+import type { SMap, SSet } from 'nakar-core';
 import type { DatabaseReportDatabase } from './DatabaseReportDatabase';
 
 export interface ReportConnection {

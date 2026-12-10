@@ -1,5 +1,4 @@
-import type { SMap } from '../../../packages/map/Map';
-import type { SSet } from '../../../packages/set/Set';
+import type { SMap, SSet } from 'nakar-core';
 
 export interface ExternalGraphDatabaseSearchCapabilities {
   canExactMatchNativeId: boolean;

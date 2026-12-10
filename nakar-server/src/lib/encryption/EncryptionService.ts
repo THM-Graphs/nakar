@@ -3,13 +3,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import z, { ZodError } from 'zod';
 import { getConfig } from '../config/getConfig';
-import { Encryption } from '../../packages/encryption/Encryption';
-import { KeyConfig } from '../../packages/encryption/KeyConfig';
+import { Encryption, KeyConfig, EncryptedPayload } from 'nakar-core';
 import { createChildLogger } from '../logger/createChildLogger';
 import { Logger } from '@strapi/logger';
 import { encryptionKeysSchema } from './encryptionKeysSchema';
 import { encryptionPayloadSchema } from './encryptionPayloadSchema';
-import { EncryptedPayload } from '../../packages/encryption/EncryptedPayload';
 import { match, P } from 'ts-pattern';
 
 @Injectable()

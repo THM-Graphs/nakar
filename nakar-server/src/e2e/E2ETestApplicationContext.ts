@@ -1,5 +1,5 @@
 import type { E2ETestApplicationAdmin } from './E2ETestApplicationAdmin';
-import type { KeyConfig } from '../packages/encryption/KeyConfig';
+import type { KeyConfig } from 'nakar-core';
 
 export class E2ETestApplicationContext {
   public constructor(

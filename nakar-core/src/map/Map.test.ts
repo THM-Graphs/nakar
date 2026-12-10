@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { describe, it } from 'node:test';
 import { SMap } from './Map';
 
 describe('SMap', (): void => {
   describe('fromRecord', (): void => {
-    test('creates map entries from record', (): void => {
+    it('creates map entries from record', (): void => {
       // when
       const base: SMap<string, number> = SMap.fromRecord<string, number>({
         a: 1,
@@ -18,7 +18,7 @@ describe('SMap', (): void => {
   });
 
   describe('filter', (): void => {
-    test('keeps matching entries', (): void => {
+    it('keeps matching entries', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -39,7 +39,7 @@ describe('SMap', (): void => {
   });
 
   describe('map', (): void => {
-    test('transforms each entry and passes index', (): void => {
+    it('transforms each entry and passes index', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -64,7 +64,7 @@ describe('SMap', (): void => {
   });
 
   describe('reduce', (): void => {
-    test('aggregates across entries', (): void => {
+    it('aggregates across entries', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -86,7 +86,7 @@ describe('SMap', (): void => {
   });
 
   describe('toRecord', (): void => {
-    test('returns record representation', (): void => {
+    it('returns record representation', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -102,7 +102,7 @@ describe('SMap', (): void => {
   });
 
   describe('toArray', (): void => {
-    test('returns tuple entries in insertion order', (): void => {
+    it('returns tuple entries in insertion order', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -121,7 +121,7 @@ describe('SMap', (): void => {
   });
 
   describe('toValueArray', (): void => {
-    test('returns values in insertion order', (): void => {
+    it('returns values in insertion order', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -137,7 +137,7 @@ describe('SMap', (): void => {
   });
 
   describe('toKeyArray', (): void => {
-    test('returns keys in insertion order', (): void => {
+    it('returns keys in insertion order', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -153,7 +153,7 @@ describe('SMap', (): void => {
   });
 
   describe('copy', (): void => {
-    test('returns a distinct map with same entries', (): void => {
+    it('returns a distinct map with same entries', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -170,7 +170,7 @@ describe('SMap', (): void => {
   });
 
   describe('bySetting', (): void => {
-    test('returns updated copy and keeps original unchanged', (): void => {
+    it('returns updated copy and keeps original unchanged', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -185,7 +185,7 @@ describe('SMap', (): void => {
       assert.deepEqual(base.toRecord(), { x: 7, y: 8 });
     });
 
-    test('overwrites existing value', (): void => {
+    it('overwrites existing value', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['x', 7],
@@ -202,7 +202,7 @@ describe('SMap', (): void => {
   });
 
   describe('find', (): void => {
-    test('returns matching entry', (): void => {
+    it('returns matching entry', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -220,7 +220,7 @@ describe('SMap', (): void => {
       assert.deepEqual(found, ['b', 2]);
     });
 
-    test('returns null when no entry matches', (): void => {
+    it('returns null when no entry matches', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -240,7 +240,7 @@ describe('SMap', (): void => {
   });
 
   describe('asyncMap', (): void => {
-    test('resolves mapped values into new map', async (): Promise<void> => {
+    it('resolves mapped values into new map', async (): Promise<void> => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -261,7 +261,7 @@ describe('SMap', (): void => {
   });
 
   describe('asyncToArray', (): void => {
-    test('resolves mapped values into array', async (): Promise<void> => {
+    it('resolves mapped values into array', async (): Promise<void> => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],
@@ -282,7 +282,7 @@ describe('SMap', (): void => {
   });
 
   describe('byMergingAndOverwritingWith', (): void => {
-    test('overwrites duplicate keys with other map', (): void => {
+    it('overwrites duplicate keys with other map', (): void => {
       // given
       const base: SMap<string, number> = new SMap<string, number>([
         ['a', 1],

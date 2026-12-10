@@ -1,4 +1,4 @@
-import ElkConstructor from 'elkjs/lib/elk.bundled.js';
+import ElkConstructor from 'elkjs/lib/main';
 import type {
   ELK as ElkLayoutEngine,
   ElkExtendedEdge,
@@ -11,19 +11,19 @@ import type { PhysicalEdge } from '../physical-graph/PhysicalEdge';
 import type { PhysicalGraph } from '../physical-graph/PhysicalGraph';
 import type { PhysicalNode } from '../physical-graph/PhysicalNode';
 
-export type NodeMap = Record<string, PhysicalNode>;
+type NodeMap = Record<string, PhysicalNode>;
 
-export interface OrderedHierarchyGraph {
+interface OrderedHierarchyGraph {
   readonly nodeIds: string[];
   readonly edges: PhysicalEdge[];
 }
 
-export interface ElkHierarchyGraph extends ElkNode {
+interface ElkHierarchyGraph extends ElkNode {
   children: ElkNode[];
   edges: ElkExtendedEdge[];
 }
 
-export type LaidOutElkHierarchyGraph = Omit<ElkHierarchyGraph, 'children'> & {
+type LaidOutElkHierarchyGraph = Omit<ElkHierarchyGraph, 'children'> & {
   children?: ElkNode[];
 };
 

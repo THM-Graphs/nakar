@@ -18,7 +18,7 @@ import testConfig from '../../node.config.json';
 import { E2ETestApplicationContext } from './E2ETestApplicationContext';
 import { E2ETestApplicationAdmin } from './E2ETestApplicationAdmin';
 import z from 'zod';
-import type { KeyConfig } from '../packages/encryption/KeyConfig';
+import type { KeyConfig } from 'nakar-core';
 import type { FixtureContext } from './FixtureContext';
 
 export interface E2ETestCanvas {

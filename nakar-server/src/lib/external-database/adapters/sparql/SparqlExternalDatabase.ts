@@ -1,7 +1,7 @@
 import { IriValidationStrategy, validateIri } from 'validate-iri';
 import type { LiveCanvasArgument } from '../../../live-canvas/graph/LiveCanvasArgument';
 import { LiveCanvasParameterDataType } from '../../../live-canvas/graph/LiveCanvasParameterDataType';
-import { SMap } from '../../../../packages/map/Map';
+import { SMap, SSet } from 'nakar-core';
 import type { ExternalGraphDatabase } from '../../ExternalGraphDatabase';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseNode } from '../../data/ExternalGraphDatabaseNode';
@@ -11,7 +11,6 @@ import { ExternalGraphDatabaseExpandNodePreview } from '../../data/ExternalGraph
 import type { ExternalGraphDatabaseStats } from '../../data/ExternalGraphDatabaseStats';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../../../logger/createChildLogger';
-import { SSet } from '../../../../packages/set/Set';
 import { ExternalGraphDatabaseQueryLimitConfig } from '../../data/ExternalGraphDatabaseQueryLimitConfig';
 import type { ExternalGraphDatabaseStatsRelationship } from '../../data/ExternalGraphDatabaseStatsRelationship';
 import { QueryEngine } from '@comunica/query-sparql';

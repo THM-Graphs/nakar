@@ -1,5 +1,4 @@
-import { SMap } from '../../../../packages/map/Map';
-import { SSet } from '../../../../packages/set/Set';
+import { SMap, SSet } from 'nakar-core';
 import type { DatabaseService } from '../../../database/DatabaseService';
 import type { LiveCanvasArgument } from '../../../live-canvas/graph/LiveCanvasArgument';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';

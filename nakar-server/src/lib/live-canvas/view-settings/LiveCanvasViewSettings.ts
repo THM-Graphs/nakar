@@ -1,8 +1,7 @@
 import type { LiveCanvasViewSettingsDto } from '../../schema/dtos/LiveCanvasViewSettingsDto';
 import type { LiveCanvasLabelViewSettingsDto } from '../../schema/dtos/LiveCanvasLabelViewSettingsDto';
 import type { LiveCanvasEdgeViewSettingsDto } from '../../schema/dtos/LiveCanvasEdgeViewSettingsDto';
-import { Range } from '../../../packages/range/Range';
-import type { ScaleType } from '../../../packages/range/ScaleType';
+import { Range, type ScaleType } from 'nakar-core';
 import type { LiveCanvasEdgeViewSettingsState } from './LiveCanvasEdgeViewSettingsState';
 import type { LiveCanvasLabelViewSettingsState } from './LiveCanvasLabelViewSettingsState';
 import type { LiveCanvasViewSettingsColorIndex } from './LiveCanvasViewSettingsColorIndex';

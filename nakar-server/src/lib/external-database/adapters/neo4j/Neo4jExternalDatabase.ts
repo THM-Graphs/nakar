@@ -9,8 +9,7 @@ import type {
 } from 'neo4j-driver';
 import neo4j, { auth, driver as createDriver } from 'neo4j-driver';
 import type { SessionConfig } from 'neo4j-driver-core/types/driver';
-import { SSet } from '../../../../packages/set/Set';
-import { SMap } from '../../../../packages/map/Map';
+import { SSet, SMap } from 'nakar-core';
 import type { ExternalGraphDatabase } from '../../ExternalGraphDatabase';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseQueryResult } from '../../data/ExternalGraphDatabaseQueryResult';

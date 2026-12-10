@@ -19,7 +19,7 @@ import type { PostSearchRequestBodyDto } from './dto/PostSearchRequestBodyDto';
 import type { PostSearchResponseBodyDto } from './dto/PostSearchResponseBodyDto';
 import type { ExpandNodePreviewResponseBodyDto } from './dto/ExpandNodePreviewResponseBodyDto';
 import type { LoadNodeRequestBodyDto } from '../canvas-action/dto/LoadNodeRequestBodyDto';
-import { IdHash } from '../../../../packages/hash/IdHash';
+import { IdHash } from 'nakar-core';
 
 const statsSchema: z.ZodType<GetDatabaseStatsResponseBodyDto> = z.strictObject({
   relTypeCount: z.number().nullable(),

@@ -29,7 +29,7 @@ import type { ExternalGraphDatabaseSearchCapabilities } from '../../../external-
 import type { ExternalGraphDatabaseNode } from '../../../external-database/data/ExternalGraphDatabaseNode';
 import type { ExternalGraphDatabaseExpandNodePreview } from '../../../external-database/data/ExternalGraphDatabaseExpandNodePreview';
 import type { ExternalGraphDatabaseExpandNodePreviewEntry } from '../../../external-database/data/ExternalGraphDatabaseExpandNodePreviewEntry';
-import { SSet } from '../../../../packages/set/Set';
+import { SSet } from 'nakar-core';
 import { SearchCapabilitiesEntryDto } from './dto/SearchCapabilitiesEntryDto';
 import { DatabaseBelongsToCanvas } from '../../guards/DatabaseBelongsToCanvas';
 import { ExpandNodePreviewRequestQueryDto } from './dto/ExpandNodePreviewRequestQueryDto';

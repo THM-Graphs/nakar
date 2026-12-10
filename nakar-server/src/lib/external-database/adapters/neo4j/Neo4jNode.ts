@@ -1,5 +1,5 @@
 import type { Node } from 'neo4j-driver';
-import { SSet } from '../../../../packages/set/Set';
+import { SSet } from 'nakar-core';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 
 export class Neo4jNode {

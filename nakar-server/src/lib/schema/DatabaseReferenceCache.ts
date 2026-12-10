@@ -1,4 +1,4 @@
-import { SMap } from '../../packages/map/Map';
+import { SMap } from 'nakar-core';
 import type { DatabaseService } from '../database/DatabaseService';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';

@@ -1,6 +1,5 @@
 import z from 'zod';
-import { SSet } from '../../packages/set/Set';
-import { SMap } from '../../packages/map/Map';
+import { SSet, SMap } from 'nakar-core';
 import { IndexedNoteCollection } from './IndexedNoteCollection';
 import { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';

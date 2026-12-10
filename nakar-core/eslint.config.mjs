@@ -123,7 +123,7 @@ export default defineConfig([
             {
               from: 'package',
               package: 'node:test',
-              name: ['describe', 'test'],
+              name: ['describe', 'it'],
             },
           ],
         },

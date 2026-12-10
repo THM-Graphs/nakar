@@ -1,11 +1,10 @@
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
 import { z } from 'zod';
-import { SSet } from '../../../packages/set/Set';
+import { SSet, Range } from 'nakar-core';
 import type { GraphEdge } from './GraphEdge';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';
-import { Range } from '../../../packages/range/Range';
 import type { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
 import type { LiveCanvasLabelViewSettingsState } from '../view-settings/LiveCanvasLabelViewSettingsState';
 import type { ElementColor } from './color/ElementColor';

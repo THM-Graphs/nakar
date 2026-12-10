@@ -4,7 +4,7 @@ import type { CanvasDeletedEvent } from '../database-events/CanvasDeletedEvent';
 import { Observable, Subject } from 'rxjs';
 import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
 import { LiveCanvasUndoableData } from './data/LiveCanvasUndoableData';
-import { SMap } from '../../packages/map/Map';
+import { SMap } from 'nakar-core';
 import { CanvasEvent } from './events/CanvasEvent';
 import { CanvasEventEventKick } from './events/CanvasEventEventKick';
 import { LiveCanvas } from './LiveCanvas';
