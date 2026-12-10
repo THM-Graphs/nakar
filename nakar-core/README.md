@@ -21,6 +21,7 @@ npm run format
 - Keep each declaration in its own file.
 - Use named exports.
 - Define plain data structures with Zod schemas.
+- Do not use deconstructors.
 - Document the public API with TypeDoc-compatible comments.
 - Group related files in directories by domain.
 - The host application supplies and configures delegates. It can use the
@@ -33,3 +34,4 @@ npm run format
 - Inside that block, add a `describe` block for each public API endpoint, such as a method, getter, or constructor.
 - Add one `it()` test for each code path.
 - Use `// given`, `// when`, `// then`.
+- Omit `// when`, if you test a funktion/method call for (non-)throwing
