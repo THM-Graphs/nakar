@@ -1,3 +1,4 @@
+import { ViewSettingsHelper } from '../live-canvas/view-settings/ViewSettingsHelper';
 import { LiveCanvasUndoableData } from '../live-canvas/data/LiveCanvasUndoableData';
 import { GraphNode } from '../live-canvas/graph/GraphNode';
 import { GraphEdge } from '../live-canvas/graph/GraphEdge';
@@ -11,7 +12,7 @@ import type { Modules } from '@strapi/strapi';
 import { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';
 import { Profiler } from 'winston';
-import { LiveCanvasViewSettings } from '../live-canvas/view-settings/LiveCanvasViewSettings';
+import type { ViewSettings } from 'nakar-core/view-settings';
 import { match, P } from 'ts-pattern';
 import { Injectable } from '@nestjs/common';
 import { StartPageProjectDto } from '../http/routes/start/dto/StartPageProjectDto';
@@ -62,8 +63,8 @@ import { NodeParameterizedScenarioGroupDto } from './dtos/NodeParameterizedScena
 import { NodeParameterizedScenarioDto } from './dtos/NodeParameterizedScenarioDto';
 import { LiveCanvasScenario } from '../live-canvas/data/LiveCanvasScenario';
 import { LiveCanvasScenarioGroup } from '../live-canvas/data/LiveCanvasScenarioGroup';
-import { LiveCanvasEdgeViewSettingsState } from '../live-canvas/view-settings/LiveCanvasEdgeViewSettingsState';
-import { LiveCanvasLabelViewSettingsState } from '../live-canvas/view-settings/LiveCanvasLabelViewSettingsState';
+import { EdgeViewSettings } from 'nakar-core/view-settings';
+import { LabelViewSettings } from 'nakar-core/view-settings';
 import { DatabaseConnectionDatabaseType } from '../http/routes/database-connection/dto/DatabaseConnectionDatabaseType';
 
 @Injectable()
@@ -400,7 +401,8 @@ export class SchemaFactoryService {
       table: this.createSchemaTable(graph.tableData),
       elements: this.createSchemaGraphElements(liveCanvas),
       metaData: this.createSchemaGraphMetaData(liveCanvas),
-      viewSettings: liveCanvas.data.viewSettings.toSchema(
+      viewSettings: ViewSettingsHelper.toSchema(
+        liveCanvas.data.viewSettings,
         liveCanvas.labels,
         liveCanvas.edgeTypes,
       ),
@@ -865,13 +867,14 @@ export class SchemaFactoryService {
   private _createSchemaEdge(
     edge: GraphEdge,
     graph: LiveCanvasUndoableData,
-    viewSettings: LiveCanvasViewSettings,
+    viewSettings: ViewSettings,
     edgeWidthRange: Range,
   ): EdgeDto {
     const sourceNode: GraphNode | null = graph.nodes.get(edge.startNodeId);
     const targetNode: GraphNode | null = graph.nodes.get(edge.endNodeId);
-    const edgeViewSettings: LiveCanvasEdgeViewSettingsState =
-      viewSettings.getEdgeSettings(edge.type);
+    const edgeViewSettings: EdgeViewSettings = viewSettings.getEdgeSettings(
+      edge.type,
+    );
 
     return {
       id: edge.id,
@@ -956,7 +959,7 @@ export class SchemaFactoryService {
   private _createLabelIndex(liveCanvas: LiveCanvas): SMap<string, LabelDto> {
     const labels: SMap<string, LabelDto> = new SMap<string, LabelDto>();
     for (const label of liveCanvas.getGraph().nodes.labelIndex.labels) {
-      const labelViewSettings: LiveCanvasLabelViewSettingsState =
+      const labelViewSettings: LabelViewSettings =
         liveCanvas.data.viewSettings.getLabelSettings(label);
       labels.set(label, {
         label: label,
@@ -979,7 +982,7 @@ export class SchemaFactoryService {
   }
 
   private _createColorPresetIndex(
-    colorIndex: LiveCanvasLabelViewSettingsState['colorIndex'],
+    colorIndex: LabelViewSettings['colorIndex'],
   ): ColorPresetIndexDto {
     return match(colorIndex)
       .with(1, (): ColorPresetIndexDto => ColorPresetIndexDto._1)

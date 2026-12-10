@@ -6,8 +6,8 @@ import { Range } from 'nakar-core/range';
 import type { GraphEdge } from './GraphEdge';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';
-import type { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
-import type { LiveCanvasLabelViewSettingsState } from '../view-settings/LiveCanvasLabelViewSettingsState';
+import type { ViewSettings } from 'nakar-core/view-settings';
+import type { LabelViewSettings } from 'nakar-core/view-settings';
 import type { ElementColor } from './color/ElementColor';
 import type { LiveCanvasNote } from '../data/LiveCanvasNote';
 import { LiveCanvasScenarioGroup } from '../data/LiveCanvasScenarioGroup';
@@ -159,13 +159,13 @@ export class GraphNode {
     });
   }
 
-  public getTitle(viewSettings: LiveCanvasViewSettings): string {
+  public getTitle(viewSettings: ViewSettings): string {
     if (this.isCluster) {
       return `${this.labels.join(', ')} Cluster`;
     }
 
     for (const label of this.labels) {
-      const labelViewSettings: LiveCanvasLabelViewSettingsState =
+      const labelViewSettings: LabelViewSettings =
         viewSettings.getLabelSettings(label);
       if (labelViewSettings.customTitleProperty) {
         const titleProperty: string = labelViewSettings.titleProperty;
@@ -203,13 +203,13 @@ export class GraphNode {
   }
 
   public getRadius(
-    viewSettings: LiveCanvasViewSettings,
+    viewSettings: ViewSettings,
     degreeRange: Range,
     graph: LiveCanvasUndoableData,
   ): number {
     let radius: number = GraphNode.defaultRadius;
     for (const label of this.labels) {
-      const labelViewSettings: LiveCanvasLabelViewSettingsState =
+      const labelViewSettings: LabelViewSettings =
         viewSettings.getLabelSettings(label);
       if (labelViewSettings.customRadius) {
         radius = labelViewSettings.radius;

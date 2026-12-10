@@ -1,6 +1,6 @@
 import { LiveCanvasUndoableData } from './LiveCanvasUndoableData';
 import { UndoWrapper } from 'nakar-core/undo';
-import { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
+import { ViewSettings } from 'nakar-core/view-settings';
 import type { LiveCanvasUser } from './LiveCanvasUser';
 import z from 'zod';
 
@@ -8,11 +8,11 @@ export class LiveCanvasData {
   // eslint-disable-next-line @typescript-eslint/typedef
   public static readonly schema = z.object({
     undoableData: LiveCanvasUndoableData.schema,
-    viewSettings: LiveCanvasViewSettings.schema,
+    viewSettings: ViewSettings.schema,
   });
 
   private readonly _undoableData: UndoWrapper<LiveCanvasUndoableData>;
-  private _viewSettings: LiveCanvasViewSettings;
+  private _viewSettings: ViewSettings;
   private readonly _users: LiveCanvasUser[];
 
   public constructor() {
@@ -23,7 +23,7 @@ export class LiveCanvasData {
       },
       { maximumStackSize: 10 },
     );
-    this._viewSettings = LiveCanvasViewSettings.defaultViewSettings();
+    this._viewSettings = ViewSettings.default();
     this._users = [];
   }
 
@@ -31,7 +31,7 @@ export class LiveCanvasData {
     return this._undoableData;
   }
 
-  public get viewSettings(): LiveCanvasViewSettings {
+  public get viewSettings(): ViewSettings {
     return this._viewSettings;
   }
 
@@ -39,7 +39,7 @@ export class LiveCanvasData {
     return this._users;
   }
 
-  public set viewSettings(newValue: LiveCanvasViewSettings) {
+  public set viewSettings(newValue: ViewSettings) {
     this._viewSettings = newValue;
   }
 
@@ -47,7 +47,7 @@ export class LiveCanvasData {
     this.undoableData.reset(
       LiveCanvasUndoableData.fromPlain(data.undoableData),
     );
-    this.viewSettings = LiveCanvasViewSettings.fromPlain(data.viewSettings);
+    this.viewSettings = ViewSettings.fromPlain(data.viewSettings);
   }
 
   public toPlain(): z.infer<typeof LiveCanvasData.schema> {

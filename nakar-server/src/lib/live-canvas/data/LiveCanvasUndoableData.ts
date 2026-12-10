@@ -16,7 +16,7 @@ import { EdgeIndex } from '../graph/EdgeIndex';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../../logger/createChildLogger';
 import type { Profiler } from 'winston';
-import type { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
+import type { ViewSettings } from 'nakar-core/view-settings';
 import { LiveCanvasParameter } from '../graph/LiveCanvasParameter';
 import { LiveCanvasNote } from './LiveCanvasNote';
 import type { Modules } from '@strapi/strapi';
@@ -192,7 +192,7 @@ export class LiveCanvasUndoableData {
     return edgesRemoved;
   }
 
-  public toPhysicalGraph(viewSettings: LiveCanvasViewSettings): PhysicalGraph {
+  public toPhysicalGraph(viewSettings: ViewSettings): PhysicalGraph {
     const task: Profiler = this._logger.startTimer();
 
     const nodes: Record<string, PhysicalNode> = {};

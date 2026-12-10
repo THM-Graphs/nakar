@@ -5,8 +5,8 @@ import { SMap } from 'nakar-core/map';
 import { Range } from 'nakar-core/range';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';
-import type { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
-import type { LiveCanvasEdgeViewSettingsState } from '../view-settings/LiveCanvasEdgeViewSettingsState';
+import type { ViewSettings } from 'nakar-core/view-settings';
+import type { EdgeViewSettings } from 'nakar-core/view-settings';
 
 export class GraphEdge {
   public static readonly defaultWidth: number = 2;
@@ -107,12 +107,10 @@ export class GraphEdge {
     });
   }
 
-  public getWidth(
-    edgeWidthRange: Range,
-    viewSettings: LiveCanvasViewSettings,
-  ): number {
-    const edgeViewSettings: LiveCanvasEdgeViewSettingsState =
-      viewSettings.getEdgeSettings(this.type);
+  public getWidth(edgeWidthRange: Range, viewSettings: ViewSettings): number {
+    const edgeViewSettings: EdgeViewSettings = viewSettings.getEdgeSettings(
+      this.type,
+    );
     const baseWidth: number = edgeViewSettings.customWidth
       ? edgeViewSettings.width
       : GraphEdge.defaultWidth;

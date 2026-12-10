@@ -1,27 +1,39 @@
+import z from 'zod';
 import { ViewSettingsError } from './ViewSettingsError';
+import type { ColorIndex } from './ColorIndex';
+import type { EdgeViewSettingsPlain } from './EdgeViewSettingsPlain';
 
 /** Visualization settings for a single edge type. */
 export class EdgeViewSettings {
+  /** Schema for persisted view settings. */
+  // eslint-disable-next-line @typescript-eslint/typedef
+  public static readonly schema = z.object({
+    width: z.number().optional(),
+    customWidth: z.boolean().optional(),
+    colorIndex: z.literal([0, 1, 2, 3, 4, 5]).optional(),
+    customColor: z.boolean().optional(),
+  });
+
   private _width: number;
   private _customWidth: boolean;
-  private _colorIndex: number;
+  private _colorIndex: ColorIndex;
   private _customColor: boolean;
 
   /**
-   * Creates settings with the supplied values or their defaults.
+   * Creates settings with the supplied values.
    *
    * @throws {ViewSettingsError} If a supplied value is invalid.
    */
-  public constructor(
-    width: number = 2,
-    customWidth: boolean = false,
-    colorIndex: number = 0,
-    customColor: boolean = false,
-  ) {
-    this._width = width;
-    this._customWidth = customWidth;
-    this._colorIndex = colorIndex;
-    this._customColor = customColor;
+  public constructor(data: {
+    width: number;
+    customWidth: boolean;
+    colorIndex: ColorIndex;
+    customColor: boolean;
+  }) {
+    this._width = data.width;
+    this._customWidth = data.customWidth;
+    this._colorIndex = data.colorIndex;
+    this._customColor = data.customColor;
     this.validate();
   }
 
@@ -36,7 +48,7 @@ export class EdgeViewSettings {
   }
 
   /** Stored color preset index. */
-  public get colorIndex(): number {
+  public get colorIndex(): ColorIndex {
     return this._colorIndex;
   }
 
@@ -70,8 +82,8 @@ export class EdgeViewSettings {
   }
 
   /** @throws {ViewSettingsError} If the supplied value is invalid. */
-  public set colorIndex(value: number) {
-    const previous: number = this._colorIndex;
+  public set colorIndex(value: ColorIndex) {
+    const previous: ColorIndex = this._colorIndex;
     this._colorIndex = value;
     try {
       this.validate();
@@ -93,6 +105,37 @@ export class EdgeViewSettings {
     }
   }
 
+  /** Creates settings with the default edge width and automatic styling. */
+  public static default(): EdgeViewSettings {
+    return new EdgeViewSettings({
+      width: 2,
+      customWidth: false,
+      colorIndex: 0,
+      customColor: false,
+    });
+  }
+
+  /** Restores persisted settings and fills missing values with defaults. */
+  public static fromPlain(data: EdgeViewSettingsPlain): EdgeViewSettings {
+    const defaults: EdgeViewSettings = EdgeViewSettings.default();
+    return new EdgeViewSettings({
+      width: data.width ?? defaults.width,
+      customWidth: data.customWidth ?? defaults.customWidth,
+      colorIndex: data.colorIndex ?? defaults.colorIndex,
+      customColor: data.customColor ?? defaults.customColor,
+    });
+  }
+
+  /** Serializes settings to the persisted representation. */
+  public toPlain(): EdgeViewSettingsPlain {
+    return {
+      width: this.width,
+      customWidth: this.customWidth,
+      colorIndex: this.colorIndex,
+      customColor: this.customColor,
+    };
+  }
+
   /**
    * Checks that all stored settings are valid.
    *
@@ -104,24 +147,15 @@ export class EdgeViewSettings {
         'Edge width must be a positive finite number.',
       );
     }
-    if (
-      !Number.isInteger(this._colorIndex) ||
-      this._colorIndex < 0 ||
-      this._colorIndex > 5
-    ) {
-      throw new ViewSettingsError(
-        'Color index must be an integer between 0 and 5.',
-      );
-    }
   }
 
   /** Returns an independent copy of these settings. */
   public copy(): EdgeViewSettings {
-    return new EdgeViewSettings(
-      this.width,
-      this.customWidth,
-      this.colorIndex,
-      this.customColor,
-    );
+    return new EdgeViewSettings({
+      width: this.width,
+      customWidth: this.customWidth,
+      colorIndex: this.colorIndex,
+      customColor: this.customColor,
+    });
   }
 }

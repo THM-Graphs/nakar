@@ -1,15 +1,97 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EdgeViewSettings, ViewSettingsError } from './index';
+import {
+  EdgeViewSettings,
+  type EdgeViewSettingsPlain,
+  ViewSettingsError,
+} from './index';
 
 describe('EdgeViewSettings', (): void => {
+  describe('fromPlain', (): void => {
+    it('fills missing values with defaults', (): void => {
+      // given
+      const plain: EdgeViewSettingsPlain = {};
+
+      // when
+      const actual: EdgeViewSettings = EdgeViewSettings.fromPlain(plain);
+
+      // then
+      assert.deepEqual(actual.toPlain(), EdgeViewSettings.default().toPlain());
+    });
+
+    it('restores persisted values including the numeric color index', (): void => {
+      // given
+      const plain: EdgeViewSettingsPlain = {
+        width: 7,
+        customWidth: true,
+        colorIndex: 4,
+        customColor: true,
+      };
+
+      // when
+      const actual: EdgeViewSettings = EdgeViewSettings.fromPlain(plain);
+
+      // then
+      assert.equal(actual.width, 7);
+      assert.equal(actual.colorIndex, 4);
+      assert.equal(actual.customWidth, true);
+      assert.equal(actual.customColor, true);
+    });
+  });
+
+  describe('toPlain', (): void => {
+    it('serializes every value including the numeric color index', (): void => {
+      // given
+      const settings: EdgeViewSettings = new EdgeViewSettings({
+        width: 7,
+        customWidth: true,
+        colorIndex: 4,
+        customColor: true,
+      });
+
+      // when
+      const actual: EdgeViewSettingsPlain = settings.toPlain();
+
+      // then
+      assert.deepEqual(actual, {
+        width: 7,
+        customWidth: true,
+        colorIndex: 4,
+        customColor: true,
+      });
+    });
+  });
+
+  describe('default', (): void => {
+    it('creates settings with the default values', (): void => {
+      // given
+      const previous: EdgeViewSettings = EdgeViewSettings.default();
+
+      // when
+      const actual: EdgeViewSettings = EdgeViewSettings.default();
+
+      // then
+      assert.notEqual(actual, previous);
+      assert.equal(actual.width, 2);
+      assert.equal(actual.customWidth, false);
+      assert.equal(actual.colorIndex, 0);
+      assert.equal(actual.customColor, false);
+    });
+  });
+
   describe('constructor', (): void => {
     it('rejects an invalid width', (): void => {
       // given
       const invalid: number = 0;
 
       // when
-      const create = (): EdgeViewSettings => new EdgeViewSettings(invalid);
+      const create = (): EdgeViewSettings =>
+        new EdgeViewSettings({
+          width: invalid,
+          customWidth: false,
+          colorIndex: 0,
+          customColor: false,
+        });
 
       // then
       assert.throws(create, ViewSettingsError);
@@ -19,7 +101,7 @@ describe('EdgeViewSettings', (): void => {
   describe('width', (): void => {
     it('preserves the previous value when validation fails', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
+      const settings: EdgeViewSettings = EdgeViewSettings.default();
 
       // then
       assert.throws((): void => {
@@ -30,7 +112,7 @@ describe('EdgeViewSettings', (): void => {
 
     it('rejects a nonfinite width', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
+      const settings: EdgeViewSettings = EdgeViewSettings.default();
 
       // then
       assert.throws((): void => {
@@ -43,7 +125,7 @@ describe('EdgeViewSettings', (): void => {
   describe('customWidth', (): void => {
     it('stores the supplied value', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
+      const settings: EdgeViewSettings = EdgeViewSettings.default();
 
       // when
       settings.customWidth = true;
@@ -56,7 +138,7 @@ describe('EdgeViewSettings', (): void => {
   describe('customColor', (): void => {
     it('stores the supplied value', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
+      const settings: EdgeViewSettings = EdgeViewSettings.default();
 
       // when
       settings.customColor = true;
@@ -69,7 +151,7 @@ describe('EdgeViewSettings', (): void => {
   describe('colorIndex', (): void => {
     it('stores the supplied value', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
+      const settings: EdgeViewSettings = EdgeViewSettings.default();
 
       // when
       settings.colorIndex = 5;
@@ -77,46 +159,17 @@ describe('EdgeViewSettings', (): void => {
       // then
       assert.equal(settings.colorIndex, 5);
     });
-
-    it('rejects fractional colors and preserves the previous color', (): void => {
-      // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
-      settings.colorIndex = 3;
-
-      // then
-      assert.throws((): void => {
-        settings.colorIndex = 1.5;
-      }, ViewSettingsError);
-      assert.equal(settings.colorIndex, 3);
-    });
-
-    it('rejects a negative color index', (): void => {
-      // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
-
-      // then
-      assert.throws((): void => {
-        settings.colorIndex = -1;
-      }, ViewSettingsError);
-      assert.equal(settings.colorIndex, 0);
-    });
-
-    it('rejects a color index above five', (): void => {
-      // given
-      const settings: EdgeViewSettings = new EdgeViewSettings();
-
-      // then
-      assert.throws((): void => {
-        settings.colorIndex = 6;
-      }, ViewSettingsError);
-      assert.equal(settings.colorIndex, 0);
-    });
   });
 
   describe('validate', (): void => {
     it('accepts positive dimensions and the lowest color index', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings(0.5);
+      const settings: EdgeViewSettings = new EdgeViewSettings({
+        width: 0.5,
+        customWidth: false,
+        colorIndex: 0,
+        customColor: false,
+      });
 
       // then
       assert.doesNotThrow((): void => {
@@ -128,7 +181,12 @@ describe('EdgeViewSettings', (): void => {
   describe('copy', (): void => {
     it('returns an independent copy of the configured values', (): void => {
       // given
-      const settings: EdgeViewSettings = new EdgeViewSettings(3, true, 4, true);
+      const settings: EdgeViewSettings = new EdgeViewSettings({
+        width: 3,
+        customWidth: true,
+        colorIndex: 4,
+        customColor: true,
+      });
 
       // when
       const copy: EdgeViewSettings = settings.copy();

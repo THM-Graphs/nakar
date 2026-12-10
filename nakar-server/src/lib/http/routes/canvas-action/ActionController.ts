@@ -1,3 +1,4 @@
+import { ViewSettingsHelper } from '../../../live-canvas/view-settings/ViewSettingsHelper';
 import {
   Body,
   Controller,
@@ -25,7 +26,7 @@ import { LoadNodeRequestBodyDto } from './dto/LoadNodeRequestBodyDto';
 import { FlipCanvasRequestBodyDto } from './dto/FlipCanvasRequestBodyDto';
 import { ExpandRelationshipClusterRequestBodyDto } from './dto/ExpandRelationshipClusterRequestBodyDto';
 import { LiveCanvasViewSettingsDto } from '../../../schema/dtos/LiveCanvasViewSettingsDto';
-import { LiveCanvasViewSettings } from '../../../live-canvas/view-settings/LiveCanvasViewSettings';
+import type { ViewSettings } from 'nakar-core/view-settings';
 import { LiveCanvasService } from '../../../live-canvas/LiveCanvasService';
 import { UserIsLoggedIn } from '../../guards/UserIsLoggedIn';
 import { LiveCanvas } from '../../../live-canvas/LiveCanvas';
@@ -351,8 +352,11 @@ export class ActionController {
     @Body() body: LiveCanvasViewSettingsDto,
   ): void {
     const canvas: LiveCanvas = this._canvasService.getCanvasWithId(canvasId);
-    const viewSettings: LiveCanvasViewSettings =
-      LiveCanvasViewSettings.fromSchema(body, canvas.labels, canvas.edgeTypes);
+    const viewSettings: ViewSettings = ViewSettingsHelper.fromSchema(
+      body,
+      canvas.labels,
+      canvas.edgeTypes,
+    );
     canvas.setViewSettings(viewSettings);
   }
 

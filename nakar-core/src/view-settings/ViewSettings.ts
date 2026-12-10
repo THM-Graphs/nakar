@@ -1,12 +1,28 @@
+import z from 'zod';
 import { SMap } from '../map/Map';
 import { Range } from '../range/Range';
 import type { ScaleType } from '../range/ScaleType';
+import type { ColorIndex } from './ColorIndex';
 import { EdgeViewSettings } from './EdgeViewSettings';
+import type { EdgeViewSettingsPlain } from './EdgeViewSettingsPlain';
 import { LabelViewSettings } from './LabelViewSettings';
+import type { LabelViewSettingsPlain } from './LabelViewSettingsPlain';
 import { ViewSettingsError } from './ViewSettingsError';
+import type { ViewSettingsPlain } from './ViewSettingsPlain';
 
 /** Visualization settings and per-label and per-edge overrides for a canvas. */
 export class ViewSettings {
+  /** Schema for persisted view settings. */
+  // eslint-disable-next-line @typescript-eslint/typedef
+  public static readonly schema = z.object({
+    compressRelationshipsWidthFactor: z.number().optional(),
+    growNodesBasedOnDegree: z.boolean().optional(),
+    growNodesBasedOnDegreeFactor: z.number().optional(),
+    scaleType: z.enum(['linear', 'log2', 'logn', 'log10']).optional(),
+    labelSettings: z.record(z.string(), LabelViewSettings.schema).optional(),
+    edgeSettings: z.record(z.string(), EdgeViewSettings.schema).optional(),
+  });
+
   private _compressRelationshipsWidthFactor: number;
   private _growNodesBasedOnDegree: boolean;
   private _growNodesBasedOnDegreeFactor: number;
@@ -15,33 +31,28 @@ export class ViewSettings {
   private _edgeSettings: SMap<string, EdgeViewSettings>;
 
   /**
-   * Creates canvas settings with the supplied values or their defaults.
+   * Creates canvas settings with the supplied values.
    *
    * @throws {ViewSettingsError} If a supplied value or entry is invalid.
    */
-  public constructor(
-    compressRelationshipsWidthFactor: number = 10,
-    growNodesBasedOnDegree: boolean = false,
-    growNodesBasedOnDegreeFactor: number = 2,
-    scaleType: ScaleType = 'linear',
-    labelSettings: SMap<string, LabelViewSettings> = new SMap<
-      string,
-      LabelViewSettings
-    >(),
-    edgeSettings: SMap<string, EdgeViewSettings> = new SMap<
-      string,
-      EdgeViewSettings
-    >(),
-  ) {
-    this._compressRelationshipsWidthFactor = compressRelationshipsWidthFactor;
-    this._growNodesBasedOnDegree = growNodesBasedOnDegree;
-    this._growNodesBasedOnDegreeFactor = growNodesBasedOnDegreeFactor;
-    this._scaleType = scaleType;
-    this._labelSettings = labelSettings;
-    this._edgeSettings = edgeSettings;
+  public constructor(data: {
+    compressRelationshipsWidthFactor: number;
+    growNodesBasedOnDegree: boolean;
+    growNodesBasedOnDegreeFactor: number;
+    scaleType: ScaleType;
+    labelSettings: SMap<string, LabelViewSettings>;
+    edgeSettings: SMap<string, EdgeViewSettings>;
+  }) {
+    this._compressRelationshipsWidthFactor =
+      data.compressRelationshipsWidthFactor;
+    this._growNodesBasedOnDegree = data.growNodesBasedOnDegree;
+    this._growNodesBasedOnDegreeFactor = data.growNodesBasedOnDegreeFactor;
+    this._scaleType = data.scaleType;
+    this._labelSettings = data.labelSettings;
+    this._edgeSettings = data.edgeSettings;
     this.validate();
-    this._labelSettings = labelSettings.copy();
-    this._edgeSettings = edgeSettings.copy();
+    this._labelSettings = data.labelSettings.copy();
+    this._edgeSettings = data.edgeSettings.copy();
   }
 
   /** Factor used to scale compressed relationship widths. */
@@ -149,8 +160,61 @@ export class ViewSettings {
   }
 
   /** Creates an empty canvas settings instance with the default global values. */
-  public static defaultViewSettings(): ViewSettings {
-    return new ViewSettings();
+  public static default(): ViewSettings {
+    return new ViewSettings({
+      compressRelationshipsWidthFactor: 10,
+      growNodesBasedOnDegree: false,
+      growNodesBasedOnDegreeFactor: 2,
+      scaleType: 'linear',
+      labelSettings: new SMap<string, LabelViewSettings>(),
+      edgeSettings: new SMap<string, EdgeViewSettings>(),
+    });
+  }
+
+  /** Restores persisted canvas settings and fills missing values with defaults. */
+  public static fromPlain(data: ViewSettingsPlain): ViewSettings {
+    const defaults: ViewSettings = ViewSettings.default();
+    return new ViewSettings({
+      compressRelationshipsWidthFactor:
+        data.compressRelationshipsWidthFactor ??
+        defaults.compressRelationshipsWidthFactor,
+      growNodesBasedOnDegree:
+        data.growNodesBasedOnDegree ?? defaults.growNodesBasedOnDegree,
+      growNodesBasedOnDegreeFactor:
+        data.growNodesBasedOnDegreeFactor ??
+        defaults.growNodesBasedOnDegreeFactor,
+      scaleType: data.scaleType ?? defaults.scaleType,
+      labelSettings: new SMap<string, LabelViewSettingsPlain>(
+        Object.entries(data.labelSettings ?? {}),
+      ).map((entry: LabelViewSettingsPlain): LabelViewSettings =>
+        LabelViewSettings.fromPlain(entry),
+      ),
+      edgeSettings: new SMap<string, EdgeViewSettingsPlain>(
+        Object.entries(data.edgeSettings ?? {}),
+      ).map((entry: EdgeViewSettingsPlain): EdgeViewSettings =>
+        EdgeViewSettings.fromPlain(entry),
+      ),
+    });
+  }
+
+  /** Serializes canvas settings to the persisted record representation. */
+  public toPlain(): ViewSettingsPlain {
+    return {
+      compressRelationshipsWidthFactor: this.compressRelationshipsWidthFactor,
+      growNodesBasedOnDegree: this.growNodesBasedOnDegree,
+      growNodesBasedOnDegreeFactor: this.growNodesBasedOnDegreeFactor,
+      scaleType: this.scaleType,
+      labelSettings: this._labelSettings
+        .map((entry: LabelViewSettings): LabelViewSettingsPlain =>
+          entry.toPlain(),
+        )
+        .toRecord(),
+      edgeSettings: this._edgeSettings
+        .map((entry: EdgeViewSettings): EdgeViewSettingsPlain =>
+          entry.toPlain(),
+        )
+        .toRecord(),
+    };
   }
 
   /** Returns the edge settings, storing defaults when the key is new. */
@@ -161,7 +225,7 @@ export class ViewSettings {
       return existing;
     }
 
-    const settings: EdgeViewSettings = new EdgeViewSettings();
+    const settings: EdgeViewSettings = EdgeViewSettings.default();
     this.edgeSettings = this._edgeSettings.bySetting(edgeType, settings);
     return settings;
   }
@@ -179,12 +243,15 @@ export class ViewSettings {
       colorCounts[settings.colorIndex] += 1;
     }
 
-    const colorIndex: number = colorCounts.indexOf(Math.min(...colorCounts));
-    const settings: LabelViewSettings = new LabelViewSettings(
-      40,
-      false,
-      colorIndex,
-    );
+    const colorIndexes: ColorIndex[] = [0, 1, 2, 3, 4, 5];
+    let colorIndex: ColorIndex = 0;
+    for (const candidate of colorIndexes) {
+      if (colorCounts[candidate] < colorCounts[colorIndex]) {
+        colorIndex = candidate;
+      }
+    }
+    const settings: LabelViewSettings = LabelViewSettings.default();
+    settings.colorIndex = colorIndex;
     this.labelSettings = this._labelSettings.bySetting(label, settings);
     return settings;
   }
@@ -195,20 +262,20 @@ export class ViewSettings {
    * Global values come from the supplied settings, except for the current scale type.
    */
   public mergedWith(other: ViewSettings): ViewSettings {
-    return new ViewSettings(
-      other.compressRelationshipsWidthFactor,
-      other.growNodesBasedOnDegree,
-      other.growNodesBasedOnDegreeFactor,
-      this.scaleType,
-      this._labelSettings
+    return new ViewSettings({
+      compressRelationshipsWidthFactor: other.compressRelationshipsWidthFactor,
+      growNodesBasedOnDegree: other.growNodesBasedOnDegree,
+      growNodesBasedOnDegreeFactor: other.growNodesBasedOnDegreeFactor,
+      scaleType: this.scaleType,
+      labelSettings: this._labelSettings
         .byMergingAndOverwritingWith(other._labelSettings)
         .map((settings: LabelViewSettings): LabelViewSettings =>
           settings.copy(),
         ),
-      this._edgeSettings
+      edgeSettings: this._edgeSettings
         .byMergingAndOverwritingWith(other._edgeSettings)
         .map((settings: EdgeViewSettings): EdgeViewSettings => settings.copy()),
-    );
+    });
   }
 
   /**

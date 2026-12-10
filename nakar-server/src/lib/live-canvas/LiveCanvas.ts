@@ -38,7 +38,12 @@ import type { ExternalGraphDatabaseService } from '../external-database/External
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';
 import type { Profiler } from 'winston';
-import { LiveCanvasViewSettings } from './view-settings/LiveCanvasViewSettings';
+import {
+  ViewSettings,
+  type ColorIndex,
+  type EdgeViewSettings,
+  type LabelViewSettings,
+} from 'nakar-core/view-settings';
 import { LiveCanvasChangeRecorder } from './data/LiveCanvasChangeRecorder';
 import { LiveCanvasData } from './data/LiveCanvasData';
 import type { NodePosition } from './graph/NodePosition';
@@ -62,8 +67,6 @@ import type { SchemaFactoryService } from '../schema/SchemaFactoryService';
 import { LiveCanvasScenario } from './data/LiveCanvasScenario';
 import type { MonitoringService } from '../monitoring/MonitoringService';
 import type { LayoutSpecificationHierarchyDto } from '../http/routes/canvas-action/dto/LayoutSpecificationHierarchyDto';
-import type { LiveCanvasViewSettingsColorIndex } from './view-settings/LiveCanvasViewSettingsColorIndex';
-import { LiveCanvasViewSettingsDefaultValues } from './view-settings/LiveCanvasViewSettingsDefaultValues';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { CanvasDto } from '../schema/dtos/CanvasDto';
 import { databaseBelongsToCanvas } from '../policies/databaseBelongsToCanvas';
@@ -634,8 +637,7 @@ export class LiveCanvas {
                 this._compressRelationships(changeRecorder);
               })
               .with({ type: 'resetVisualization' }, (): void => {
-                this.data.viewSettings =
-                  LiveCanvasViewSettings.defaultViewSettings();
+                this.data.viewSettings = ViewSettings.default();
                 changeRecorder.didChangeViewSettings();
               })
               .with(
@@ -643,11 +645,10 @@ export class LiveCanvas {
                 (
                   data: Modules.Documents.Result<'api::post-scenario-action.post-scenario-action'>,
                 ): void => {
-                  this.data.viewSettings.setGrowNodesBasedOnDegreeFactor(
+                  this.data.viewSettings.growNodesBasedOnDegreeFactor =
                     data.factor ??
-                      new LiveCanvasViewSettingsDefaultValues()
-                        .growNodesBasedOnDegreeFactor,
-                  );
+                    ViewSettings.default().growNodesBasedOnDegreeFactor;
+                  this.data.viewSettings.growNodesBasedOnDegree = true;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -656,11 +657,9 @@ export class LiveCanvas {
                 (
                   data: Modules.Documents.Result<'api::post-scenario-action.post-scenario-action'>,
                 ): void => {
-                  this.data.viewSettings.setCompressRelationshipsWidthFactor(
+                  this.data.viewSettings.compressRelationshipsWidthFactor =
                     data.factor ??
-                      new LiveCanvasViewSettingsDefaultValues()
-                        .compressRelationshipsWidthFactor,
-                  );
+                    ViewSettings.default().compressRelationshipsWidthFactor;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -670,12 +669,13 @@ export class LiveCanvas {
                   data: Modules.Documents.Result<'api::post-scenario-action.post-scenario-action'>,
                 ): void => {
                   const label: string | null = data.label ?? null;
-                  const colorIndex: LiveCanvasViewSettingsColorIndex | null =
+                  const colorIndex: ColorIndex | null =
                     this._createViewSettingsColorIndex(data.colorIndex);
                   if (label == null || colorIndex == null) {
                     return;
                   }
-                  this.data.viewSettings.setLabelColorIndex(label, colorIndex);
+                  this.data.viewSettings.getLabelSettings(label).colorIndex =
+                    colorIndex;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -689,7 +689,10 @@ export class LiveCanvas {
                   if (label == null || radius == null) {
                     return;
                   }
-                  this.data.viewSettings.setCustomLabelRadius(label, radius);
+                  const settings: LabelViewSettings =
+                    this.data.viewSettings.getLabelSettings(label);
+                  settings.radius = radius;
+                  settings.customRadius = true;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -703,10 +706,10 @@ export class LiveCanvas {
                   if (label == null || property == null) {
                     return;
                   }
-                  this.data.viewSettings.setCustomLabelTitleProperty(
-                    label,
-                    property,
-                  );
+                  const settings: LabelViewSettings =
+                    this.data.viewSettings.getLabelSettings(label);
+                  settings.titleProperty = property;
+                  settings.customTitleProperty = true;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -717,15 +720,15 @@ export class LiveCanvas {
                 ): void => {
                   const relationshipType: string | null =
                     data.relationshipType ?? null;
-                  const colorIndex: LiveCanvasViewSettingsColorIndex | null =
+                  const colorIndex: ColorIndex | null =
                     this._createViewSettingsColorIndex(data.colorIndex);
                   if (relationshipType == null || colorIndex == null) {
                     return;
                   }
-                  this.data.viewSettings.setCustomEdgeColorIndex(
-                    relationshipType,
-                    colorIndex,
-                  );
+                  const settings: EdgeViewSettings =
+                    this.data.viewSettings.getEdgeSettings(relationshipType);
+                  settings.colorIndex = colorIndex;
+                  settings.customColor = true;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -740,10 +743,10 @@ export class LiveCanvas {
                   if (relationshipType == null || width == null) {
                     return;
                   }
-                  this.data.viewSettings.setCustomEdgeWidth(
-                    relationshipType,
-                    width,
-                  );
+                  const settings: EdgeViewSettings =
+                    this.data.viewSettings.getEdgeSettings(relationshipType);
+                  settings.width = width;
+                  settings.customWidth = true;
                   changeRecorder.didChangeViewSettings();
                 },
               )
@@ -1602,12 +1605,13 @@ export class LiveCanvas {
     );
   }
 
-  public setViewSettings(newViewSettings: LiveCanvasViewSettings): void {
+  public setViewSettings(newViewSettings: ViewSettings): void {
     this._queue.addTask(
       new TaskQueueTask('Setting view settings', async (): Promise<void> => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        this.data.viewSettings.mergeWith(newViewSettings);
+        this.data.viewSettings =
+          this.data.viewSettings.mergedWith(newViewSettings);
         changeRecorder.didChangeViewSettings();
 
         await this._postProcessGraph(changeRecorder);
@@ -1622,7 +1626,7 @@ export class LiveCanvas {
       new TaskQueueTask('Resetting view settings', async (): Promise<void> => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        this._data.viewSettings = LiveCanvasViewSettings.defaultViewSettings();
+        this._data.viewSettings = ViewSettings.default();
         changeRecorder.didChangeViewSettings();
 
         await this._postProcessGraph(changeRecorder);
@@ -2315,14 +2319,14 @@ export class LiveCanvas {
 
   private _createViewSettingsColorIndex(
     colorIndex: Modules.Documents.Result<'api::post-scenario-action.post-scenario-action'>['colorIndex'],
-  ): LiveCanvasViewSettingsColorIndex | null {
+  ): ColorIndex | null {
     return match(colorIndex)
-      .with('c0', (): LiveCanvasViewSettingsColorIndex => 0)
-      .with('c1', (): LiveCanvasViewSettingsColorIndex => 1)
-      .with('c2', (): LiveCanvasViewSettingsColorIndex => 2)
-      .with('c3', (): LiveCanvasViewSettingsColorIndex => 3)
-      .with('c4', (): LiveCanvasViewSettingsColorIndex => 4)
-      .with('c5', (): LiveCanvasViewSettingsColorIndex => 5)
+      .with('c0', (): ColorIndex => 0)
+      .with('c1', (): ColorIndex => 1)
+      .with('c2', (): ColorIndex => 2)
+      .with('c3', (): ColorIndex => 3)
+      .with('c4', (): ColorIndex => 4)
+      .with('c5', (): ColorIndex => 5)
       .with(P.nullish, (): null => null)
       .exhaustive();
   }

@@ -1,3 +1,4 @@
+import { ViewSettingsHelper } from '../live-canvas/view-settings/ViewSettingsHelper';
 import {
   ConnectedSocket,
   MessageBody,
@@ -543,7 +544,8 @@ export class WebSocketManager
             (message: CanvasEventViewSettingsChanged): void => {
               this._sendToRoom(message.canvas.canvasId, {
                 type: 'CanvasViewSettingsChangedWsdto',
-                viewSettings: message.canvas.data.viewSettings.toSchema(
+                viewSettings: ViewSettingsHelper.toSchema(
+                  message.canvas.data.viewSettings,
                   message.canvas.labels,
                   message.canvas.edgeTypes,
                 ),

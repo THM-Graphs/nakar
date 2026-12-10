@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsNumber, IsString, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { LiveCanvasEdgeViewSettingsColorIndexDto } from './LiveCanvasEdgeViewSettingsColorIndexDto';
 
@@ -11,7 +17,7 @@ export class LiveCanvasEdgeViewSettingsDto {
 
   @ApiProperty({ type: Number })
   @IsNumber()
-  @Min(0)
+  @IsPositive()
   public width!: number;
 
   @ApiProperty({ type: Boolean })
