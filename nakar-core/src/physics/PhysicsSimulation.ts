@@ -5,7 +5,7 @@ import type { PhysicsSimulationRunOptions } from './PhysicsSimulationRunOptions'
 import type { PhysicalGraph } from './physical-graph/PhysicalGraph';
 import type { PhysicalNode } from './physical-graph/PhysicalNode';
 import type { PhysicalEdge } from './physical-graph/PhysicalEdge';
-import { Range } from '../range/Range';
+import { Range } from 'nakar-core/range';
 import type { PhysicsSimulationEventSlowTick } from './PhysicsSimulationEventSlowTick';
 
 /** Runs a force-directed simulation over a mutable physical graph. */

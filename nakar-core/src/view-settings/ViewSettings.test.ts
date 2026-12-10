@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SMap } from '../map/Map';
+import { SMap } from 'nakar-core/map';
 import {
   EdgeViewSettings,
   LabelViewSettings,

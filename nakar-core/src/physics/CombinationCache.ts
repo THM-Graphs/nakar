@@ -1,5 +1,5 @@
-import { SMap } from '../map/Map';
-import { SSet } from '../set/Set';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 
 /** Stores unordered pairs of strings for membership checks. */
 export class CombinationCache {

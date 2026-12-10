@@ -1,7 +1,7 @@
 import type { CipherGCM, DecipherGCM } from 'node:crypto';
 import crypto from 'node:crypto';
 import type { KeyConfig } from './KeyConfig';
-import { SMap } from '../map/Map';
+import { SMap } from 'nakar-core/map';
 import type { EncryptedPayload } from './EncryptedPayload';
 import { NoKeysConfiguredError } from './errors/NoKeysConfiguredError';
 import { UnknownKeyIdError } from './errors/UnknownKeyIdError';

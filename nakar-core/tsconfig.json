@@ -1,6 +1,9 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
+    "paths": {
+      "nakar-core/*": ["./src/*/index.ts"]
+    },
     "strict": true,
     "strictNullChecks": true,
     "skipLibCheck": true,

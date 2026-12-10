@@ -5,8 +5,8 @@ import type {
   ElkNode,
 } from 'elkjs/lib/elk-api';
 import type { LayoutOptions } from 'elkjs';
-import { SMap } from '../../map/Map';
-import { SSet } from '../../set/Set';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import type { PhysicalEdge } from '../physical-graph/PhysicalEdge';
 import type { PhysicalGraph } from '../physical-graph/PhysicalGraph';
 import type { PhysicalNode } from '../physical-graph/PhysicalNode';

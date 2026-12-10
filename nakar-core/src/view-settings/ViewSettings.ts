@@ -1,7 +1,6 @@
 import z from 'zod';
-import { SMap } from '../map/Map';
-import { Range } from '../range/Range';
-import type { ScaleType } from '../range/ScaleType';
+import { SMap } from 'nakar-core/map';
+import { Range, type ScaleType } from 'nakar-core/range';
 import type { ColorIndex } from './ColorIndex';
 import { EdgeViewSettings } from './EdgeViewSettings';
 import type { EdgeViewSettingsPlain } from './EdgeViewSettingsPlain';
