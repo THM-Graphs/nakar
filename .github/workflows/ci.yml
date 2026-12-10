@@ -47,6 +47,11 @@ jobs:
           check-latest: true
           cache: "npm"
           cache-dependency-path: ./nakar-server/package-lock.json
+      - name: Build nakar-core
+        working-directory: nakar-core
+        run: |
+          npm ci
+          npm run build
       - name: Install
         run: |
           cd nakar-server
@@ -93,7 +98,8 @@ jobs:
       - name: Build Docker
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-server
+          context: .
+          file: ./nakar-server/Dockerfile
           pull: true
           push: false
           tags: ghcr.io/thm-graphs/nakar/server:dev
@@ -149,7 +155,8 @@ jobs:
       - name: Build Docker
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-client-web
+          context: .
+          file: ./nakar-client-web/Dockerfile
           pull: true
           push: false
           tags: ghcr.io/thm-graphs/nakar/client-web:dev
@@ -168,7 +175,8 @@ jobs:
       - name: Build Docker
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-db-pole
+          context: .
+          file: ./nakar-db-pole/Dockerfile
           pull: true
           push: false
           tags: ghcr.io/thm-graphs/nakar/db-pole:dev
@@ -187,7 +195,8 @@ jobs:
       - name: Build Docker
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-db-examples
+          context: .
+          file: ./nakar-db-examples/Dockerfile
           pull: true
           push: false
           tags: ghcr.io/thm-graphs/nakar/db-examples:dev
