@@ -8,6 +8,10 @@
       "types": "./artifacts/dist/encryption/index.d.ts",
       "default": "./artifacts/dist/encryption/index.js"
     },
+    "./graph-database": {
+      "types": "./artifacts/dist/graph-database/index.d.ts",
+      "default": "./artifacts/dist/graph-database/index.js"
+    },
     "./hash": {
       "types": "./artifacts/dist/hash/index.d.ts",
       "default": "./artifacts/dist/hash/index.js"
@@ -58,8 +62,8 @@
     "pre-commit": "npm run build && npm run lint && npm run format && npm run test"
   },
   "dependencies": {
+    "@comunica/query-sparql": "^5.0.0",
     "@rdfjs/to-ntriples": "^3.0.0",
-    "@rdfjs/types": "^2.0.0",
     "elkjs": "^0.12.0",
     "handlebars": "^4.0.0",
     "neo4j-driver": "^6.0.0",
@@ -70,6 +74,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@rdfjs/types": "^2.0.0",
     "@tsconfig/node24": "^24.0.0",
     "@types/node": "^24.0.0",
     "@types/rdfjs__to-ntriples": "^3.0.0",
