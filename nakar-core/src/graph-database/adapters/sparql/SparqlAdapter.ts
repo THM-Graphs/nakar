@@ -37,11 +37,8 @@ import toNT from '@rdfjs/to-ntriples';
 import { match } from 'ts-pattern';
 
 export class SparqlAdapter implements GraphDatabaseAdapter {
-  /** Creates an adapter with an optional node post-processor and query delegate. */
-  public constructor(
-    private readonly _delegate: SparqlDelegate,
-    private readonly _postProcessRule: ((node: Node) => void) | null = null,
-  ) {}
+  /** Creates an adapter with the query delegate to use. */
+  public constructor(private readonly _delegate: SparqlDelegate) {}
 
   public async executeQuery(
     credentials: Credentials,
@@ -803,7 +800,7 @@ WHERE {
     key: 'Subject' | 'Object' | null,
     nodes: SMap<string, Node>,
     credentials: Credentials,
-  ): void {
+  ): Node {
     const nativeId: string = toNT(quadElement);
     const existingSubjectNode: Node = nodes.get(nativeId) ?? {
       labels: [quadElement.termType],
@@ -812,11 +809,11 @@ WHERE {
       properties: this._collectProperties(quadElement),
       source: credentials,
     };
-    this._postProcessRule?.(existingSubjectNode);
     nodes.set(nativeId, existingSubjectNode);
     if (key != null) {
       existingSubjectNode.keys.add(key);
     }
+    return existingSubjectNode;
   }
 
   private async _loadRelationshipTypes(

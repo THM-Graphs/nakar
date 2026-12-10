@@ -12,25 +12,12 @@ import {
   type QueryResult,
   type SearchCapabilities,
   SparqlAdapter,
-  type SparqlDelegate,
 } from 'nakar-core/graph-database';
 import type { BindingsStream } from '@comunica/types';
 import type { Term } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
 
 export class WikidataAdapter extends SparqlAdapter {
-  /** Creates an adapter with the SPARQL delegate to use. */
-  public constructor(delegate: SparqlDelegate) {
-    super(delegate, (node: Node): void => {
-      const url: URL | null = URL.parse(node.nativeId.slice(1, -1));
-      const qid: string | undefined = url?.pathname.split('/').at(-1);
-      if (qid == null || qid.length === 0) {
-        return;
-      }
-      node.properties['qid'] = qid;
-    });
-  }
-
   public override async executeQuery(
     credentials: Credentials,
     query: string,
@@ -148,7 +135,7 @@ LIMIT 1
       if (node == null) {
         continue;
       }
-      super._collectNode(node, null, nodes, credentials);
+      this._collectNode(node, null, nodes, credentials);
     }
 
     const result: Node[] = nodes.toValueArray();
@@ -206,6 +193,21 @@ LIMIT 1
     );
     await this._applyTitleToQueryResult(result, credentials);
     return result;
+  }
+
+  protected override _collectNode(
+    quadElement: Term,
+    key: 'Subject' | 'Object' | null,
+    nodes: SMap<string, Node>,
+    credentials: Credentials,
+  ): Node {
+    const node: Node = super._collectNode(quadElement, key, nodes, credentials);
+    const url: URL | null = URL.parse(node.nativeId.slice(1, -1));
+    const qid: string | undefined = url?.pathname.split('/').at(-1);
+    if (qid != null && qid.length > 0) {
+      node.properties['qid'] = qid;
+    }
+    return node;
   }
 
   private async _resolveNodeTitles(
