@@ -56,13 +56,17 @@ flowchart TB
 
 ## Local setup
 
-#### 1. Install dependencies
+### 1. Setup dependencies
+
+Setup and build [nakar-core](../nakar-core/README.md).
+
+### 2. Install dependencies
 
 ```shell
 npm ci
 ```
 
-#### 2. Create a local environment file
+### 3. Create a local environment file
 
 The example files configure the server to run locally.
 
@@ -71,7 +75,7 @@ cp .env.example .env
 cp encryption_keys.example.json encryption_keys.json
 ```
 
-#### 3. Start the server
+### 4. Start the server
 
 For local development with hot reloading and the Content-Type Builder:
 
@@ -86,7 +90,7 @@ npm run build
 npm run start
 ```
 
-#### 4. Create a local admin account
+### 5. Create a local admin account
 
 Open http://localhost:1337 and create a local admin account for your development environment.
 
@@ -96,11 +100,11 @@ Open http://localhost:1337 and create a local admin account for your development
 > | -------------- | -------------------- |
 > | admin@nakar.de | seuzgfesuz3672tUZGZU |
 
-#### 5. Strapi permissions
+### 6. Strapi permissions
 
 No action needed. On startup, NAKAR sets the Strapi Users & Permissions roles to prevent certain access.
 
-#### 6. Import data (optional)
+### 7. Import data (optional)
 
 1. Stop the server.
 1. Copy `./examples/export.tar` to `./export.tar`
@@ -109,7 +113,7 @@ No action needed. On startup, NAKAR sets the Strapi Users & Permissions roles to
 1. Check the imported data at http://localhost:1337/admin/content-manager.
 1. Create a user (if the demo data did not include one) at http://localhost:1337/admin/content-manager/collection-types/plugin::users-permissions.user.
 
-#### 7. API documentation
+### 8. API documentation
 
 The OpenAPI documentation is served by the Nest application on `API_PORT`.
 With the local `.env.example` setup, it is available at:
