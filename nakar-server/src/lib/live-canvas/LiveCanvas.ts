@@ -31,9 +31,13 @@ import { v4 } from 'uuid';
 import { PropertyCollection } from './graph/PropertyCollection';
 import { ElementPosition } from './graph/ElementPosition';
 import { PhysicsWorker } from './PhysicsWorker';
-import type { ExternalGraphDatabaseRelationship } from '../external-database/data/ExternalGraphDatabaseRelationship';
-import type { ExternalGraphDatabaseQueryResult } from '../external-database/data/ExternalGraphDatabaseQueryResult';
-import { ExternalGraphDatabaseQueryLimitConfig } from '../external-database/data/ExternalGraphDatabaseQueryLimitConfig';
+import {
+  type Edge,
+  type QueryResult,
+  LimitConfig,
+  LimitConfigType,
+  LimitConfigCollectionType,
+} from 'nakar-core/graph-database';
 import type { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';
@@ -71,8 +75,6 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { CanvasDto } from '../schema/dtos/CanvasDto';
 import { databaseBelongsToCanvas } from '../policies/databaseBelongsToCanvas';
 import { scenarioBelongsToCanvas } from '../policies/scenarioBelongsToCanvas';
-import { ExternalGraphDatabaseQueryLimitConfigType } from '../external-database/data/ExternalGraphDatabaseQueryLimitConfigType';
-import { ExternalGraphDatabaseQueryLimitConfigCollectionType } from '../external-database/data/ExternalGraphDatabaseQueryLimitConfigCollectionType';
 import type { Modules } from '@strapi/strapi';
 
 export class LiveCanvas {
@@ -508,7 +510,7 @@ export class LiveCanvas {
           .toValueArray();
 
         const tableData: SMap<string, unknown>[] = [];
-        const graphElementsList: ExternalGraphDatabaseQueryResult[] = [];
+        const graphElementsList: QueryResult[] = [];
 
         for (const query of queries) {
           if (query.query == null) {
@@ -526,16 +528,16 @@ export class LiveCanvas {
             );
           }
 
-          const graphElements: ExternalGraphDatabaseQueryResult =
+          const graphElements: QueryResult =
             await this._externalGraphDatabase.executeQuery(
               database,
               query.query,
               queryArguments,
-              new ExternalGraphDatabaseQueryLimitConfig(
-                ExternalGraphDatabaseQueryLimitConfigType.default,
+              new LimitConfig(
+                LimitConfigType.default,
                 query.isTableQuery === true
-                  ? ExternalGraphDatabaseQueryLimitConfigCollectionType.tableData
-                  : ExternalGraphDatabaseQueryLimitConfigCollectionType.graphElements,
+                  ? LimitConfigCollectionType.tableData
+                  : LimitConfigCollectionType.graphElements,
               ),
             );
 
@@ -851,7 +853,7 @@ export class LiveCanvas {
           const database: Modules.Documents.Result<'api::database-connection.database-connection'> =
             await this._database.getDatabase(node.sourceId);
 
-          const expandResult: ExternalGraphDatabaseQueryResult = node.isCluster
+          const expandResult: QueryResult = node.isCluster
             ? await this._externalGraphDatabase.expandClusterNode(
                 database,
                 node.compressed,
@@ -1150,14 +1152,14 @@ export class LiveCanvas {
           );
         }
 
-        const graphElements: ExternalGraphDatabaseQueryResult =
+        const graphElements: QueryResult =
           await this._externalGraphDatabase.executeQuery(
             database,
             params.query,
             [],
-            new ExternalGraphDatabaseQueryLimitConfig(
-              ExternalGraphDatabaseQueryLimitConfigType.default,
-              ExternalGraphDatabaseQueryLimitConfigCollectionType.graphElements,
+            new LimitConfig(
+              LimitConfigType.default,
+              LimitConfigCollectionType.graphElements,
             ),
           );
 
@@ -1392,7 +1394,7 @@ export class LiveCanvas {
               continue;
             }
 
-            const expandResult: ExternalGraphDatabaseQueryResult =
+            const expandResult: QueryResult =
               await this._externalGraphDatabase.findRelationshipsByIds(
                 database,
                 edge.compressed.toArray(),
@@ -1475,7 +1477,7 @@ export class LiveCanvas {
           );
           const oldGraph: LiveCanvasUndoableData = this.getGraph();
 
-          const results: ExternalGraphDatabaseQueryResult[] = [];
+          const results: QueryResult[] = [];
 
           /* group nodes by source */
           const nodeIdsBySource: SMap<string, SSet<string>> = new SMap<
@@ -1514,7 +1516,7 @@ export class LiveCanvas {
             const dbDocument: Modules.Documents.Result<'api::database-connection.database-connection'> =
               await this._database.getDatabase(sourceId);
 
-            const result: ExternalGraphDatabaseQueryResult =
+            const result: QueryResult =
               await this._externalGraphDatabase.findShortestPath(
                 dbDocument,
                 nativeIds,
@@ -1572,7 +1574,7 @@ export class LiveCanvas {
           );
         }
 
-        const result: ExternalGraphDatabaseQueryResult =
+        const result: QueryResult =
           await this._externalGraphDatabase.findNodeByNativeId(
             databaseConnection,
             params.nativeNodeId,
@@ -1838,7 +1840,7 @@ export class LiveCanvas {
   ): Promise<void> {
     const graph: LiveCanvasUndoableData = this.getGraph();
 
-    const edgesToAdd: ExternalGraphDatabaseRelationship[] = [];
+    const edgesToAdd: Edge[] = [];
     for (const source of graph.nodes.getSources()) {
       const nodesToConnect: SSet<string> = graph.nodes
         .getBySource(source)
@@ -1853,7 +1855,7 @@ export class LiveCanvas {
       this._logger.info(
         `Will run connect result nodes on ${nodesToConnect.size.toString()} on database ${db.title ?? db.documentId}.`,
       );
-      const result: ExternalGraphDatabaseQueryResult =
+      const result: QueryResult =
         await this._externalGraphDatabase.loadConnectingRelationships(
           db,
           nodesToConnect,

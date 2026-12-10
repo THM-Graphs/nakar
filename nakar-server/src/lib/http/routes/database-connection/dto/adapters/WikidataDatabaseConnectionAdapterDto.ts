@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Equals, Matches, ValidateIf } from 'class-validator';
-import { wikidataLanguagePattern } from '../../../../../external-database/adapters/wikidata/WikidataLanguagePattern';
+import { wikidataLanguagePattern } from 'nakar-core/graph-database';
 import { DatabaseConnectionDatabaseType } from '../DatabaseConnectionDatabaseType';
 import { DatabaseConnectionAdapterBaseDto } from './DatabaseConnectionAdapterBaseDto';
 

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import type { Modules } from '@strapi/strapi';
 import { DatabaseService } from '../database/DatabaseService';
 import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
-import type { ExternalGraphDatabaseCredentials } from '../external-database/data/ExternalGraphDatabaseCredentials';
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import type { DatabaseReport } from './DatabaseReport';
@@ -65,8 +64,9 @@ export class ExternalGraphDatabaseReportService {
       ReportConnection
     >();
     for (const connection of connections) {
-      const credentials: ExternalGraphDatabaseCredentials =
-        connection.credentials;
+      const credentials: ReturnType<
+        ExternalGraphDatabaseService['parseCredentials']
+      > = connection.credentials;
       const key: string = JSON.stringify([
         credentials.databaseType,
         credentials.connectionUrl,
@@ -93,8 +93,9 @@ export class ExternalGraphDatabaseReportService {
           async (
             connection: ReportConnection,
           ): Promise<DatabaseReportEntry> => {
-            const credentials: ExternalGraphDatabaseCredentials =
-              connection.credentials;
+            const credentials: ReturnType<
+              ExternalGraphDatabaseService['parseCredentials']
+            > = connection.credentials;
             const entry: DatabaseReportEntry = {
               projectLabels: connection.projectLabels.toArray(),
               databases: connection.databases.toValueArray(),
@@ -189,8 +190,9 @@ export class ExternalGraphDatabaseReportService {
           try {
             const document: Modules.Documents.Result<'api::database-connection.database-connection'> =
               await this._database.getDatabase(connection.documentId);
-            const credentials: ExternalGraphDatabaseCredentials =
-              this._graphDatabase.parseCredentials(document);
+            const credentials: ReturnType<
+              ExternalGraphDatabaseService['parseCredentials']
+            > = this._graphDatabase.parseCredentials(document);
             return {
               projectLabels: new SSet([projectLabel]),
               databases: new SMap([[reportDatabase.label, reportDatabase]]),

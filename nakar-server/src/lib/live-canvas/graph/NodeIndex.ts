@@ -3,7 +3,7 @@ import { SSet } from 'nakar-core/set';
 import { Range } from 'nakar-core/range';
 import { IdHash } from 'nakar-core/hash';
 import { GraphNode } from './GraphNode';
-import type { ExternalGraphDatabaseNode } from '../../external-database/data/ExternalGraphDatabaseNode';
+import type { Node } from 'nakar-core/graph-database';
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
@@ -121,7 +121,7 @@ export class NodeIndex {
   }
 
   public async addGraphNodes(
-    nodes: ExternalGraphDatabaseNode[],
+    nodes: Node[],
     creationAction: ElementCreationReason,
     databaseCache: DatabaseReferenceCache,
   ): Promise<void> {
@@ -131,7 +131,7 @@ export class NodeIndex {
   }
 
   public async addGraphNode(
-    node: ExternalGraphDatabaseNode,
+    node: Node,
     creationAction: ElementCreationReason,
     databaseCache: DatabaseReferenceCache,
   ): Promise<GraphNode | null> {
@@ -298,7 +298,7 @@ export class NodeIndex {
   }
 
   private async _getCoverImageUrl(
-    node: ExternalGraphDatabaseNode,
+    node: Node,
     databaseCache: DatabaseReferenceCache,
   ): Promise<URL | null> {
     const nodeConfigs: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =
@@ -354,7 +354,7 @@ export class NodeIndex {
   }
 
   private async _getUrl(
-    node: ExternalGraphDatabaseNode,
+    node: Node,
     databaseCache: DatabaseReferenceCache,
   ): Promise<URL | null> {
     const nodeConfigs: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =

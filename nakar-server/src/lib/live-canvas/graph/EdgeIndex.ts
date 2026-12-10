@@ -4,7 +4,7 @@ import { Range } from 'nakar-core/range';
 import { IdHash } from 'nakar-core/hash';
 import { GraphEdge } from './GraphEdge';
 import type { GraphNode } from './GraphNode';
-import type { ExternalGraphDatabaseRelationship } from '../../external-database/data/ExternalGraphDatabaseRelationship';
+import type { Edge } from 'nakar-core/graph-database';
 import { PropertyCollection } from './PropertyCollection';
 import type { NodeIndex } from './NodeIndex';
 import type { ElementCreationReason } from './ElementCreationReason';
@@ -142,7 +142,7 @@ export class EdgeIndex {
   }
 
   public addGraphEdges(
-    relationships: ExternalGraphDatabaseRelationship[],
+    relationships: Edge[],
     creationAction: ElementCreationReason,
     nodeIndex: NodeIndex,
   ): number {
@@ -161,7 +161,7 @@ export class EdgeIndex {
   }
 
   public addGraphEdge(
-    relationship: ExternalGraphDatabaseRelationship,
+    relationship: Edge,
     creationAction: ElementCreationReason,
     nodeIndex: NodeIndex,
   ): boolean {

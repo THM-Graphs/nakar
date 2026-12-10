@@ -7,7 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { DatabaseConnectionDatabaseType } from '../../database-connection/dto/DatabaseConnectionDatabaseType';
-import { wikidataLanguagePattern } from '../../../../external-database/adapters/wikidata/WikidataLanguagePattern';
+import { wikidataLanguagePattern } from 'nakar-core/graph-database';
 
 export class TestDatabaseConnectionRequestBodyDto {
   @ApiPropertyOptional({ nullable: true, type: String })

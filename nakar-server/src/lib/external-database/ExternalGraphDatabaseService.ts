@@ -1,3 +1,17 @@
+import {
+  DatabaseType,
+  GraphDatabase,
+  QueryArgument,
+  QueryArgumentDataType,
+  type Credentials,
+  type LimitConfig,
+  type QueryResult,
+  type RamenEdgeConfig,
+  type ExpandNodePreviewResult,
+  type SearchCapabilities,
+  type Node,
+  type Stats,
+} from 'nakar-core/graph-database';
 import type { LiveCanvasArgument } from '../live-canvas/graph/LiveCanvasArgument';
 import {
   BadRequestException,
@@ -6,83 +20,44 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 import type { Modules } from '@strapi/strapi';
-import { SMap } from 'nakar-core/map';
-import { SSet } from 'nakar-core/set';
-import type { ExternalGraphDatabaseCredentials } from './data/ExternalGraphDatabaseCredentials';
-import type { ExternalGraphDatabaseQueryResult } from './data/ExternalGraphDatabaseQueryResult';
-import type { ExternalGraphDatabaseExpandNodePreview } from './data/ExternalGraphDatabaseExpandNodePreview';
-import type { ExternalGraphDatabaseSearchCapabilities } from './data/ExternalGraphDatabaseSearchCapabilities';
-import type { ExternalGraphDatabaseNode } from './data/ExternalGraphDatabaseNode';
-import type { ExternalGraphDatabaseQueryLimitConfig } from './data/ExternalGraphDatabaseQueryLimitConfig';
-import { Neo4jExternalDatabase } from './adapters/neo4j/Neo4jExternalDatabase';
-import { SparqlExternalDatabase } from './adapters/sparql/SparqlExternalDatabase';
-import type { ExternalGraphDatabase } from './ExternalGraphDatabase';
-import type { ExternalGraphDatabaseStats } from './data/ExternalGraphDatabaseStats';
+import type { SSet } from 'nakar-core/set';
 import { match } from 'ts-pattern';
-import { ExternalGraphDatabaseType } from './data/ExternalGraphDatabaseType';
-import { WikidataExternalDatabase } from './adapters/wikidata/WikidataExternalDatabase';
-import { RamenExternalDatabase } from './adapters/ramen/RamenExternalDatabase';
 import { DatabaseService } from '../database/DatabaseService';
+
+interface DatabaseConnectionCredentials {
+  databaseType: DatabaseType;
+  nakarId: string;
+  nakarTitle: string | null;
+  connectionUrl: string | null;
+  username: string | null;
+  password: string | null;
+  database: string | null;
+  language: string | null;
+}
 
 @Injectable()
 export class ExternalGraphDatabaseService implements OnModuleDestroy {
-  private readonly _adapters: SMap<
-    ExternalGraphDatabaseType,
-    ExternalGraphDatabase
-  >;
+  private readonly _graphDatabase: GraphDatabase = new GraphDatabase();
 
-  public constructor(database: DatabaseService) {
-    this._adapters = new SMap<
-      ExternalGraphDatabaseType,
-      ExternalGraphDatabase
-    >();
-    this._adapters.set(
-      ExternalGraphDatabaseType.neo4j,
-      new Neo4jExternalDatabase(),
-    );
-    this._adapters.set(
-      ExternalGraphDatabaseType.sparql,
-      new SparqlExternalDatabase(null),
-    );
-    this._adapters.set(
-      ExternalGraphDatabaseType.wikidata,
-      new WikidataExternalDatabase(),
-    );
-    this._adapters.set(
-      ExternalGraphDatabaseType.ramen,
-      new RamenExternalDatabase(database),
-    );
-  }
+  public constructor(private readonly _database: DatabaseService) {}
 
   public resolveAdapterType(
     databaseType: NonNullable<
       Modules.Documents.Result<'api::database-connection.database-connection'>['databaseType']
     >,
-  ): ExternalGraphDatabaseType {
+  ): DatabaseType {
     return match(databaseType)
-      .returnType<ExternalGraphDatabaseType>()
-      .with(
-        'neo4j',
-        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.neo4j,
-      )
-      .with(
-        'ramen',
-        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.ramen,
-      )
-      .with(
-        'sparql',
-        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.sparql,
-      )
-      .with(
-        'wikidata',
-        (): ExternalGraphDatabaseType => ExternalGraphDatabaseType.wikidata,
-      )
+      .returnType<DatabaseType>()
+      .with('neo4j', (): DatabaseType => DatabaseType.neo4j)
+      .with('ramen', (): DatabaseType => DatabaseType.ramen)
+      .with('sparql', (): DatabaseType => DatabaseType.sparql)
+      .with('wikidata', (): DatabaseType => DatabaseType.wikidata)
       .exhaustive();
   }
 
   public parseCredentials(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
-  ): ExternalGraphDatabaseCredentials {
+  ): DatabaseConnectionCredentials {
     return {
       databaseType: this.resolveAdapterType(database.databaseType ?? 'neo4j'),
       nakarId: database.documentId,
@@ -99,14 +74,22 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     query: string,
     queryArguments: LiveCanvasArgument[],
-    limitConfig: ExternalGraphDatabaseQueryLimitConfig,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).executeQuery(
-      credentials,
+    limitConfig: LimitConfig,
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.executeQuery(
+      await this._queryCredentials(
+        this.parseCredentials(database),
+        limitConfig,
+      ),
       query,
-      queryArguments,
+      queryArguments.map(
+        (argument: LiveCanvasArgument): QueryArgument =>
+          new QueryArgument({
+            identifier: argument.identifier,
+            value: argument.value,
+            dataType: QueryArgumentDataType[argument.dataType],
+          }),
+      ),
       limitConfig,
     );
   }
@@ -114,12 +97,11 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
   public async loadConnectingRelationships(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     nodeIds: SSet<string>,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(
-      credentials.databaseType,
-    ).loadConnectingRelationships(credentials, nodeIds);
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.loadConnectingRelationships(
+      this._toCredentials(this.parseCredentials(database)),
+      nodeIds,
+    );
   }
 
   public async expandNode(
@@ -129,11 +111,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
       relationships: SSet<string>;
       labels: SSet<string>;
     } | null,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).expandNode(
-      credentials,
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.expandNode(
+      this._toCredentials(this.parseCredentials(database)),
       nodeIds,
       limit,
     );
@@ -142,75 +122,50 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
   public async expandNodePreview(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     nodeIds: SSet<string>,
-  ): Promise<ExternalGraphDatabaseExpandNodePreview> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).expandNodePreview(
-      credentials,
+  ): Promise<ExpandNodePreviewResult> {
+    return await this._graphDatabase.expandNodePreview(
+      this._toCredentials(this.parseCredentials(database)),
       nodeIds,
     );
   }
 
   public async getStats(
-    credentials: ExternalGraphDatabaseCredentials,
-  ): Promise<ExternalGraphDatabaseStats> {
-    return await this._getAdapter(credentials.databaseType).getStats(
-      credentials,
-    );
+    credentials: DatabaseConnectionCredentials,
+  ): Promise<Stats> {
+    return await this._graphDatabase.getStats(this._toCredentials(credentials));
   }
 
   public async testConnection(
-    credentials: ExternalGraphDatabaseCredentials,
+    credentials: DatabaseConnectionCredentials,
   ): Promise<void> {
-    await this._getAdapter(credentials.databaseType).testConnection(
-      credentials,
-    );
+    await this._graphDatabase.testConnection(this._toCredentials(credentials));
   }
 
   public validateDatabaseConnectionUrl(
     connectionUrl: string | null,
-    databaseType: ExternalGraphDatabaseType,
+    databaseType: DatabaseType,
   ): void {
-    let url: URL;
     try {
-      url = new URL(connectionUrl ?? '');
-    } catch {
-      throw new BadRequestException('Invalid connection URL.');
-    }
-    const supportedProtocols: string[] = match(databaseType)
-      .with(
-        ExternalGraphDatabaseType.neo4j,
-        ExternalGraphDatabaseType.ramen,
-        (): string[] => [
-          'bolt:',
-          'bolt+s:',
-          'bolt+ssc:',
-          'neo4j:',
-          'neo4j+s:',
-          'neo4j+ssc:',
-        ],
-      )
-      .with(
-        ExternalGraphDatabaseType.sparql,
-        ExternalGraphDatabaseType.wikidata,
-        (): string[] => ['http:', 'https:'],
-      )
-      .exhaustive();
-    if (url.hostname === '' || !supportedProtocols.includes(url.protocol)) {
-      throw new BadRequestException('Unsupported connection URL.');
+      this._graphDatabase.validateDatabaseConnectionUrl(
+        connectionUrl,
+        databaseType,
+      );
+    } catch (error: unknown) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : String(error),
+      );
     }
   }
 
   public async testDatabaseConnection(
-    credentials: ExternalGraphDatabaseCredentials,
+    credentials: DatabaseConnectionCredentials,
   ): Promise<{ success: boolean; message: string }> {
     this.validateDatabaseConnectionUrl(
       credentials.connectionUrl,
       credentials.databaseType,
     );
     try {
-      const stats: ExternalGraphDatabaseStats =
-        await this.getStats(credentials);
+      const stats: Stats = await this.getStats(credentials);
       return {
         success: true,
         message: `Success: Nodes: ${stats.nodeCount}, Relationships: ${stats.relCount}.`,
@@ -231,22 +186,18 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
 
   public async getSearchCapabilities(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
-  ): Promise<ExternalGraphDatabaseSearchCapabilities> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(
-      credentials.databaseType,
-    ).getSearchCapabilities(credentials);
+  ): Promise<SearchCapabilities> {
+    return await this._graphDatabase.getSearchCapabilities(
+      this._toCredentials(this.parseCredentials(database)),
+    );
   }
 
   public async search(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     searchTerm: string,
-  ): Promise<ExternalGraphDatabaseNode[]> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).search(
-      credentials,
+  ): Promise<Node[]> {
+    return await this._graphDatabase.search(
+      this._toCredentials(this.parseCredentials(database)),
       searchTerm,
     );
   }
@@ -254,11 +205,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
   public async findNodeByNativeId(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     nativeNodeId: string,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).findNodeByNativeId(
-      credentials,
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.findNodeByNativeId(
+      this._toCredentials(this.parseCredentials(database)),
       nativeNodeId,
     );
   }
@@ -267,11 +216,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     nodeIds: SSet<string>,
     neighbors: SSet<string>,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).expandClusterNode(
-      credentials,
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.expandClusterNode(
+      this._toCredentials(this.parseCredentials(database)),
       nodeIds,
       neighbors,
     );
@@ -280,40 +227,59 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
   public async findRelationshipsByIds(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     relationshipIds: string[],
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(
-      credentials.databaseType,
-    ).findRelationshipsByIds(credentials, relationshipIds);
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.findRelationshipsByIds(
+      this._toCredentials(this.parseCredentials(database)),
+      relationshipIds,
+    );
   }
 
   public async findShortestPath(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     nodeIds: SSet<string>,
-  ): Promise<ExternalGraphDatabaseQueryResult> {
-    const credentials: ExternalGraphDatabaseCredentials =
-      this.parseCredentials(database);
-    return await this._getAdapter(credentials.databaseType).findShortestPath(
-      credentials,
+  ): Promise<QueryResult> {
+    return await this._graphDatabase.findShortestPath(
+      this._toCredentials(this.parseCredentials(database)),
       nodeIds,
     );
   }
 
   public async onModuleDestroy(): Promise<void> {
-    for (const adapter of this._adapters.values()) {
-      await adapter.shutdown();
-    }
+    await this._graphDatabase.shutdown();
   }
 
-  private _getAdapter(
-    databaseType: ExternalGraphDatabaseType,
-  ): ExternalGraphDatabase {
-    const adapter: ExternalGraphDatabase | undefined =
-      this._adapters.get(databaseType);
-    if (adapter == null) {
-      throw new Error(`Unimplemented database type ${databaseType}`);
+  private _toCredentials(
+    credentials: DatabaseConnectionCredentials,
+  ): Credentials {
+    const databaseType: DatabaseType = credentials.databaseType;
+    if (databaseType === DatabaseType.ramen) {
+      return { ...credentials, databaseType, ramenEdgeConfig: [] };
     }
-    return adapter;
+    return { ...credentials, databaseType };
+  }
+
+  private async _queryCredentials(
+    database: DatabaseConnectionCredentials,
+    limitConfig: LimitConfig,
+  ): Promise<Credentials> {
+    const credentials: Credentials = this._toCredentials(database);
+    if (
+      credentials.databaseType !== DatabaseType.ramen ||
+      !limitConfig.shouldCollectGraphElements()
+    ) {
+      return credentials;
+    }
+    const rules: Modules.Documents.Result<'api::ramen-edge-title-rule.ramen-edge-title-rule'>[] =
+      await this._database.getRamenEdgeTitleRules(credentials.nakarId);
+    const ramenEdgeConfig: RamenEdgeConfig[] = [];
+    for (const rule of rules) {
+      if (rule.annotationType != null) {
+        ramenEdgeConfig.push({
+          annotationType: rule.annotationType,
+          titleProperty: rule.titleProperty ?? null,
+        });
+      }
+    }
+    return { ...credentials, ramenEdgeConfig };
   }
 }

@@ -24,11 +24,15 @@ import { GraphNode } from '../../../live-canvas/graph/GraphNode';
 import { NodePreviewDto } from '../../../schema/dtos/NodePreviewDto';
 import { GetSearchCapabilitiesResponseBodyDto } from './dto/GetSearchCapabilitiesResponseBodyDto';
 import { ExternalGraphDatabaseService } from '../../../external-database/ExternalGraphDatabaseService';
-import type { ExternalGraphDatabaseStats } from '../../../external-database/data/ExternalGraphDatabaseStats';
-import type { ExternalGraphDatabaseSearchCapabilities } from '../../../external-database/data/ExternalGraphDatabaseSearchCapabilities';
-import type { ExternalGraphDatabaseNode } from '../../../external-database/data/ExternalGraphDatabaseNode';
-import type { ExternalGraphDatabaseExpandNodePreview } from '../../../external-database/data/ExternalGraphDatabaseExpandNodePreview';
-import type { ExternalGraphDatabaseExpandNodePreviewEntry } from '../../../external-database/data/ExternalGraphDatabaseExpandNodePreviewEntry';
+import {
+  type Stats,
+  type SearchCapabilities,
+  type Node,
+  type ExpandNodePreviewResult,
+  type ExpandNodePreviewResultEntry,
+  EdgeStats,
+  LabelStats,
+} from 'nakar-core/graph-database';
 import { SSet } from 'nakar-core/set';
 import { SearchCapabilitiesEntryDto } from './dto/SearchCapabilitiesEntryDto';
 import { DatabaseBelongsToCanvas } from '../../guards/DatabaseBelongsToCanvas';
@@ -40,8 +44,6 @@ import { CanvasBelongsToRoom } from '../../guards/CanvasBelongsToRoom';
 import { DatabaseReferenceCache } from '../../../schema/DatabaseReferenceCache';
 import { LiveCanvasService } from '../../../live-canvas/LiveCanvasService';
 import { LiveCanvas } from '../../../live-canvas/LiveCanvas';
-import { ExternalGraphDatabaseStatsRelationship } from '../../../external-database/data/ExternalGraphDatabaseStatsRelationship';
-import { ExternalGraphDatabaseStatsLabel } from '../../../external-database/data/ExternalGraphDatabaseStatsLabel';
 import type { Modules } from '@strapi/strapi';
 
 @Controller('room/:roomId/canvas/:canvasId/database-connection/:databaseId')
@@ -77,12 +79,11 @@ export class CanvasDatabaseConnectionController {
   ): Promise<GetDatabaseStatsResponseBodyDto> {
     const database: Modules.Documents.Result<'api::database-connection.database-connection'> =
       await this._database.getDatabase(databaseId);
-    const genericStats: ExternalGraphDatabaseStats =
-      await this._externalGraphDatabase
-        .getStats(this._externalGraphDatabase.parseCredentials(database))
-        .catch((): never => {
-          throw new BadGatewayException('External database request failed.');
-        });
+    const genericStats: Stats = await this._externalGraphDatabase
+      .getStats(this._externalGraphDatabase.parseCredentials(database))
+      .catch((): never => {
+        throw new BadGatewayException('External database request failed.');
+      });
 
     return new GetDatabaseStatsResponseBodyDto({
       relTypeCount: genericStats.relTypeCount,
@@ -91,7 +92,7 @@ export class CanvasDatabaseConnectionController {
       nodeCount: genericStats.nodeCount,
       labels:
         genericStats.labels?.map(
-          (label: ExternalGraphDatabaseStatsLabel): DatabaseStatsLabelDto =>
+          (label: LabelStats): DatabaseStatsLabelDto =>
             new DatabaseStatsLabelDto({
               label: label.label,
               exploreQuery: label.exploreQuery,
@@ -99,9 +100,7 @@ export class CanvasDatabaseConnectionController {
         ) ?? null,
       rels:
         genericStats.rels?.map(
-          (
-            rel: ExternalGraphDatabaseStatsRelationship,
-          ): DatabaseStatsRelationshipDto =>
+          (rel: EdgeStats): DatabaseStatsRelationshipDto =>
             new DatabaseStatsRelationshipDto({
               relType: rel.relType,
               exploreQuery: rel.exploreQuery,
@@ -130,19 +129,18 @@ export class CanvasDatabaseConnectionController {
 
     const searchTerm: string = body.searchTerm;
 
-    const result: ExternalGraphDatabaseNode[] =
-      await this._externalGraphDatabase
-        .search(database, searchTerm)
-        .catch((): never => {
-          throw new BadGatewayException('External database request failed.');
-        });
+    const result: Node[] = await this._externalGraphDatabase
+      .search(database, searchTerm)
+      .catch((): never => {
+        throw new BadGatewayException('External database request failed.');
+      });
 
     const graph: LiveCanvasUndoableData = LiveCanvasUndoableData.empty();
     const databaseCache: DatabaseReferenceCache = new DatabaseReferenceCache(
       this._database,
     );
     await Promise.all(
-      result.map(async (node: ExternalGraphDatabaseNode): Promise<void> => {
+      result.map(async (node: Node): Promise<void> => {
         await graph.nodes.addGraphNode(
           node,
           ElementCreationReason.search,
@@ -173,7 +171,7 @@ export class CanvasDatabaseConnectionController {
     const database: Modules.Documents.Result<'api::database-connection.database-connection'> =
       await this._database.getDatabase(databaseId);
 
-    const capabilities: ExternalGraphDatabaseSearchCapabilities =
+    const capabilities: SearchCapabilities =
       await this._externalGraphDatabase.getSearchCapabilities(database);
 
     return new GetSearchCapabilitiesResponseBodyDto({
@@ -249,7 +247,7 @@ export class CanvasDatabaseConnectionController {
     const database: Modules.Documents.Result<'api::database-connection.database-connection'> =
       await this._database.getDatabase(node.sourceId);
 
-    const expandNodePreview: ExternalGraphDatabaseExpandNodePreview =
+    const expandNodePreview: ExpandNodePreviewResult =
       await this._externalGraphDatabase
         .expandNodePreview(database, new SSet<string>([node.nativeId]))
         .catch((): never => {
@@ -258,9 +256,7 @@ export class CanvasDatabaseConnectionController {
 
     return new ExpandNodePreviewResponseBodyDto({
       labels: expandNodePreview.labels.map(
-        (
-          l: ExternalGraphDatabaseExpandNodePreviewEntry,
-        ): ExpandNodePreviewEntryDto =>
+        (l: ExpandNodePreviewResultEntry): ExpandNodePreviewEntryDto =>
           new ExpandNodePreviewEntryDto({
             identificator: l.identificator,
             title: l.title,
@@ -268,9 +264,7 @@ export class CanvasDatabaseConnectionController {
           }),
       ),
       relationships: expandNodePreview.relationships.map(
-        (
-          l: ExternalGraphDatabaseExpandNodePreviewEntry,
-        ): ExpandNodePreviewEntryDto =>
+        (l: ExpandNodePreviewResultEntry): ExpandNodePreviewEntryDto =>
           new ExpandNodePreviewEntryDto({
             identificator: l.identificator,
             title: l.title,
