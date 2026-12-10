@@ -1,0 +1,4 @@
+{
+  "exclude_filenames": ["**/*.test.ts"],
+  "include_comments": true
+}

@@ -34,6 +34,10 @@ jobs:
         run: npm run lint
       - name: Format
         run: npm run format
+      - name: Analysis
+        run: npm run analyze
+      - name: Audit
+        run: npm run audit
 
   ci-server:
     runs-on: ubuntu-latest
