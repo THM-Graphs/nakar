@@ -6,14 +6,16 @@ import type {
 } from 'neo4j-driver';
 import { isInt, isNode, isPath, isRelationship } from 'neo4j-driver';
 import { SMap } from 'nakar-core/map';
-import { Neo4jNode } from './Neo4jNode';
-import { Neo4jRelationship } from './Neo4jRelationship';
+import {
+  type Credentials,
+  type Edge,
+  type LimitConfig,
+  Neo4jNode,
+  Neo4jRelationship,
+  type Node,
+  QueryResult,
+} from 'nakar-core/graph-database';
 import { match, P } from 'ts-pattern';
-import type { Credentials } from '../../data/Credentials';
-import { QueryResult } from '../../data/QueryResult';
-import type { LimitConfig } from '../../data/LimitConfig';
-import type { Node } from '../../data/Node';
-import type { Edge } from '../../data/Edge';
 
 export class Neo4jGraphElementsFactory {
   private readonly _nodes: SMap<string, Neo4jNode>;

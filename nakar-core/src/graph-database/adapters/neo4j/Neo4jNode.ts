@@ -1,6 +1,6 @@
 import type { Node as Neo4jNativeNode } from 'neo4j-driver';
 import { SSet } from 'nakar-core/set';
-import type { Credentials } from '../../data/Credentials';
+import type { Credentials } from 'nakar-core/graph-database';
 
 export class Neo4jNode {
   public constructor(

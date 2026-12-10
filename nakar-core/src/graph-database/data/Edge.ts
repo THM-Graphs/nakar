@@ -1,5 +1,5 @@
 import type { SSet } from 'nakar-core/set';
-import type { Credentials } from './Credentials';
+import type { Credentials } from 'nakar-core/graph-database';
 
 export interface Edge {
   nativeId: string;

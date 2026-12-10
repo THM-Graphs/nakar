@@ -1,5 +1,4 @@
-import type { EdgeStats } from './EdgeStats';
-import type { LabelStats } from './LabelStats';
+import type { EdgeStats, LabelStats } from 'nakar-core/graph-database';
 
 export interface Stats {
   relTypeCount: number | null;

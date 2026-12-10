@@ -1,4 +1,4 @@
-import type { Edge } from '../../data/Edge';
+import type { Edge } from 'nakar-core/graph-database';
 
 export interface AnnotationCandidate {
   nativeId: string;

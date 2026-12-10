@@ -1,23 +1,28 @@
 import { IriValidationStrategy, validateIri } from 'validate-iri';
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
-import type { GraphDatabaseAdapter } from '../../GraphDatabaseAdapter';
-import type { Credentials } from '../../data/Credentials';
-import type { Node } from '../../data/Node';
-import type { SearchCapabilities } from '../../data/SearchCapabilities';
-import { QueryResult } from '../../data/QueryResult';
-import { ExpandNodePreviewResult } from '../../data/ExpandNodePreviewResult';
-import type { Stats } from '../../data/Stats';
-import { LimitConfig } from '../../data/LimitConfig';
-import type { EdgeStats } from '../../data/EdgeStats';
-import { QueryEngine } from '@comunica/query-sparql';
+import {
+  type Credentials,
+  type Edge,
+  type EdgeStats,
+  ExpandNodePreviewResult,
+  ExpandNodePreviewResultEntry,
+  type GraphDatabaseAdapter,
+  type LabelStats,
+  LimitConfig,
+  LimitConfigCollectionType,
+  LimitConfigType,
+  type Node,
+  type QueryArgument,
+  QueryArgumentDataType,
+  QueryResult,
+  type SearchCapabilities,
+  type SparqlDelegate,
+  type SparqlLabel,
+  type Stats,
+} from 'nakar-core/graph-database';
 import type { BindingsStream } from '@comunica/types';
 import type { AsyncIterator } from 'asynciterator';
-import type { Edge } from '../../data/Edge';
-import { LimitConfigType } from '../../data/LimitConfigType';
-import { LimitConfigCollectionType } from '../../data/LimitConfigCollectionType';
-import type { LabelStats } from '../../data/LabelStats';
-import { ExpandNodePreviewResultEntry } from '../../data/ExpandNodePreviewResultEntry';
 import type {
   Bindings,
   Literal,
@@ -30,14 +35,11 @@ import type {
 } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
 import { match } from 'ts-pattern';
-import type { SparqlLabel } from './SparqlLabel';
-import type { QueryArgument } from '../../data/QueryArgument';
-import { QueryArgumentDataType } from '../../data/QueryArgumentDataType';
 
 export class SparqlAdapter implements GraphDatabaseAdapter {
-  protected _queryEngine: QueryEngine | null = null;
-
+  /** Creates an adapter with an optional node post-processor and query delegate. */
   public constructor(
+    private readonly _delegate: SparqlDelegate,
     private readonly _postProcessRule: ((node: Node) => void) | null = null,
   ) {}
 
@@ -701,7 +703,6 @@ WHERE {
   ): Promise<QueryResult> {
     const url: URL = this._assertConnectionUrl(credentials);
 
-    const myEngine: QueryEngine = this._getOrCreateSharedQueryEngine();
     const queryWithArguments: string = this._applyParametersToQuery(
       query,
       queryArguments,
@@ -713,17 +714,8 @@ WHERE {
       .with(
         LimitConfigCollectionType.graphElements,
         async (): Promise<QueryResult> => {
-          const bindingsStream: AsyncIterator<Quad> = await myEngine.queryQuads(
-            queryWithArguments,
-            {
-              sources: [
-                {
-                  type: 'sparql',
-                  value: url.toString(),
-                },
-              ],
-            },
-          );
+          const bindingsStream: AsyncIterator<Quad> =
+            await this._delegate.queryQuads(url, queryWithArguments);
 
           const nodes: SMap<string, Node> = new SMap<string, Node>();
           const relationships: SMap<string, Edge> = new SMap<string, Edge>();
@@ -755,17 +747,8 @@ WHERE {
       .with(
         LimitConfigCollectionType.tableData,
         async (): Promise<QueryResult> => {
-          const bindingsStream: BindingsStream = await myEngine.queryBindings(
-            queryWithArguments,
-            {
-              sources: [
-                {
-                  type: 'sparql',
-                  value: url.toString(),
-                },
-              ],
-            },
-          );
+          const bindingsStream: BindingsStream =
+            await this._delegate.queryBindings(url, queryWithArguments);
 
           const resultData: SMap<string, unknown>[] = [];
           const recordedColumnNames: SSet<string> = new SSet<string>();
@@ -812,15 +795,7 @@ WHERE {
   ): Promise<BindingsStream> {
     const url: URL = this._assertConnectionUrl(credentials);
 
-    const myEngine: QueryEngine = this._getOrCreateSharedQueryEngine();
-    return await myEngine.queryBindings(query, {
-      sources: [
-        {
-          type: 'sparql',
-          value: url.toString(),
-        },
-      ],
-    });
+    return await this._delegate.queryBindings(url, query);
   }
 
   protected _collectNode(
@@ -842,11 +817,6 @@ WHERE {
     if (key != null) {
       existingSubjectNode.keys.add(key);
     }
-  }
-
-  private _getOrCreateSharedQueryEngine(): QueryEngine {
-    this._queryEngine ??= new QueryEngine();
-    return this._queryEngine;
   }
 
   private async _loadRelationshipTypes(

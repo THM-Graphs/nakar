@@ -1,30 +1,43 @@
 import { SMap } from 'nakar-core/map';
 import type { SSet } from 'nakar-core/set';
-import type { Credentials } from './data/Credentials';
-import type { QueryResult } from './data/QueryResult';
-import type { ExpandNodePreviewResult } from './data/ExpandNodePreviewResult';
-import type { SearchCapabilities } from './data/SearchCapabilities';
-import type { Node } from './data/Node';
-import type { LimitConfig } from './data/LimitConfig';
-import { Neo4jAdapter } from './adapters/neo4j/Neo4jAdapter';
-import { SparqlAdapter } from './adapters/sparql/SparqlAdapter';
-import type { GraphDatabaseAdapter } from './GraphDatabaseAdapter';
-import type { Stats } from './data/Stats';
+import {
+  type Credentials,
+  DatabaseType,
+  type ExpandNodePreviewResult,
+  type GraphDatabaseAdapter,
+  type LimitConfig,
+  Neo4jAdapter,
+  Neo4jDefaultDelegate,
+  type Neo4jDelegate,
+  type Node,
+  type QueryArgument,
+  type QueryResult,
+  RamenAdapter,
+  type SearchCapabilities,
+  SparqlAdapter,
+  SparqlDefaultDelegate,
+  type SparqlDelegate,
+  type Stats,
+  WikidataAdapter,
+} from 'nakar-core/graph-database';
 import { match } from 'ts-pattern';
-import { DatabaseType } from './data/DatabaseType';
-import { WikidataAdapter } from './adapters/wikidata/WikidataAdapter';
-import { RamenAdapter } from './adapters/ramen/RamenAdapter';
-import type { QueryArgument } from './data/QueryArgument';
 
 export class GraphDatabase {
   private readonly _adapters: SMap<DatabaseType, GraphDatabaseAdapter>;
 
-  public constructor() {
+  /** Creates database adapters using the supplied delegates or their defaults. */
+  public constructor(
+    neo4jDelegate: Neo4jDelegate = new Neo4jDefaultDelegate(),
+    sparqlDelegate: SparqlDelegate = new SparqlDefaultDelegate(),
+  ) {
     this._adapters = new SMap<DatabaseType, GraphDatabaseAdapter>();
-    this._adapters.set(DatabaseType.neo4j, new Neo4jAdapter());
-    this._adapters.set(DatabaseType.sparql, new SparqlAdapter());
-    this._adapters.set(DatabaseType.wikidata, new WikidataAdapter());
-    this._adapters.set(DatabaseType.ramen, new RamenAdapter());
+    this._adapters.set(DatabaseType.neo4j, new Neo4jAdapter(neo4jDelegate));
+    this._adapters.set(DatabaseType.sparql, new SparqlAdapter(sparqlDelegate));
+    this._adapters.set(
+      DatabaseType.wikidata,
+      new WikidataAdapter(sparqlDelegate),
+    );
+    this._adapters.set(DatabaseType.ramen, new RamenAdapter(neo4jDelegate));
   }
 
   public async executeQuery(
@@ -200,9 +213,10 @@ export class GraphDatabase {
   }
 
   public async shutdown(): Promise<void> {
-    for (const adapter of this._adapters.values()) {
-      await adapter.shutdown();
-    }
+    // Ramen shares the Neo4j delegate, so its driver pool is closed once.
+    await this._getAdapter(DatabaseType.neo4j).shutdown();
+    await this._getAdapter(DatabaseType.sparql).shutdown();
+    await this._getAdapter(DatabaseType.wikidata).shutdown();
   }
 
   private _getAdapter(databaseType: DatabaseType): GraphDatabaseAdapter {

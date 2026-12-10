@@ -1,12 +1,14 @@
 import type { SSet } from 'nakar-core/set';
-import type { Credentials } from './data/Credentials';
-import type { QueryResult } from './data/QueryResult';
-import type { ExpandNodePreviewResult } from './data/ExpandNodePreviewResult';
-import type { SearchCapabilities } from './data/SearchCapabilities';
-import type { Node } from './data/Node';
-import type { LimitConfig } from './data/LimitConfig';
-import type { Stats } from './data/Stats';
-import type { QueryArgument } from './data/QueryArgument';
+import type {
+  Credentials,
+  ExpandNodePreviewResult,
+  LimitConfig,
+  Node,
+  QueryArgument,
+  QueryResult,
+  SearchCapabilities,
+  Stats,
+} from 'nakar-core/graph-database';
 
 export interface GraphDatabaseAdapter {
   executeQuery(

@@ -1,4 +1,4 @@
-import type { ExpandNodePreviewResultEntry } from './ExpandNodePreviewResultEntry';
+import type { ExpandNodePreviewResultEntry } from 'nakar-core/graph-database';
 
 export class ExpandNodePreviewResult {
   public constructor(

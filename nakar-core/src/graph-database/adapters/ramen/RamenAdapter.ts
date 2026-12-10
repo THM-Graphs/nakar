@@ -1,14 +1,16 @@
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
-import type { Credentials } from '../../data/Credentials';
-import { DatabaseType } from '../../data/DatabaseType';
-import type { Node } from '../../data/Node';
-import type { LimitConfig } from '../../data/LimitConfig';
-import type { QueryResult } from '../../data/QueryResult';
-import type { Edge } from '../../data/Edge';
-import { Neo4jAdapter } from '../neo4j/Neo4jAdapter';
-import type { QueryArgument } from '../../data/QueryArgument';
-import type { AnnotationCandidate } from './AnnotationCandidate';
+import {
+  type AnnotationCandidate,
+  type Credentials,
+  DatabaseType,
+  type Edge,
+  type LimitConfig,
+  Neo4jAdapter,
+  type Node,
+  type QueryArgument,
+  type QueryResult,
+} from 'nakar-core/graph-database';
 
 export class RamenAdapter extends Neo4jAdapter {
   public override async executeQuery(

@@ -1,6 +1,5 @@
 import { SMap } from 'nakar-core/map';
-import type { Node } from './Node';
-import type { Edge } from './Edge';
+import type { Edge, Node } from 'nakar-core/graph-database';
 
 export class QueryResult {
   public constructor(

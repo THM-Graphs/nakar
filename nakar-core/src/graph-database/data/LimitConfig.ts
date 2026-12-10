@@ -1,6 +1,8 @@
 import { match } from 'ts-pattern';
-import { LimitConfigType } from './LimitConfigType';
-import { LimitConfigCollectionType } from './LimitConfigCollectionType';
+import {
+  LimitConfigCollectionType,
+  LimitConfigType,
+} from 'nakar-core/graph-database';
 
 export class LimitConfig {
   public static readonly maximalElements: number = 5000;

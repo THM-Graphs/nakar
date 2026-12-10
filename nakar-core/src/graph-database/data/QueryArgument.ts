@@ -1,4 +1,4 @@
-import type { QueryArgumentDataType } from './QueryArgumentDataType';
+import type { QueryArgumentDataType } from 'nakar-core/graph-database';
 
 export class QueryArgument {
   private readonly _identifier: string;

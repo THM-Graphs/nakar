@@ -1,41 +1,31 @@
 import { match } from 'ts-pattern';
-import type {
-  Driver,
-  Record as Neo4jRecord,
-  RecordShape,
-  Session,
-} from 'neo4j-driver';
-import neo4j, { auth, driver as createDriver } from 'neo4j-driver';
-import type { SessionConfig } from 'neo4j-driver-core/types/driver';
+import type { Record as Neo4jRecord, RecordShape } from 'neo4j-driver';
 import { SSet } from 'nakar-core/set';
 import { SMap } from 'nakar-core/map';
-import type { GraphDatabaseAdapter } from '../../GraphDatabaseAdapter';
-import type { Credentials } from '../../data/Credentials';
-import { DatabaseType } from '../../data/DatabaseType';
-import type { QueryResult } from '../../data/QueryResult';
-import type { SearchCapabilities } from '../../data/SearchCapabilities';
-import type { Node } from '../../data/Node';
-import { LimitConfig } from '../../data/LimitConfig';
-import { Neo4jGraphElementsFactory } from './Neo4jGraphElementsFactory';
-import { ExpandNodePreviewResultEntry } from '../../data/ExpandNodePreviewResultEntry';
-import { ExpandNodePreviewResult } from '../../data/ExpandNodePreviewResult';
-import type { Stats } from '../../data/Stats';
-import type { EdgeStats } from '../../data/EdgeStats';
-import type { LabelStats } from '../../data/LabelStats';
-import { createHash, randomBytes } from 'crypto';
-import { LimitConfigType } from '../../data/LimitConfigType';
-import { LimitConfigCollectionType } from '../../data/LimitConfigCollectionType';
-import { QueryArgument } from '../../data/QueryArgument';
-import { QueryArgumentDataType } from '../../data/QueryArgumentDataType';
+import {
+  type Credentials,
+  DatabaseType,
+  type EdgeStats,
+  ExpandNodePreviewResult,
+  ExpandNodePreviewResultEntry,
+  type GraphDatabaseAdapter,
+  type LabelStats,
+  LimitConfig,
+  LimitConfigCollectionType,
+  LimitConfigType,
+  type Neo4jDelegate,
+  Neo4jGraphElementsFactory,
+  type Node,
+  QueryArgument,
+  QueryArgumentDataType,
+  type QueryResult,
+  type SearchCapabilities,
+  type Stats,
+} from 'nakar-core/graph-database';
 
 export class Neo4jAdapter implements GraphDatabaseAdapter {
-  private readonly _driverPool: SMap<string, Driver>;
-  private readonly _passwordHashSalt: string;
-
-  public constructor() {
-    this._driverPool = new SMap<string, Driver>();
-    this._passwordHashSalt = randomBytes(16).toString('hex');
-  }
+  /** Creates an adapter with the query delegate to use. */
+  public constructor(private readonly _delegate: Neo4jDelegate) {}
 
   public async executeQuery(
     credentials: Credentials,
@@ -52,15 +42,7 @@ export class Neo4jAdapter implements GraphDatabaseAdapter {
   }
 
   public async shutdown(): Promise<void> {
-    const errors: unknown[] = [];
-    for (const driver of this._driverPool.toValueArray()) {
-      try {
-        await driver.close();
-      } catch (error) {
-        errors.push(error);
-      }
-    }
-    this._driverPool.clear();
+    await this._delegate.shutdown();
   }
 
   public async loadConnectingRelationships(
@@ -154,48 +136,20 @@ export class Neo4jAdapter implements GraphDatabaseAdapter {
     const argsForQuery: Record<string, unknown> =
       this._createQueryArguments(queryArguments);
 
-    const driver: Driver = this._getDriver(credentials);
-
-    const sessionConfig: SessionConfig = {
-      defaultAccessMode: neo4j.session.READ,
-      database: credentials.database ?? undefined,
-    };
-    const session: Session = driver.session(sessionConfig);
-
-    try {
-      const factory: Neo4jGraphElementsFactory = new Neo4jGraphElementsFactory(
-        limitConfig,
-      );
-      await new Promise<void>(
-        (resolve: () => void, reject: (error: Error) => void): void => {
-          session
-            .run<RecordShape<string, unknown>>(query, argsForQuery, {
-              timeout: 2 * 60000,
-            })
-            .subscribe({
-              onNext: (
-                record: Neo4jRecord<RecordShape<string, unknown>>,
-              ): void => {
-                if (factory.limitReached) {
-                  /* discard result. */
-                } else {
-                  factory.collectRecord(record, credentials);
-                }
-              },
-              onCompleted: resolve,
-              onError: reject,
-            });
-        },
-      );
-
-      return factory.getResult();
-    } finally {
-      try {
-        await session.close();
-      } catch {
-        // Preserve the query outcome if session cleanup fails.
-      }
-    }
+    const factory: Neo4jGraphElementsFactory = new Neo4jGraphElementsFactory(
+      limitConfig,
+    );
+    await this._delegate.executeQuery(
+      credentials,
+      query,
+      argsForQuery,
+      (record: Neo4jRecord<RecordShape<string, unknown>>): void => {
+        if (!factory.limitReached) {
+          factory.collectRecord(record, credentials);
+        }
+      },
+    );
+    return factory.getResult();
   }
 
   protected async _loadConnectingRelationships(
@@ -595,31 +549,6 @@ ORDER BY lcount DESC, label ASC`,
         .exhaustive();
     }
     return result;
-  }
-
-  private _hashPassword(password: string | null): string {
-    return createHash('sha256')
-      .update(this._passwordHashSalt)
-      .update(password ?? '')
-      .digest('hex');
-  }
-
-  private _getDriver(
-    credentials: Extract<
-      Credentials,
-      { databaseType: DatabaseType.neo4j | DatabaseType.ramen }
-    >,
-  ): Driver {
-    const key: string = `${credentials.connectionUrl}::${credentials.username ?? 'default'}::${this._hashPassword(credentials.password)}`;
-    let driver: Driver | undefined = this._driverPool.get(key);
-    if (driver == null) {
-      driver = createDriver(
-        credentials.connectionUrl ?? '',
-        auth.basic(credentials.username ?? '', credentials.password ?? ''),
-      );
-      this._driverPool.set(key, driver);
-    }
-    return driver;
   }
 
   private async _getLabels(credentials: Credentials): Promise<SSet<string>> {

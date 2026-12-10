@@ -1,23 +1,27 @@
 import { SSet } from 'nakar-core/set';
 import { SMap } from 'nakar-core/map';
-import type { Credentials } from '../../data/Credentials';
-import { DatabaseType } from '../../data/DatabaseType';
-import type { ExpandNodePreviewResult } from '../../data/ExpandNodePreviewResult';
-import { LimitConfig } from '../../data/LimitConfig';
-import type { QueryResult } from '../../data/QueryResult';
-import type { SearchCapabilities } from '../../data/SearchCapabilities';
-import { SparqlAdapter } from '../sparql/SparqlAdapter';
-import type { Node } from '../../data/Node';
-import type { ExpandNodePreviewResultEntry } from '../../data/ExpandNodePreviewResultEntry';
+import {
+  type Credentials,
+  DatabaseType,
+  type Edge,
+  type ExpandNodePreviewResult,
+  type ExpandNodePreviewResultEntry,
+  LimitConfig,
+  type Node,
+  type QueryArgument,
+  type QueryResult,
+  type SearchCapabilities,
+  SparqlAdapter,
+  type SparqlDelegate,
+} from 'nakar-core/graph-database';
 import type { BindingsStream } from '@comunica/types';
 import type { Term } from '@rdfjs/types';
 import toNT from '@rdfjs/to-ntriples';
-import type { Edge } from '../../data/Edge';
-import type { QueryArgument } from '../../data/QueryArgument';
 
 export class WikidataAdapter extends SparqlAdapter {
-  public constructor() {
-    super((node: Node): void => {
+  /** Creates an adapter with the SPARQL delegate to use. */
+  public constructor(delegate: SparqlDelegate) {
+    super(delegate, (node: Node): void => {
       const url: URL | null = URL.parse(node.nativeId.slice(1, -1));
       const qid: string | undefined = url?.pathname.split('/').at(-1);
       if (qid == null || qid.length === 0) {
