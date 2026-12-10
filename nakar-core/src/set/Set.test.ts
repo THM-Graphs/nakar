@@ -221,6 +221,18 @@ describe('SSet', (): void => {
   });
 
   describe('isEqual', (): void => {
+    it('returns false when all values match but the other set is larger', (): void => {
+      // given
+      const base: SSet<number> = new SSet<number>([1, 2]);
+      const larger: SSet<number> = new SSet<number>([1, 2, 3]);
+
+      // when
+      const actual: boolean = base.isEqual(larger);
+
+      // then
+      assert.equal(actual, false);
+    });
+
     it('returns true for same values in different order', (): void => {
       // given
       const base: SSet<number> = new SSet<number>([1, 2, 3]);

@@ -59,6 +59,18 @@ describe('CombinationCache', (): void => {
   });
 
   describe('hasCombination', (): void => {
+    it('returns false when only the first value is known', (): void => {
+      // given
+      const cache: CombinationCache = new CombinationCache();
+      cache.addCombination('a', 'b');
+
+      // when
+      const actual: boolean = cache.hasCombination('a', 'unknown');
+
+      // then
+      assert.equal(actual, false);
+    });
+
     it('returns true for a recorded pair', (): void => {
       // given
       const cache: CombinationCache = new CombinationCache();

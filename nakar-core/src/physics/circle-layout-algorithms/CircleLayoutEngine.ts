@@ -2,7 +2,6 @@
  * Platziert große Werte maximal weit auseinander in einem Kreis.
  * Je größer der Wert, desto weiter sollen die Elemente voneinander entfernt sein.
  */
-
 export class CircleLayoutEngine {
   /**
    * Returns a circular ordering that distributes the highest-valued third evenly

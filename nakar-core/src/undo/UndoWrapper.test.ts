@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { UndoWrapper } from './UndoWrapper';
+import type { UndoWrapperSettings } from './UndoWrapperSettings';
 
 interface TestState {
   count: number;
@@ -20,6 +21,19 @@ const createUndoWrapper = (
 };
 
 describe('UndoWrapper', (): void => {
+  describe('settings', (): void => {
+    it('returns the configured history capacity', (): void => {
+      // given
+      const undo: UndoWrapper<TestState> = createUndoWrapper(3);
+
+      // when
+      const actual: UndoWrapperSettings = undo.settings;
+
+      // then
+      assert.equal(actual.maximumStackSize, 3);
+    });
+  });
+
   describe('transaction', (): void => {
     it('updates current state and exposes undo action', (): void => {
       // given
