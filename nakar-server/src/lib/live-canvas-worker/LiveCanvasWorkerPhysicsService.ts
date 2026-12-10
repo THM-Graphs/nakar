@@ -1,17 +1,19 @@
 import type { MessagePort } from 'node:worker_threads';
 import { parentPort } from 'node:worker_threads';
-import { PhysicsSimulation } from '../../packages/physics/PhysicsSimulation';
+import {
+  PhysicsSimulation,
+  type PhysicalGraph,
+  type PhysicalNode,
+  type PhysicsSimulationEventSlowTick,
+} from 'nakar-core/physics';
 import type { LiveCanvasWorkerData } from './LiveCanvasWorkerData';
 import type { WTActionSetGraph } from './worker-events/WTActionSetGraph';
 import type { WTAction } from './worker-events/WTAction';
 import { match } from 'ts-pattern';
 import type { WTEvent } from './worker-events/WTEvent';
 import type { WTActionMoveNodes } from './worker-events/WTActionMoveNodes';
-import type { PhysicalGraph } from '../../packages/physics/physical-graph/PhysicalGraph';
-import type { PhysicalNode } from '../../packages/physics/physical-graph/PhysicalNode';
 import type { WTActionTriggerPhysics } from './worker-events/WTActionTriggerPhysics';
 import type { WTActionSetLocks } from './worker-events/WTActionSetLocks';
-import type { PhysicsSimulationEventSlowTick } from '../../packages/physics/PhysicsSimulationEventSlowTick';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';
 

@@ -26,7 +26,7 @@ import { JWT } from '../../decorators/JWT';
 import { AuthService } from '../../../auth/AuthService';
 import { UpdateProjectRequestBodyDto } from './dto/UpdateProjectRequestBodyDto';
 import { LiveCanvasService } from '../../../live-canvas/LiveCanvasService';
-import { SMap } from '../../../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
 import { LiveCanvasUser } from '../../../live-canvas/data/LiveCanvasUser';
 import { match } from 'ts-pattern';
 import { DatabaseConnectionDatabaseType } from '../database-connection/dto/DatabaseConnectionDatabaseType';

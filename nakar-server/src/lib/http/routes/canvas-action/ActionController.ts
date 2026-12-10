@@ -8,9 +8,9 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { LoadScenarioRequestBodyDto } from './dto/LoadScenarioRequestBodyDto';
-import { SMap } from '../../../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
 import { ExpandNodeRequestBodyDto } from './dto/ExpandNodeRequestBodyDto';
-import { SSet } from '../../../../packages/set/Set';
 import { DeleteElementsRequestBodyDto } from './dto/DeleteElementsRequestBodyDto';
 import { ScenarioArgumentDto } from './dto/ScenarioArgumentDto';
 import { UnlockNodesRequestBodyDto } from './dto/UnlockNodesRequestBodyDto';

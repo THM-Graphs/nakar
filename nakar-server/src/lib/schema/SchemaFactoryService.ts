@@ -1,13 +1,13 @@
 import { LiveCanvasUndoableData } from '../live-canvas/data/LiveCanvasUndoableData';
 import { GraphNode } from '../live-canvas/graph/GraphNode';
 import { GraphEdge } from '../live-canvas/graph/GraphEdge';
-import { SMap } from '../../packages/map/Map';
-import { SSet } from '../../packages/set/Set';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
 import { LiveCanvasMetaData } from '../live-canvas/graph/LiveCanvasMetaData';
 import { PropertyCollection } from '../live-canvas/graph/PropertyCollection';
 import { DatabaseService } from '../database/DatabaseService';
 import type { Modules } from '@strapi/strapi';
-import { Range } from '../../packages/range/Range';
 import { Logger } from '@strapi/logger';
 import { createChildLogger } from '../logger/createChildLogger';
 import { Profiler } from 'winston';

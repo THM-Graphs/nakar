@@ -14,7 +14,7 @@ import type { PostAuthResponseBodyDto } from '../auth/dto/PostAuthResponseBodyDt
 import type { DatabaseConnectionDto } from '../../../schema/dtos/DatabaseConnectionDto';
 import { DatabaseConnectionDatabaseType } from '../database-connection/dto/DatabaseConnectionDatabaseType';
 import { NodeConfigurationTypeDto } from '../../../schema/dtos/NodeConfigurationTypeDto';
-import { Encryption } from '../../../../packages/encryption/Encryption';
+import { Encryption } from 'nakar-core/encryption';
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- Zod validates the nested enum values at runtime.
 const databaseSchema: z.ZodType<DatabaseConnectionDto> = z.strictObject({

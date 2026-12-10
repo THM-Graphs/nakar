@@ -3,7 +3,7 @@ import type { Logger } from '@strapi/logger';
 import type { AddressInfo } from 'node:net';
 import z from 'zod';
 import { createChildLogger } from '../logger/createChildLogger';
-import { SSet } from '../../packages/set/Set';
+import { SSet } from 'nakar-core/set';
 
 @Injectable()
 export class StrapiService {

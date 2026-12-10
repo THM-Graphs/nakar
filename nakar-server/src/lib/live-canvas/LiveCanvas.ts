@@ -1,6 +1,18 @@
 import { LiveCanvasArgument } from './graph/LiveCanvasArgument';
 import { LiveCanvasParameter } from './graph/LiveCanvasParameter';
-import { SMap } from '../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import {
+  HierarchyGraphLayoutEngine,
+  type PhysicalGraph,
+  type PhysicalNode,
+  CircleLayoutEngine,
+} from 'nakar-core/physics';
+import {
+  TaskQueue,
+  type TaskQueueState,
+  TaskQueueTask,
+} from 'nakar-core/task-queue';
 import type { LiveCanvasUndoableData } from './data/LiveCanvasUndoableData';
 import type { Observable, Subscription } from 'rxjs';
 import { Subject } from 'rxjs';
@@ -14,15 +26,11 @@ import { NotFound } from 'http-errors';
 import { PositionsCache } from './graph/PositionsCache';
 import type { CanvasEventNotAllNodesLoaded } from './events/CanvasEventNotAllNodesLoaded';
 import { ElementCreationReason } from './graph/ElementCreationReason';
-import { SSet } from '../../packages/set/Set';
 import { GraphEdge } from './graph/GraphEdge';
 import { v4 } from 'uuid';
 import { PropertyCollection } from './graph/PropertyCollection';
 import { ElementPosition } from './graph/ElementPosition';
 import { PhysicsWorker } from './PhysicsWorker';
-import { TaskQueue } from '../../packages/task-queue/TaskQueue';
-import type { TaskQueueState } from '../../packages/task-queue/TaskQueueState';
-import { TaskQueueTask } from '../../packages/task-queue/TaskQueueTask';
 import type { ExternalGraphDatabaseRelationship } from '../external-database/data/ExternalGraphDatabaseRelationship';
 import type { ExternalGraphDatabaseQueryResult } from '../external-database/data/ExternalGraphDatabaseQueryResult';
 import { ExternalGraphDatabaseQueryLimitConfig } from '../external-database/data/ExternalGraphDatabaseQueryLimitConfig';
@@ -53,13 +61,9 @@ import { LiveCanvasScenarioGroup } from './data/LiveCanvasScenarioGroup';
 import type { SchemaFactoryService } from '../schema/SchemaFactoryService';
 import { LiveCanvasScenario } from './data/LiveCanvasScenario';
 import type { MonitoringService } from '../monitoring/MonitoringService';
-import { HierarchyGraphLayoutEngine } from '../../packages/physics/hierarchy-graph-layout/HierarchyGraphLayoutEngine';
 import type { LayoutSpecificationHierarchyDto } from '../http/routes/canvas-action/dto/LayoutSpecificationHierarchyDto';
 import type { LiveCanvasViewSettingsColorIndex } from './view-settings/LiveCanvasViewSettingsColorIndex';
 import { LiveCanvasViewSettingsDefaultValues } from './view-settings/LiveCanvasViewSettingsDefaultValues';
-import type { PhysicalGraph } from '../../packages/physics/physical-graph/PhysicalGraph';
-import type { PhysicalNode } from '../../packages/physics/physical-graph/PhysicalNode';
-import { CircleLayoutEngine } from '../../packages/physics/circle-layout-algorithms/CircleLayoutEngine';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { CanvasDto } from '../schema/dtos/CanvasDto';
 import { databaseBelongsToCanvas } from '../policies/databaseBelongsToCanvas';

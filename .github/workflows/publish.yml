@@ -36,7 +36,8 @@ jobs:
       - name: Build & Push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-server
+          context: .
+          file: ./nakar-server/Dockerfile
           pull: true
           push: true
           tags: ghcr.io/thm-graphs/nakar/server:${{ env.IMAGE_VERSION }}
@@ -70,7 +71,8 @@ jobs:
       - name: Build & Push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-client-web
+          context: .
+          file: ./nakar-client-web/Dockerfile
           pull: true
           push: true
           tags: ghcr.io/thm-graphs/nakar/client-web:${{ env.IMAGE_VERSION }}
@@ -104,7 +106,8 @@ jobs:
       - name: Build & Push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-db-pole
+          context: .
+          file: ./nakar-db-pole/Dockerfile
           pull: true
           push: true
           tags: ghcr.io/thm-graphs/nakar/db-pole:${{ env.IMAGE_VERSION }}
@@ -138,7 +141,8 @@ jobs:
       - name: Build & Push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: ./nakar-db-examples
+          context: .
+          file: ./nakar-db-examples/Dockerfile
           pull: true
           push: true
           tags: ghcr.io/thm-graphs/nakar/db-examples:${{ env.IMAGE_VERSION }}

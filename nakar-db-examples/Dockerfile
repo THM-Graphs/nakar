@@ -2,7 +2,7 @@ FROM neo4j:2026-community
 
 # ENV NEO4J_PLUGINS="[\"apoc\", \"graph-data-science\"]"
 
-COPY import /import
+COPY nakar-db-examples/import /import
 RUN neo4j-admin database import full \
     --nodes=/import/nodes/authors/nodes.csv \
     --nodes=/import/nodes/institutions/nodes.csv \

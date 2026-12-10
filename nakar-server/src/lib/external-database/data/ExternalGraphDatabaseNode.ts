@@ -1,4 +1,4 @@
-import type { SSet } from '../../../packages/set/Set';
+import type { SSet } from 'nakar-core/set';
 import type { ExternalGraphDatabaseCredentials } from './ExternalGraphDatabaseCredentials';
 
 export interface ExternalGraphDatabaseNode {

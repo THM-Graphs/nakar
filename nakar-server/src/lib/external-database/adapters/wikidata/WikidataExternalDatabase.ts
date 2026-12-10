@@ -1,5 +1,6 @@
 import type { LiveCanvasArgument } from '../../../live-canvas/graph/LiveCanvasArgument';
-import { SSet } from '../../../../packages/set/Set';
+import { SSet } from 'nakar-core/set';
+import { SMap } from 'nakar-core/map';
 import type { ExternalGraphDatabaseCredentials } from '../../data/ExternalGraphDatabaseCredentials';
 import type { ExternalGraphDatabaseExpandNodePreview } from '../../data/ExternalGraphDatabaseExpandNodePreview';
 import { ExternalGraphDatabaseQueryLimitConfig } from '../../data/ExternalGraphDatabaseQueryLimitConfig';
@@ -7,7 +8,6 @@ import type { ExternalGraphDatabaseQueryResult } from '../../data/ExternalGraphD
 import type { ExternalGraphDatabaseSearchCapabilities } from '../../data/ExternalGraphDatabaseSearchCapabilities';
 import { SparqlExternalDatabase } from '../sparql/SparqlExternalDatabase';
 import type { ExternalGraphDatabaseNode } from '../../data/ExternalGraphDatabaseNode';
-import { SMap } from '../../../../packages/map/Map';
 import type { ExternalGraphDatabaseExpandNodePreviewEntry } from '../../data/ExternalGraphDatabaseExpandNodePreviewEntry';
 import type { BindingsStream } from '@comunica/types';
 import type { Term } from '@rdfjs/types';

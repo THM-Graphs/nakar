@@ -1,4 +1,4 @@
-import type { ScaleType } from '../../../packages/range/ScaleType';
+import type { ScaleType } from 'nakar-core/range';
 import type { LiveCanvasEdgeViewSettingsState } from './LiveCanvasEdgeViewSettingsState';
 import type { LiveCanvasLabelViewSettingsState } from './LiveCanvasLabelViewSettingsState';
 

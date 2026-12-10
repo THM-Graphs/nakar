@@ -1,4 +1,4 @@
-import type { Range } from '../../../packages/range/Range';
+import type { Range } from 'nakar-core/range';
 import type { LiveCanvasEdgeViewSettingsDto } from '../../schema/dtos/LiveCanvasEdgeViewSettingsDto';
 import type { LiveCanvasLabelViewSettingsDto } from '../../schema/dtos/LiveCanvasLabelViewSettingsDto';
 import type { LiveCanvasViewSettingsColorIndex } from './LiveCanvasViewSettingsColorIndex';

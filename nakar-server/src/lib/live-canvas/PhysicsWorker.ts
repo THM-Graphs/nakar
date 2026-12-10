@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import type { WTEvent } from '../live-canvas-worker/worker-events/WTEvent';
-import type { PhysicalGraph } from '../../packages/physics/physical-graph/PhysicalGraph';
+import type { PhysicalGraph } from 'nakar-core/physics';
 import type { LiveCanvasWorkerData } from '../live-canvas-worker/LiveCanvasWorkerData';
 import path from 'path';
 import type { WTAction } from '../live-canvas-worker/worker-events/WTAction';

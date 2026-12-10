@@ -2,15 +2,17 @@ import { GraphNode } from '../graph/GraphNode';
 import { GraphEdge } from '../graph/GraphEdge';
 import { LiveCanvasMetaData } from '../graph/LiveCanvasMetaData';
 import { z } from 'zod';
-import { SMap } from '../../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
+import type {
+  PhysicalGraph,
+  PhysicalNode,
+  PhysicalEdge,
+} from 'nakar-core/physics';
+import { SSet } from 'nakar-core/set';
+import type { Range } from 'nakar-core/range';
 import { v4 as uuidv4 } from 'uuid';
 import { NodeIndex } from '../graph/NodeIndex';
 import { EdgeIndex } from '../graph/EdgeIndex';
-import type { PhysicalGraph } from '../../../packages/physics/physical-graph/PhysicalGraph';
-import type { PhysicalNode } from '../../../packages/physics/physical-graph/PhysicalNode';
-import type { PhysicalEdge } from '../../../packages/physics/physical-graph/PhysicalEdge';
-import { SSet } from '../../../packages/set/Set';
-import type { Range } from '../../../packages/range/Range';
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../../logger/createChildLogger';
 import type { Profiler } from 'winston';

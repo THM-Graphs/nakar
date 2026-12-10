@@ -1,32 +1,42 @@
-FROM node:24-alpine AS deps
-WORKDIR /app
+FROM node:24-alpine AS builder
 
 RUN apk add --no-cache python3 make g++ linux-headers
 
-COPY package.json package-lock.json .npmrc ./
+WORKDIR /nakar-core
+
+COPY nakar-core/package.json nakar-core/package-lock.json nakar-core/.npmrc ./
 RUN npm ci
 
-FROM deps AS production-deps
+COPY nakar-core/src ./src
+COPY nakar-core/tsconfig.json ./
+RUN npm run build
 RUN npm prune --omit=dev
 
-FROM deps AS builder
+WORKDIR /app
 
-COPY config ./config
-COPY database ./database
-COPY src ./src
-COPY types ./types
-COPY babel.config.js ./
-COPY tsconfig.json ./
+COPY nakar-server/package.json nakar-server/package-lock.json nakar-server/.npmrc ./
+RUN npm ci
+
+COPY nakar-server/config ./config
+COPY nakar-server/database ./database
+COPY nakar-server/src ./src
+COPY nakar-server/types ./types
+COPY nakar-server/babel.config.js ./
+COPY nakar-server/tsconfig.json ./
 
 RUN NODE_ENV=production npm run build
+RUN npm prune --omit=dev
 
 FROM node:24-alpine AS production
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-COPY --from=production-deps /app/node_modules ./node_modules
-COPY public/robots.txt ./public/robots.txt
-COPY favicon.ico ./
+COPY nakar-server/package.json nakar-server/package-lock.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /nakar-core/package.json /nakar-core/package.json
+COPY --from=builder /nakar-core/artifacts/dist/ /nakar-core/artifacts/dist/
+COPY --from=builder /nakar-core/node_modules/ /nakar-core/node_modules/
+COPY nakar-server/public/robots.txt ./public/robots.txt
+COPY nakar-server/favicon.ico ./
 # Unpack dist folder so strapi will find src dir to run
 COPY --from=builder /app/dist ./
 

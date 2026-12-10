@@ -1,10 +1,11 @@
-import { SMap } from '../../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
+import { IdHash } from 'nakar-core/hash';
 import { GraphNode } from './GraphNode';
-import { SSet } from '../../../packages/set/Set';
 import type { ExternalGraphDatabaseNode } from '../../external-database/data/ExternalGraphDatabaseNode';
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
-import { Range } from '../../../packages/range/Range';
 import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import type { ElementCreationReason } from './ElementCreationReason';
 import { LabelIndex } from './LabelIndex';
@@ -12,7 +13,6 @@ import type { DatabaseReferenceCache } from '../../schema/DatabaseReferenceCache
 import type { Logger } from '@strapi/logger';
 import { createChildLogger } from '../../logger/createChildLogger';
 import Handlebars from 'handlebars';
-import { IdHash } from '../../../packages/hash/IdHash';
 import type { Modules } from '@strapi/strapi';
 
 export class NodeIndex {

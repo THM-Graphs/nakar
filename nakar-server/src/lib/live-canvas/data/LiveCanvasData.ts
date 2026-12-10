@@ -1,5 +1,5 @@
 import { LiveCanvasUndoableData } from './LiveCanvasUndoableData';
-import { UndoWrapper } from '../../../packages/undo/UndoWrapper';
+import { UndoWrapper } from 'nakar-core/undo';
 import { LiveCanvasViewSettings } from '../view-settings/LiveCanvasViewSettings';
 import type { LiveCanvasUser } from './LiveCanvasUser';
 import z from 'zod';

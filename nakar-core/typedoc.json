@@ -1,0 +1,12 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "NAKAR Core",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "basePath": "src",
+  "tsconfig": "tsconfig.json",
+  "readme": "README.md",
+  "exclude": ["**/*.test.ts", "**/testing/**"],
+  "excludePrivate": false,
+  "out": "artifacts/docs"
+}

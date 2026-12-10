@@ -1,13 +1,13 @@
-import { SMap } from '../../../packages/map/Map';
+import { SMap } from 'nakar-core/map';
+import { SSet } from 'nakar-core/set';
+import { Range } from 'nakar-core/range';
+import { IdHash } from 'nakar-core/hash';
 import { GraphEdge } from './GraphEdge';
 import type { GraphNode } from './GraphNode';
-import { SSet } from '../../../packages/set/Set';
 import type { ExternalGraphDatabaseRelationship } from '../../external-database/data/ExternalGraphDatabaseRelationship';
 import { PropertyCollection } from './PropertyCollection';
-import { Range } from '../../../packages/range/Range';
 import type { NodeIndex } from './NodeIndex';
 import type { ElementCreationReason } from './ElementCreationReason';
-import { IdHash } from '../../../packages/hash/IdHash';
 
 export class EdgeIndex {
   private readonly _byId: SMap<string, GraphEdge>;
