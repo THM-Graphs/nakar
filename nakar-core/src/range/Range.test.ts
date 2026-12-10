@@ -118,7 +118,52 @@ describe('Range', (): void => {
     });
   });
 
+  describe('isScalable', (): void => {
+    it('returns true for positive bounds', (): void => {
+      // given
+      const source: Range = new Range({ floor: 1, ceiling: 2 });
+
+      // then
+      assert.equal(source.isScalable(), true);
+    });
+
+    it('returns true when both bounds are zero', (): void => {
+      // given
+      const source: Range = new Range({ floor: 0, ceiling: 0 });
+
+      // then
+      assert.equal(source.isScalable(), true);
+    });
+
+    it('returns false when only the floor is negative', (): void => {
+      // given
+      const source: Range = new Range({ floor: -1, ceiling: 1 });
+
+      // then
+      assert.equal(source.isScalable(), false);
+    });
+
+    it('returns false when both bounds are negative', (): void => {
+      // given
+      const source: Range = new Range({ floor: -2, ceiling: -1 });
+
+      // then
+      assert.equal(source.isScalable(), false);
+    });
+  });
+
   describe('scaleValueLinear', (): void => {
+    it('throws when the source floor is negative', (): void => {
+      // given
+      const source: Range = new Range({ floor: -1, ceiling: 1 });
+
+      // then
+      assert.throws(
+        (): number => source.scaleValueLinear(Range.one(), 0),
+        /Cannot scale a Range with negative bounds\./,
+      );
+    });
+
     it('maps value proportionally for non-zero delta', (): void => {
       // given
       const from: Range = new Range({ floor: 0, ceiling: 10 });
@@ -158,6 +203,22 @@ describe('Range', (): void => {
   });
 
   describe('scaled', (): void => {
+    it('throws before applying the scaler when both bounds are negative', (): void => {
+      // given
+      const source: Range = new Range({ floor: -2, ceiling: -1 });
+      const scaler = (): number => {
+        return assert.fail(
+          'The scaler must not be called for negative bounds.',
+        );
+      };
+
+      // then
+      assert.throws(
+        (): Range => source.scaled(scaler),
+        /Cannot scale a Range with negative bounds\./,
+      );
+    });
+
     it('transforms floor using scaler', (): void => {
       // given
       const source: Range = new Range({ floor: 2, ceiling: 4 });
@@ -212,6 +273,26 @@ describe('Range', (): void => {
   });
 
   describe('scaleValue', (): void => {
+    it('throws when the source floor is negative', (): void => {
+      // given
+      const source: Range = new Range({ floor: -1, ceiling: 10 });
+
+      // then
+      assert.throws(
+        (): number => source.scaleValue(Range.one(), 1, 'log10'),
+        /Cannot scale a Range with negative bounds\./,
+      );
+    });
+
+    it('supports positive bounds below one on a logarithmic scale', (): void => {
+      // given
+      const source: Range = new Range({ floor: 0.25, ceiling: 1 });
+      const target: Range = new Range({ floor: 0, ceiling: 10 });
+
+      // then
+      assert.equal(source.scaleValue(target, 0.5, 'log2'), 5);
+    });
+
     it('supports linear mode', (): void => {
       // given
       const from: Range = new Range({ floor: 0, ceiling: 10 });

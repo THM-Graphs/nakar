@@ -44,6 +44,8 @@ export class Range {
   /**
    * Transforms the value and source bounds using the chosen scale, then maps the
    * result to the target interval.
+   *
+   * @throws If either bound of the source interval is negative.
    */
   public scaleValue(to: Range, value: number, scaleType: ScaleType): number {
     const scaler = (i: number): number => {
@@ -58,18 +60,18 @@ export class Range {
         .exhaustive();
     };
 
-    return this.scaled(scaler).scaleValueLinear(to, scaler(value));
+    return this.scaled(scaler)._scaleValueLinear(to, scaler(value));
   }
 
   /**
    * Linearly maps a value to the target interval. A zero-width source maps to
    * the target's lower bound.
+   *
+   * @throws If either bound of the source interval is negative.
    */
   public scaleValueLinear(to: Range, value: number): number {
-    if (this.delta === 0) {
-      return to.floor;
-    }
-    return to.floor + to.delta * this.positionOfValueInPercent(value);
+    this._assertScalable();
+    return this._scaleValueLinear(to, value);
   }
 
   /**
@@ -80,11 +82,38 @@ export class Range {
     return (value - this.floor) / this.delta;
   }
 
-  /** Applies the supplied function to both bounds and constructs a new interval. */
+  /**
+   * Applies the supplied function to both bounds and constructs a new interval.
+   *
+   * @throws If either bound of this interval is negative.
+   */
   public scaled(scaler: (i: number) => number): Range {
+    this._assertScalable();
     return new Range({
       floor: scaler(this.floor),
       ceiling: scaler(this.ceiling),
     });
+  }
+
+  /**
+   * Checks whether this interval satisfies the bound requirement for scaling.
+   *
+   * @returns False if either bound is negative, otherwise true.
+   */
+  public isScalable(): boolean {
+    return !(this.floor < 0 || this.ceiling < 0);
+  }
+
+  private _assertScalable(): void {
+    if (!this.isScalable()) {
+      throw new Error('Cannot scale a Range with negative bounds.');
+    }
+  }
+
+  private _scaleValueLinear(to: Range, value: number): number {
+    if (this.delta === 0) {
+      return to.floor;
+    }
+    return to.floor + to.delta * this.positionOfValueInPercent(value);
   }
 }
