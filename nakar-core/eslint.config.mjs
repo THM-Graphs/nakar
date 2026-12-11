@@ -49,6 +49,11 @@ export default defineConfig([
       'no-restricted-syntax': [
         'error',
         { selector: 'SwitchStatement', message: 'Use TS-Pattern' },
+        {
+          selector:
+            'VariableDeclarator > :matches(ObjectPattern, ArrayPattern).id, AssignmentExpression > :matches(ObjectPattern, ArrayPattern).left',
+          message: 'Use explicit property or index access instead of destructuring.',
+        },
       ],
       '@typescript-eslint/naming-convention': [
         'error',
