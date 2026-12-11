@@ -4,8 +4,8 @@ import { Range } from 'nakar-core/range';
 import { IdHash } from 'nakar-core/hash';
 import { Node } from './Node';
 import type {
-  Configuration,
   Node as ExternalNode,
+  NodeConfiguration,
 } from 'nakar-core/graph-database';
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
@@ -120,17 +120,17 @@ export class NodeIndex {
   public addGraphNodes(
     nodes: ExternalNode[],
     creationAction: ElementCreationReason,
-    configuration: Configuration,
+    nodeConfigurations: NodeConfiguration[],
   ): void {
     for (const node of nodes) {
-      this.addGraphNode(node, creationAction, configuration);
+      this.addGraphNode(node, creationAction, nodeConfigurations);
     }
   }
 
   public addGraphNode(
     node: ExternalNode,
     creationAction: ElementCreationReason,
-    configuration: Configuration,
+    nodeConfigurations: NodeConfiguration[],
   ): Node | null {
     const mutableNode: Node = new Node({
       id: node.source.nakarId + '_' + IdHash.create(node.nativeId),
@@ -145,8 +145,8 @@ export class NodeIndex {
       sourceTitle: node.source.nakarTitle,
       compressed: new SSet(),
       creationAction: creationAction,
-      url: this._getUrl(node, configuration),
-      coverImageUrl: this._getCoverImageUrl(node, configuration),
+      url: this._getUrl(node, nodeConfigurations),
+      coverImageUrl: this._getCoverImageUrl(node, nodeConfigurations),
       scenarioGroups: [],
       noteReferences: new SSet(),
     });
@@ -290,9 +290,9 @@ export class NodeIndex {
 
   private _getCoverImageUrl(
     node: ExternalNode,
-    configuration: Configuration,
+    nodeConfigurations: NodeConfiguration[],
   ): URL | null {
-    for (const nodeConfig of configuration.nodeConfigurations) {
+    for (const nodeConfig of nodeConfigurations) {
       if (
         nodeConfig.label == null ||
         nodeConfig.linkTemplate == null ||
@@ -338,9 +338,9 @@ export class NodeIndex {
 
   private _getUrl(
     node: ExternalNode,
-    configuration: Configuration,
+    nodeConfigurations: NodeConfiguration[],
   ): URL | null {
-    for (const nodeConfig of configuration.nodeConfigurations) {
+    for (const nodeConfig of nodeConfigurations) {
       if (
         nodeConfig.label == null ||
         nodeConfig.linkTemplate == null ||

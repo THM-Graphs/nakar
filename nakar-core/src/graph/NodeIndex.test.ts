@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  DatabaseType,
-  type Configuration,
-  type Node as ExternalNode,
-  type NodeConfiguration,
+import type {
+  Node as ExternalNode,
+  NodeConfiguration,
 } from 'nakar-core/graph-database';
 import { ElementCreationReason, Node, NodeIndex } from './index';
 import { GraphTestData } from './testing/GraphTestData.test';
@@ -28,16 +26,13 @@ describe('NodeIndex', (): void => {
         linkTemplate: 'https://example.org/image/{{value}}',
         valueRegex: '^Ada',
       };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [link, image],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [link, image];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -72,16 +67,13 @@ describe('NodeIndex', (): void => {
         urlEncode: true,
       };
       const configuredRule: NodeConfiguration = { ...rule, label: 'Place' };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [configuredRule],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [configuredRule];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -104,16 +96,13 @@ describe('NodeIndex', (): void => {
         ...rule,
         property: 'missing',
       };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [configuredRule],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [configuredRule];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -136,16 +125,13 @@ describe('NodeIndex', (): void => {
         ...rule,
         linkTemplate: 'invalid',
       };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [configuredRule],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [configuredRule];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -162,18 +148,15 @@ describe('NodeIndex', (): void => {
         linkTemplate: '{{',
         urlEncode: true,
       };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [
-          link,
-          { ...link, type: 'image', valueRegex: null },
-        ],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [
+        link,
+        { ...link, type: 'image', valueRegex: null },
+      ];
 
       const node: Node | null = index.addGraphNode(
         GraphTestData.externalNode('n'),
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       assert.ok(node);
@@ -197,16 +180,13 @@ describe('NodeIndex', (): void => {
         ...rule,
         valueRegex: '^Grace',
       };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [configuredRule],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [configuredRule];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -227,16 +207,13 @@ describe('NodeIndex', (): void => {
         valueRegex: null,
       };
       const configuredRule: NodeConfiguration = { ...rule, valueRegex: '[' };
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [configuredRule],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [configuredRule];
 
       // when
       const node: Node | null = index.addGraphNode(
         external,
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -251,16 +228,13 @@ describe('NodeIndex', (): void => {
         compressed: ['n'],
       });
       const index: NodeIndex = new NodeIndex([cluster]);
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [];
 
       // when
       const node: Node | null = index.addGraphNode(
         GraphTestData.externalNode('n'),
         ElementCreationReason.query,
-        configuration,
+        nodeConfigurations,
       );
 
       // then
@@ -280,13 +254,14 @@ describe('NodeIndex', (): void => {
         GraphTestData.externalNode('b'),
         GraphTestData.externalNode('a'),
       ];
-      const configuration: Configuration = {
-        databaseType: DatabaseType.neo4j,
-        nodeConfigurations: [],
-      };
+      const nodeConfigurations: NodeConfiguration[] = [];
 
       // when
-      index.addGraphNodes(nodes, ElementCreationReason.query, configuration);
+      index.addGraphNodes(
+        nodes,
+        ElementCreationReason.query,
+        nodeConfigurations,
+      );
 
       // then
       assert.equal(index.size, 2);
