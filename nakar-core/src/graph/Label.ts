@@ -1,7 +1,7 @@
 import type { ElementColor } from './color/ElementColor';
 import type { SSet } from 'nakar-core/set';
 
-export class GraphLabel {
+export class Label {
   public readonly color: ElementColor;
   public readonly count: number;
   public readonly sources: SSet<string>;
@@ -16,8 +16,8 @@ export class GraphLabel {
     this.sources = data.sources;
   }
 
-  public byIncrementingCount(source: string): GraphLabel {
-    return new GraphLabel({
+  public byIncrementingCount(source: string): Label {
+    return new Label({
       color: this.color,
       count: this.count + 1,
       sources: this.sources.byAdding(source),

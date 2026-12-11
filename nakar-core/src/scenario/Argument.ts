@@ -1,14 +1,14 @@
-import type { LiveCanvasParameterDataType } from './LiveCanvasParameterDataType';
+import type { ParameterDataType } from './ParameterDataType';
 
-export class LiveCanvasArgument {
+export class Argument {
   private readonly _identifier: string;
   private readonly _value: unknown;
-  private readonly _dataType: LiveCanvasParameterDataType;
+  private readonly _dataType: ParameterDataType;
 
   public constructor(data: {
     identifier: string;
     value: unknown;
-    dataType: LiveCanvasParameterDataType;
+    dataType: ParameterDataType;
   }) {
     this._identifier = data.identifier;
     this._value = data.value;
@@ -23,7 +23,7 @@ export class LiveCanvasArgument {
     return this._value;
   }
 
-  public get dataType(): LiveCanvasParameterDataType {
+  public get dataType(): ParameterDataType {
     return this._dataType;
   }
 }

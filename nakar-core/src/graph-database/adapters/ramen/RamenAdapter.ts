@@ -2,6 +2,7 @@ import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import {
   type AnnotationCandidate,
+  type Configuration,
   type Credentials,
   DatabaseType,
   type Edge,
@@ -18,6 +19,7 @@ export class RamenAdapter extends Neo4jAdapter {
     query: string,
     queryArguments: QueryArgument[],
     limitConfig: LimitConfig,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     if (credentials.databaseType !== DatabaseType.ramen) {
       throw new Error('Ramen credentials are required.');
@@ -28,12 +30,15 @@ export class RamenAdapter extends Neo4jAdapter {
       queryArguments,
       limitConfig,
     );
-    if (!limitConfig.shouldCollectGraphElements()) {
+    if (
+      configuration?.databaseType !== DatabaseType.ramen ||
+      !limitConfig.shouldCollectGraphElements()
+    ) {
       return result;
     }
 
     const titleProperties: SMap<string, string> = new SMap<string, string>();
-    for (const rule of credentials.ramenEdgeConfig) {
+    for (const rule of configuration.ramenEdgeTitles) {
       const titleProperty: string | null = rule.titleProperty;
       titleProperties.set(
         rule.annotationType,

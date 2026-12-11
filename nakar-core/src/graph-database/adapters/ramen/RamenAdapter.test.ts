@@ -31,9 +31,6 @@ describe('RamenAdapter', (): void => {
         username: null,
         password: null,
         database: 'test',
-        ramenEdgeConfig: [
-          { annotationType: 'citation', titleProperty: 'caption' },
-        ],
       };
       const start: NativeNode = new NativeNode(int(1), ['Person'], {}, 'start');
       const end: NativeNode = new NativeNode(int(2), ['Person'], {}, 'end');
@@ -82,6 +79,13 @@ describe('RamenAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.graphElements,
         ),
+        {
+          ramenEdgeTitles: [
+            { annotationType: 'citation', titleProperty: 'caption' },
+          ],
+          nodeConfigurations: [],
+          databaseType: DatabaseType.ramen,
+        },
       );
 
       // then
@@ -110,7 +114,6 @@ describe('RamenAdapter', (): void => {
         username: null,
         password: null,
         database: 'test',
-        ramenEdgeConfig: [{ annotationType: 'citation', titleProperty: ' ' }],
       };
       const start: NativeNode = new NativeNode(int(1), ['Person'], {}, 'start');
       const end: NativeNode = new NativeNode(int(2), ['Person'], {}, 'end');
@@ -159,6 +162,11 @@ describe('RamenAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.graphElements,
         ),
+        {
+          ramenEdgeTitles: [{ annotationType: 'citation', titleProperty: ' ' }],
+          nodeConfigurations: [],
+          databaseType: DatabaseType.ramen,
+        },
       );
 
       // then
@@ -178,9 +186,6 @@ describe('RamenAdapter', (): void => {
         username: null,
         password: null,
         database: 'test',
-        ramenEdgeConfig: [
-          { annotationType: 'citation', titleProperty: 'caption' },
-        ],
       };
       const start: NativeNode = new NativeNode(int(1), ['Person'], {}, 'start');
       const end: NativeNode = new NativeNode(int(2), ['Person'], {}, 'end');
@@ -216,6 +221,13 @@ describe('RamenAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.graphElements,
         ),
+        {
+          ramenEdgeTitles: [
+            { annotationType: 'citation', titleProperty: 'caption' },
+          ],
+          nodeConfigurations: [],
+          databaseType: DatabaseType.ramen,
+        },
       );
 
       // then
@@ -233,9 +245,6 @@ describe('RamenAdapter', (): void => {
         username: null,
         password: null,
         database: 'test',
-        ramenEdgeConfig: [
-          { annotationType: 'citation', titleProperty: 'caption' },
-        ],
       };
       const delegate: Neo4jTestDelegate = new Neo4jTestDelegate(
         (): Neo4jRecord<RecordShape<string, unknown>>[] => [
@@ -253,6 +262,13 @@ describe('RamenAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.tableData,
         ),
+        {
+          ramenEdgeTitles: [
+            { annotationType: 'citation', titleProperty: 'caption' },
+          ],
+          nodeConfigurations: [],
+          databaseType: DatabaseType.ramen,
+        },
       );
 
       // then

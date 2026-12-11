@@ -2,23 +2,23 @@ import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import { Range } from 'nakar-core/range';
 import { IdHash } from 'nakar-core/hash';
-import { GraphEdge } from './GraphEdge';
-import type { GraphNode } from './GraphNode';
-import type { Edge } from 'nakar-core/graph-database';
+import { Edge } from './Edge';
+import type { Node } from './Node';
+import type { Edge as ExternalEdge } from 'nakar-core/graph-database';
 import { PropertyCollection } from './PropertyCollection';
 import type { NodeIndex } from './NodeIndex';
 import type { ElementCreationReason } from './ElementCreationReason';
 
 export class EdgeIndex {
-  private readonly _byId: SMap<string, GraphEdge>;
+  private readonly _byId: SMap<string, Edge>;
 
-  private readonly _byStartNodeId: SMap<string, SMap<string, GraphEdge>>;
-  private readonly _byEndNodeId: SMap<string, SMap<string, GraphEdge>>;
+  private readonly _byStartNodeId: SMap<string, SMap<string, Edge>>;
+  private readonly _byEndNodeId: SMap<string, SMap<string, Edge>>;
   private readonly _byStartAndEndNodeId: SMap<
     string,
-    SMap<string, SMap<string, GraphEdge>>
+    SMap<string, SMap<string, Edge>>
   >;
-  private readonly _byType: SMap<string, SSet<GraphEdge>>;
+  private readonly _byType: SMap<string, SSet<Edge>>;
 
   /* Maps type => count */
   private readonly _typeHistogram: SMap<string, number>;
@@ -28,7 +28,7 @@ export class EdgeIndex {
 
   private readonly _compressed: SMap<string, SSet<string>>;
 
-  public constructor(edges: GraphEdge[]) {
+  public constructor(edges: Edge[]) {
     this._byId = new SMap();
     this._byType = new SMap();
     this._byStartNodeId = new SMap();
@@ -43,7 +43,7 @@ export class EdgeIndex {
     }
   }
 
-  public get edges(): SSet<GraphEdge> {
+  public get edges(): SSet<Edge> {
     return new SSet(this._byId.values());
   }
 
@@ -75,7 +75,7 @@ export class EdgeIndex {
     }
   }
 
-  public add(edge: GraphEdge): boolean {
+  public add(edge: Edge): boolean {
     if (this._byId.has(edge.id)) {
       return false;
     }
@@ -142,7 +142,7 @@ export class EdgeIndex {
   }
 
   public addGraphEdges(
-    relationships: Edge[],
+    relationships: ExternalEdge[],
     creationAction: ElementCreationReason,
     nodeIndex: NodeIndex,
   ): number {
@@ -161,7 +161,7 @@ export class EdgeIndex {
   }
 
   public addGraphEdge(
-    relationship: Edge,
+    relationship: ExternalEdge,
     creationAction: ElementCreationReason,
     nodeIndex: NodeIndex,
   ): boolean {
@@ -169,15 +169,15 @@ export class EdgeIndex {
     const startNativeNodeId: string = relationship.startNodeId;
     const endNativeNodeId: string = relationship.endNodeId;
 
-    const startClusterNode: GraphNode | null =
+    const startClusterNode: Node | null =
       nodeIndex.getClusterNodeForCompressedNativeId(
         sourceId,
         startNativeNodeId,
       );
-    const endClusterNode: GraphNode | null =
+    const endClusterNode: Node | null =
       nodeIndex.getClusterNodeForCompressedNativeId(sourceId, endNativeNodeId);
 
-    const mutableEdge: GraphEdge = new GraphEdge({
+    const mutableEdge: Edge = new Edge({
       id: sourceId + '_' + IdHash.create(relationship.nativeId),
       nativeId: relationship.nativeId,
       startNodeId:
@@ -198,8 +198,9 @@ export class EdgeIndex {
     return didAdd;
   }
 
-  public remove(edge: GraphEdge): boolean {
-    if (!this.has(edge.id)) {
+  public remove(edgeReference: Edge): boolean {
+    const edge: Edge | null = this._byId.get(edgeReference.id) ?? null;
+    if (edge == null) {
       return false;
     }
 
@@ -254,11 +255,11 @@ export class EdgeIndex {
     return true;
   }
 
-  public get(id: string): GraphEdge | null {
+  public get(id: string): Edge | null {
     return this._byId.get(id) ?? null;
   }
 
-  public getByType(type: string): SSet<GraphEdge> {
+  public getByType(type: string): SSet<Edge> {
     return this._byType.get(type) ?? new SSet();
   }
 
@@ -266,39 +267,39 @@ export class EdgeIndex {
     return this._byId.has(id);
   }
 
-  public getByStartNodeId(startNodeId: string): GraphEdge[] {
+  public getByStartNodeId(startNodeId: string): Edge[] {
     return (
       this._byStartNodeId
         .get(startNodeId)
         ?.toArray()
-        .map((v: [string, GraphEdge]): GraphEdge => v[1]) ?? []
+        .map((v: [string, Edge]): Edge => v[1]) ?? []
     );
   }
 
-  public getByEndNodeId(endNodeId: string): GraphEdge[] {
+  public getByEndNodeId(endNodeId: string): Edge[] {
     return (
       this._byEndNodeId
         .get(endNodeId)
         ?.toArray()
-        .map((v: [string, GraphEdge]): GraphEdge => v[1]) ?? []
+        .map((v: [string, Edge]): Edge => v[1]) ?? []
     );
   }
 
   public getByStartAndEndNodeId(
     startNodeId: string,
     endNodeId: string,
-  ): GraphEdge[] {
+  ): Edge[] {
     return (
       this._byStartAndEndNodeId
         .get(startNodeId)
         ?.get(endNodeId)
         ?.toArray()
-        .map((v: [string, GraphEdge]): GraphEdge => v[1]) ?? []
+        .map((v: [string, Edge]): Edge => v[1]) ?? []
     );
   }
 
-  public getByStartOrEndNodeId(nodeId: string): SSet<GraphEdge> {
-    const result: SSet<GraphEdge> = new SSet<GraphEdge>();
+  public getByStartOrEndNodeId(nodeId: string): SSet<Edge> {
+    const result: SSet<Edge> = new SSet<Edge>();
     for (const startNodeEdge of this.getByStartNodeId(nodeId)) {
       result.add(startNodeEdge);
     }
@@ -313,7 +314,7 @@ export class EdgeIndex {
       return Range.one();
     }
     const representationCounts: number[] = this.edges
-      .map((edge: GraphEdge): number => edge.representationCount)
+      .map((edge: Edge): number => edge.representationCount)
       .toArray();
 
     const range: Range = new Range({
@@ -325,9 +326,7 @@ export class EdgeIndex {
   }
 
   public copy(): EdgeIndex {
-    return new EdgeIndex(
-      this.edges.toArray().map((e: GraphEdge): GraphEdge => e.copy()),
-    );
+    return new EdgeIndex(this.edges.toArray().map((e: Edge): Edge => e.copy()));
   }
 
   private _addToTypeHistogram(type: string, delta: number): void {

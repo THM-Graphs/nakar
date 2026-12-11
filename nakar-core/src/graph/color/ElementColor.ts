@@ -1,5 +1,4 @@
 import z from 'zod';
-import type { ColorDto } from '../../../schema/dtos/ColorDto';
 
 export abstract class ElementColor {
   // eslint-disable-next-line @typescript-eslint/typedef
@@ -28,6 +27,5 @@ export abstract class ElementColor {
     ElementColor.schemaPreset,
   ]);
 
-  public abstract toDto(): ColorDto;
   public abstract toPlain(): z.infer<typeof ElementColor.schema>;
 }

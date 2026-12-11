@@ -3,12 +3,11 @@ import { z } from 'zod';
 import { SSet } from 'nakar-core/set';
 import { SMap } from 'nakar-core/map';
 import { Range } from 'nakar-core/range';
-import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import { ElementCreationReason } from './ElementCreationReason';
-import type { ViewSettings } from 'nakar-core/view-settings';
-import type { EdgeViewSettings } from 'nakar-core/view-settings';
+import type { EdgeViewSettings, ViewSettings } from 'nakar-core/view-settings';
+import type { Graph } from './Graph';
 
-export class GraphEdge {
+export class Edge {
   public static readonly defaultWidth: number = 2;
 
   // eslint-disable-next-line @typescript-eslint/typedef
@@ -91,8 +90,8 @@ export class GraphEdge {
     }
   }
 
-  public static fromPlain(data: z.infer<typeof GraphEdge.schema>): GraphEdge {
-    return new GraphEdge({
+  public static fromPlain(data: z.infer<typeof Edge.schema>): Edge {
+    return new Edge({
       id: data.id,
       nativeId: data.nativeId,
       startNodeId: data.startNodeId,
@@ -113,7 +112,7 @@ export class GraphEdge {
     );
     const baseWidth: number = edgeViewSettings.customWidth
       ? edgeViewSettings.width
-      : GraphEdge.defaultWidth;
+      : Edge.defaultWidth;
 
     const toRange: Range = new Range({
       floor: baseWidth,
@@ -129,7 +128,7 @@ export class GraphEdge {
     return result;
   }
 
-  public isParallelTo(other: GraphEdge): boolean {
+  public isParallelTo(other: Edge): boolean {
     return (
       (this.startNodeId === other.startNodeId &&
         this.endNodeId === other.endNodeId) ||
@@ -138,7 +137,7 @@ export class GraphEdge {
     );
   }
 
-  public toPlain(): z.infer<typeof GraphEdge.schema> {
+  public toPlain(): z.infer<typeof Edge.schema> {
     return {
       id: this.id,
       nativeId: this.nativeId,
@@ -154,7 +153,7 @@ export class GraphEdge {
     };
   }
 
-  public parallelEdges(graph: LiveCanvasUndoableData): GraphEdge[] {
+  public parallelEdges(graph: Graph): Edge[] {
     // Betrachtung: Beziehungen von Knoten mit geringerer ID zu Knoten mit höherer ID.
     const correctNodeSorting: boolean =
       this.startNodeId.localeCompare(this.endNodeId) < 0;
@@ -166,7 +165,7 @@ export class GraphEdge {
       ? this.endNodeId
       : this.startNodeId;
 
-    const result: SMap<string, GraphEdge> = new SMap<string, GraphEdge>();
+    const result: SMap<string, Edge> = new SMap<string, Edge>();
     for (const edge of graph.edges.getByStartAndEndNodeId(
       startNodeId,
       endNodeId,
@@ -183,15 +182,15 @@ export class GraphEdge {
     return result.toValueArray();
   }
 
-  public parallelCount(graph: LiveCanvasUndoableData): number {
-    const parallelEdges: GraphEdge[] = this.parallelEdges(graph);
+  public parallelCount(graph: Graph): number {
+    const parallelEdges: Edge[] = this.parallelEdges(graph);
 
     const parallelCount: number = parallelEdges.length;
     return parallelCount;
   }
 
-  public parallelIndex(graph: LiveCanvasUndoableData): number {
-    const parallelEdges: GraphEdge[] = this.parallelEdges(graph);
+  public parallelIndex(graph: Graph): number {
+    const parallelEdges: Edge[] = this.parallelEdges(graph);
 
     const selfIndex: number = parallelEdges.indexOf(this);
     const parallelCount: number = this.parallelCount(graph);
@@ -218,7 +217,7 @@ export class GraphEdge {
     }
   }
 
-  public isDangling(graph: LiveCanvasUndoableData): boolean {
+  public isDangling(graph: Graph): boolean {
     const isDangling: boolean =
       !graph.nodes.hasById(this.startNodeId) ||
       !graph.nodes.hasById(this.endNodeId);
@@ -226,8 +225,8 @@ export class GraphEdge {
     return isDangling;
   }
 
-  public copy(): GraphEdge {
-    return new GraphEdge({
+  public copy(): Edge {
+    return new Edge({
       id: this.id,
       nativeId: this.nativeId,
       startNodeId: this.startNodeId,
@@ -242,8 +241,8 @@ export class GraphEdge {
     });
   }
 
-  public byChangingStartNodeId(newStartNodeId: string): GraphEdge {
-    return new GraphEdge({
+  public byChangingStartNodeId(newStartNodeId: string): Edge {
+    return new Edge({
       id: this.id,
       nativeId: this.nativeId,
       startNodeId: newStartNodeId,
@@ -258,8 +257,8 @@ export class GraphEdge {
     });
   }
 
-  public byChangingEndNodeId(newEndNodeId: string): GraphEdge {
-    return new GraphEdge({
+  public byChangingEndNodeId(newEndNodeId: string): Edge {
+    return new Edge({
       id: this.id,
       nativeId: this.nativeId,
       startNodeId: this.startNodeId,

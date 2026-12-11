@@ -1,4 +1,4 @@
-export enum LiveCanvasParameterDataType {
+export enum ParameterDataType {
   string = 'string',
   number = 'number',
   json = 'json',

@@ -2,25 +2,22 @@ import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import { Range } from 'nakar-core/range';
 import { IdHash } from 'nakar-core/hash';
-import { GraphNode } from './GraphNode';
-import type { Node } from 'nakar-core/graph-database';
+import { Node } from './Node';
+import type {
+  Configuration,
+  Node as ExternalNode,
+} from 'nakar-core/graph-database';
 import { ElementPosition } from './ElementPosition';
 import { PropertyCollection } from './PropertyCollection';
-import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
 import type { ElementCreationReason } from './ElementCreationReason';
 import { LabelIndex } from './LabelIndex';
-import type { DatabaseReferenceCache } from '../../schema/DatabaseReferenceCache';
-import type { Logger } from '@strapi/logger';
-import { createChildLogger } from '../../logger/createChildLogger';
 import Handlebars from 'handlebars';
-import type { Modules } from '@strapi/strapi';
+import type { Graph } from './Graph';
 
 export class NodeIndex {
-  private readonly _logger: Logger = createChildLogger(this);
+  private readonly _byId: SMap<string, Node>;
 
-  private readonly _byId: SMap<string, GraphNode>;
-
-  private readonly _byLabel: SMap<string, SSet<GraphNode>>;
+  private readonly _byLabel: SMap<string, SSet<Node>>;
 
   /* Maps label => count */
   private readonly _labelIndex: LabelIndex;
@@ -28,15 +25,15 @@ export class NodeIndex {
   /* Maps key => value => node IDs */
   private readonly _propertyHistogram: SMap<string, SMap<string, SSet<string>>>;
 
-  private readonly _bySource: SMap<string, SSet<GraphNode>>;
+  private readonly _bySource: SMap<string, SSet<Node>>;
 
   /* source id => native ids */
   private readonly _compressed: SMap<string, SSet<string>>;
 
   /* source id => native id => cluster node that contains this nativeId in compressed */
-  private readonly _compressedNodes: SMap<string, SMap<string, GraphNode>>;
+  private readonly _compressedNodes: SMap<string, SMap<string, Node>>;
 
-  public constructor(nodes: GraphNode[]) {
+  public constructor(nodes: Node[]) {
     this._byId = new SMap();
     this._byLabel = new SMap();
     this._labelIndex = new LabelIndex();
@@ -50,7 +47,7 @@ export class NodeIndex {
     }
   }
 
-  public get nodes(): SSet<GraphNode> {
+  public get nodes(): SSet<Node> {
     return new SSet(this._byId.values());
   }
 
@@ -76,7 +73,7 @@ export class NodeIndex {
     }
   }
 
-  public add(node: GraphNode): boolean {
+  public add(node: Node): boolean {
     if (this._byId.has(node.id)) {
       return false;
     }
@@ -120,22 +117,22 @@ export class NodeIndex {
     return true;
   }
 
-  public async addGraphNodes(
-    nodes: Node[],
+  public addGraphNodes(
+    nodes: ExternalNode[],
     creationAction: ElementCreationReason,
-    databaseCache: DatabaseReferenceCache,
-  ): Promise<void> {
+    configuration: Configuration,
+  ): void {
     for (const node of nodes) {
-      await this.addGraphNode(node, creationAction, databaseCache);
+      this.addGraphNode(node, creationAction, configuration);
     }
   }
 
-  public async addGraphNode(
-    node: Node,
+  public addGraphNode(
+    node: ExternalNode,
     creationAction: ElementCreationReason,
-    databaseCache: DatabaseReferenceCache,
-  ): Promise<GraphNode | null> {
-    const mutableNode: GraphNode = new GraphNode({
+    configuration: Configuration,
+  ): Node | null {
+    const mutableNode: Node = new Node({
       id: node.source.nakarId + '_' + IdHash.create(node.nativeId),
       nativeId: node.nativeId,
       labels: new SSet<string>(node.labels),
@@ -148,8 +145,8 @@ export class NodeIndex {
       sourceTitle: node.source.nakarTitle,
       compressed: new SSet(),
       creationAction: creationAction,
-      url: await this._getUrl(node, databaseCache),
-      coverImageUrl: await this._getCoverImageUrl(node, databaseCache),
+      url: this._getUrl(node, configuration),
+      coverImageUrl: this._getCoverImageUrl(node, configuration),
       scenarioGroups: [],
       noteReferences: new SSet(),
     });
@@ -162,10 +159,10 @@ export class NodeIndex {
     }
   }
 
-  public remove(nodeReference: string | GraphNode): boolean {
-    const node: GraphNode | undefined =
-      nodeReference instanceof GraphNode
-        ? nodeReference
+  public remove(nodeReference: string | Node): boolean {
+    const node: Node | undefined =
+      nodeReference instanceof Node
+        ? this._byId.get(nodeReference.id)
         : this._byId.get(nodeReference);
     if (node == null) {
       return false;
@@ -207,36 +204,32 @@ export class NodeIndex {
     return this._byId.has(id);
   }
 
-  public has(node: GraphNode | string): boolean {
+  public has(node: Node | string): boolean {
     return this._byId.has(typeof node === 'string' ? node : node.id);
   }
 
-  public get(id: string): GraphNode | null {
+  public get(id: string): Node | null {
     return this._byId.get(id) ?? null;
   }
 
-  public getByLabel(label: string): SSet<GraphNode> {
+  public getByLabel(label: string): SSet<Node> {
     return this._byLabel.get(label) ?? new SSet();
   }
 
-  public getBySource(source: string): SSet<GraphNode> {
+  public getBySource(source: string): SSet<Node> {
     return this._bySource.get(source) ?? new SSet();
   }
 
   public getClusterNodeForCompressedNativeId(
     sourceId: string,
     nativeNodeId: string,
-  ): GraphNode | null {
+  ): Node | null {
     return this._compressedNodes.get(sourceId)?.get(nativeNodeId) ?? null;
   }
 
   public getSources(): SSet<string> {
     return this._bySource.reduce(
-      (
-        akku: SSet<string>,
-        key: string,
-        value: SSet<GraphNode>,
-      ): SSet<string> => {
+      (akku: SSet<string>, key: string, value: SSet<Node>): SSet<string> => {
         if (value.size === 0) {
           return akku;
         } else {
@@ -248,14 +241,12 @@ export class NodeIndex {
   }
 
   public copy(): NodeIndex {
-    return new NodeIndex(
-      this.nodes.toArray().map((n: GraphNode): GraphNode => n.copy()),
-    );
+    return new NodeIndex(this.nodes.toArray().map((n: Node): Node => n.copy()));
   }
 
-  public getNodeDegreeRange(graph: LiveCanvasUndoableData): Range {
+  public getNodeDegreeRange(graph: Graph): Range {
     const degrees: number[] = this.nodes
-      .map((node: GraphNode): number => node.degree(graph))
+      .map((node: Node): number => node.degree(graph))
       .toArray();
 
     if (degrees.length === 0) {
@@ -297,13 +288,11 @@ export class NodeIndex {
     }
   }
 
-  private async _getCoverImageUrl(
-    node: Node,
-    databaseCache: DatabaseReferenceCache,
-  ): Promise<URL | null> {
-    const nodeConfigs: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =
-      await databaseCache.getNodeConfigurations(node.source.nakarId);
-    for (const nodeConfig of nodeConfigs) {
+  private _getCoverImageUrl(
+    node: ExternalNode,
+    configuration: Configuration,
+  ): URL | null {
+    for (const nodeConfig of configuration.nodeConfigurations) {
       if (
         nodeConfig.label == null ||
         nodeConfig.linkTemplate == null ||
@@ -328,38 +317,30 @@ export class NodeIndex {
         regexToUse.length > 0 &&
         !this._valueMatchesRegex(value, regexToUse)
       ) {
-        this._logger.debug(
-          `Will skip node value for image url, because regex does not match.\nValue: ${value}\nRegex: ${regexToUse}`,
-        );
         continue;
       }
 
-      const template: HandlebarsTemplateDelegate = Handlebars.compile(
-        nodeConfig.linkTemplate,
-      );
-      const link: string = template({
-        value:
-          (nodeConfig.urlEncode ?? false) ? encodeURIComponent(value) : value,
-      });
-
       try {
-        return new URL(link);
-      } catch (error: unknown) {
-        this._logger.warn(
-          `Cannot create url of string '${link}': ${JSON.stringify(error)}`,
+        const template: HandlebarsTemplateDelegate = Handlebars.compile(
+          nodeConfig.linkTemplate,
         );
+        const link: string = template({
+          value: nodeConfig.urlEncode ? encodeURIComponent(value) : value,
+        });
+
+        return new URL(link);
+      } catch {
+        // continue
       }
     }
     return null;
   }
 
-  private async _getUrl(
-    node: Node,
-    databaseCache: DatabaseReferenceCache,
-  ): Promise<URL | null> {
-    const nodeConfigs: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =
-      await databaseCache.getNodeConfigurations(node.source.nakarId);
-    for (const nodeConfig of nodeConfigs) {
+  private _getUrl(
+    node: ExternalNode,
+    configuration: Configuration,
+  ): URL | null {
+    for (const nodeConfig of configuration.nodeConfigurations) {
       if (
         nodeConfig.label == null ||
         nodeConfig.linkTemplate == null ||
@@ -377,20 +358,18 @@ export class NodeIndex {
       if (value == null) {
         continue;
       }
-      const template: HandlebarsTemplateDelegate = Handlebars.compile(
-        nodeConfig.linkTemplate,
-      );
-      const link: string = template({
-        value:
-          (nodeConfig.urlEncode ?? false) ? encodeURIComponent(value) : value,
-      });
 
       try {
-        return new URL(link);
-      } catch (error: unknown) {
-        this._logger.warn(
-          `Cannot create url of string '${link}': ${JSON.stringify(error)}`,
+        const template: HandlebarsTemplateDelegate = Handlebars.compile(
+          nodeConfig.linkTemplate,
         );
+        const link: string = template({
+          value: nodeConfig.urlEncode ? encodeURIComponent(value) : value,
+        });
+
+        return new URL(link);
+      } catch {
+        // continue
       }
     }
     return null;
@@ -399,8 +378,7 @@ export class NodeIndex {
   private _valueMatchesRegex(inputString: string, regex: string): boolean {
     try {
       return new RegExp(regex).test(inputString);
-    } catch (error: unknown) {
-      this._logger.error(error);
+    } catch {
       return false;
     }
   }

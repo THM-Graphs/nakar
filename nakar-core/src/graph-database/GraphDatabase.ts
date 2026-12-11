@@ -1,6 +1,7 @@
 import { SMap } from 'nakar-core/map';
 import type { SSet } from 'nakar-core/set';
 import {
+  type Configuration,
   type Credentials,
   DatabaseType,
   type ExpandNodePreviewResult,
@@ -45,22 +46,25 @@ export class GraphDatabase {
     query: string,
     queryArguments: QueryArgument[],
     limitConfig: LimitConfig,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(credentials.databaseType).executeQuery(
       credentials,
       query,
       queryArguments,
       limitConfig,
+      configuration,
     );
   }
 
   public async loadConnectingRelationships(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(
       credentials.databaseType,
-    ).loadConnectingRelationships(credentials, nodeIds);
+    ).loadConnectingRelationships(credentials, nodeIds, configuration);
   }
 
   public async expandNode(
@@ -70,21 +74,25 @@ export class GraphDatabase {
       relationships: SSet<string>;
       labels: SSet<string>;
     } | null,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(credentials.databaseType).expandNode(
       credentials,
       nodeIds,
       limit,
+      configuration,
     );
   }
 
   public async expandNodePreview(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<ExpandNodePreviewResult> {
     return await this._getAdapter(credentials.databaseType).expandNodePreview(
       credentials,
       nodeIds,
+      configuration,
     );
   }
 
@@ -164,20 +172,24 @@ export class GraphDatabase {
   public async search(
     credentials: Credentials,
     searchTerm: string,
+    configuration?: Configuration,
   ): Promise<Node[]> {
     return await this._getAdapter(credentials.databaseType).search(
       credentials,
       searchTerm,
+      configuration,
     );
   }
 
   public async findNodeByNativeId(
     credentials: Credentials,
     nativeNodeId: string,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(credentials.databaseType).findNodeByNativeId(
       credentials,
       nativeNodeId,
+      configuration,
     );
   }
 
@@ -185,30 +197,35 @@ export class GraphDatabase {
     credentials: Credentials,
     nodeIds: SSet<string>,
     neighbors: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(credentials.databaseType).expandClusterNode(
       credentials,
       nodeIds,
       neighbors,
+      configuration,
     );
   }
 
   public async findRelationshipsByIds(
     credentials: Credentials,
     relationshipIds: string[],
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(
       credentials.databaseType,
-    ).findRelationshipsByIds(credentials, relationshipIds);
+    ).findRelationshipsByIds(credentials, relationshipIds, configuration);
   }
 
   public async findShortestPath(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     return await this._getAdapter(credentials.databaseType).findShortestPath(
       credentials,
       nodeIds,
+      configuration,
     );
   }
 

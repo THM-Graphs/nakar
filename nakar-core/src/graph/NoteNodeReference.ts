@@ -1,6 +1,6 @@
 import z from 'zod';
 
-export class LiveCanvasNoteNodeReference {
+export class NoteNodeReference {
   // eslint-disable-next-line @typescript-eslint/typedef
   public static readonly schema = z.object({
     id: z.string(),
@@ -31,9 +31,9 @@ export class LiveCanvasNoteNodeReference {
   }
 
   public static fromPlain(
-    data: z.infer<typeof LiveCanvasNoteNodeReference.schema>,
-  ): LiveCanvasNoteNodeReference {
-    return new LiveCanvasNoteNodeReference({
+    data: z.infer<typeof NoteNodeReference.schema>,
+  ): NoteNodeReference {
+    return new NoteNodeReference({
       id: data.id,
       sourceId: data.sourceId,
       nativeId: data.nativeId,
@@ -42,7 +42,7 @@ export class LiveCanvasNoteNodeReference {
     });
   }
 
-  public toPlain(): z.infer<typeof LiveCanvasNoteNodeReference.schema> {
+  public toPlain(): z.infer<typeof NoteNodeReference.schema> {
     return {
       id: this.id,
       sourceId: this.sourceId,
@@ -52,8 +52,8 @@ export class LiveCanvasNoteNodeReference {
     };
   }
 
-  public copy(): LiveCanvasNoteNodeReference {
-    return new LiveCanvasNoteNodeReference({
+  public copy(): NoteNodeReference {
+    return new NoteNodeReference({
       id: this.id,
       sourceId: this.sourceId,
       nativeId: this.nativeId,

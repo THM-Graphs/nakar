@@ -1,9 +1,4 @@
-import type {
-  Neo4jCredentials,
-  RamenEdgeConfig,
-} from 'nakar-core/graph-database';
+import type { Neo4jCredentials } from '../neo4j/Neo4jCredentials';
 
-/** Neo4j connection parameters and rules for collapsing Ramen annotations. */
-export interface RamenCredentials extends Neo4jCredentials {
-  ramenEdgeConfig: readonly RamenEdgeConfig[];
-}
+/** Neo4j connection parameters used by the RAMEN adapter. */
+export type RamenCredentials = Neo4jCredentials;

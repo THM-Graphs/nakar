@@ -8,6 +8,10 @@
       "types": "./artifacts/dist/encryption/index.d.ts",
       "default": "./artifacts/dist/encryption/index.js"
     },
+    "./graph": {
+      "types": "./artifacts/dist/graph/index.d.ts",
+      "default": "./artifacts/dist/graph/index.js"
+    },
     "./graph-database": {
       "types": "./artifacts/dist/graph-database/index.d.ts",
       "default": "./artifacts/dist/graph-database/index.js"
@@ -27,6 +31,10 @@
     "./range": {
       "types": "./artifacts/dist/range/index.d.ts",
       "default": "./artifacts/dist/range/index.js"
+    },
+    "./scenario": {
+      "types": "./artifacts/dist/scenario/index.d.ts",
+      "default": "./artifacts/dist/scenario/index.js"
     },
     "./set": {
       "types": "./artifacts/dist/set/index.d.ts",
@@ -69,6 +77,7 @@
     "neo4j-driver": "^6.0.0",
     "rdf-data-factory": "^2.0.0",
     "ts-pattern": "^5.0.0",
+    "uuid": "^14.0.0",
     "validate-iri": "^1.0.0",
     "zod": "^4.0.0"
   },

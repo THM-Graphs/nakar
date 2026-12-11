@@ -1,6 +1,4 @@
-import type { SparqlCredentials } from 'nakar-core/graph-database';
+import type { SparqlCredentials } from '../sparql/SparqlCredentials';
 
-/** SPARQL connection parameters and the preferred language for Wikidata labels. */
-export interface WikidataCredentials extends SparqlCredentials {
-  language: string | null;
-}
+/** SPARQL connection parameters used by the Wikidata adapter. */
+export type WikidataCredentials = SparqlCredentials;

@@ -24,7 +24,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: ' de ',
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -55,6 +54,11 @@ describe('WikidataAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.graphElements,
         ),
+        {
+          wikidataLanguage: ' de ',
+          databaseType: DatabaseType.wikidata,
+          nodeConfigurations: [],
+        },
       );
 
       // then
@@ -82,7 +86,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: ' de ',
       };
       const factory: DataFactory = new DataFactory();
       const delegate: SparqlTestDelegate = new SparqlTestDelegate(
@@ -100,6 +103,11 @@ describe('WikidataAdapter', (): void => {
           LimitConfigType.default,
           LimitConfigCollectionType.tableData,
         ),
+        {
+          wikidataLanguage: ' de ',
+          databaseType: DatabaseType.wikidata,
+          nodeConfigurations: [],
+        },
       );
 
       // then
@@ -133,7 +141,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -182,7 +189,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -235,7 +241,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -284,7 +289,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -334,7 +338,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -384,7 +387,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -433,7 +435,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(
@@ -482,7 +483,6 @@ describe('WikidataAdapter', (): void => {
       const credentials: Credentials = {
         ...SparqlTestDelegate.credentials,
         databaseType: DatabaseType.wikidata,
-        language: null,
       };
       const factory: DataFactory = new DataFactory();
       const item: NamedNode = factory.namedNode(

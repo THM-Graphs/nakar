@@ -2,6 +2,7 @@ import { SSet } from 'nakar-core/set';
 import { SMap } from 'nakar-core/map';
 import {
   type Credentials,
+  type Configuration,
   DatabaseType,
   type Edge,
   type ExpandNodePreviewResult,
@@ -23,6 +24,7 @@ export class WikidataAdapter extends SparqlAdapter {
     query: string,
     queryArguments: QueryArgument[],
     limitConfig: LimitConfig,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._executeQuery(
       credentials,
@@ -30,19 +32,20 @@ export class WikidataAdapter extends SparqlAdapter {
       queryArguments,
       limitConfig,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
   public override async loadConnectingRelationships(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._loadConnectingRelationships(
       credentials,
       nodeIds,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
@@ -53,19 +56,21 @@ export class WikidataAdapter extends SparqlAdapter {
       relationships: SSet<string>;
       labels: SSet<string>;
     } | null,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._expandNode(
       credentials,
       nodeIds,
       limit,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
   public override async expandNodePreview(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<ExpandNodePreviewResult> {
     const result: ExpandNodePreviewResult = await super._expandNodePreview(
       credentials,
@@ -79,6 +84,7 @@ export class WikidataAdapter extends SparqlAdapter {
     const resolvedTitles: SMap<string, string> = await this._resolveNodeTitles(
       nodeUrisToResolveTitle,
       credentials,
+      configuration,
     );
     for (const entry of result.relationships) {
       const title: string | null =
@@ -100,6 +106,7 @@ export class WikidataAdapter extends SparqlAdapter {
   public override async search(
     credentials: Credentials,
     searchTerm: string,
+    configuration?: Configuration,
   ): Promise<Node[]> {
     let url: URL | null = null;
     try {
@@ -140,7 +147,11 @@ LIMIT 1
 
     const result: Node[] = nodes.toValueArray();
 
-    await this._applyNodeTitlesToElementArray(result, credentials);
+    await this._applyNodeTitlesToElementArray(
+      result,
+      credentials,
+      configuration,
+    );
 
     return result;
   }
@@ -148,12 +159,13 @@ LIMIT 1
   public override async findNodeByNativeId(
     credentials: Credentials,
     nativeNodeId: string,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._findNodeByNativeId(
       credentials,
       nativeNodeId,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
@@ -161,37 +173,40 @@ LIMIT 1
     credentials: Credentials,
     nodeIds: SSet<string>,
     neighbors: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._expandClusterNode(
       credentials,
       nodeIds,
       neighbors,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
   public override async findRelationshipsByIds(
     credentials: Credentials,
     relationshipIds: string[],
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._findRelationshipsByIds(
       credentials,
       relationshipIds,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
   public override async findShortestPath(
     credentials: Credentials,
     nodeIds: SSet<string>,
+    configuration?: Configuration,
   ): Promise<QueryResult> {
     const result: QueryResult = await super._findShortestPath(
       credentials,
       nodeIds,
     );
-    await this._applyTitleToQueryResult(result, credentials);
+    await this._applyTitleToQueryResult(result, credentials, configuration);
     return result;
   }
 
@@ -213,14 +228,15 @@ LIMIT 1
   private async _resolveNodeTitles(
     nodeUris: SSet<string>,
     credentials: Credentials,
+    configuration: Configuration | undefined,
   ): Promise<SMap<string, string>> {
     if (nodeUris.size === 0) {
       return new SMap();
     }
 
     const language: string =
-      credentials.databaseType === DatabaseType.wikidata
-        ? (credentials.language?.trim() ?? 'en')
+      configuration?.databaseType === DatabaseType.wikidata
+        ? (configuration.wikidataLanguage?.trim() ?? 'en')
         : 'en';
 
     const bindingsStream: BindingsStream = await super._runGenericSparqlQuery(
@@ -316,16 +332,19 @@ ORDER BY DESC (
   private async _applyTitleToQueryResult(
     result: QueryResult,
     credentials: Credentials,
+    configuration: Configuration | undefined,
   ): Promise<void> {
     await this._applyNodeTitlesToElementArray(
       [...result.nodes.toValueArray(), ...result.relationships.toValueArray()],
       credentials,
+      configuration,
     );
   }
 
   private async _applyNodeTitlesToElementArray(
     nodes: (Node | Edge)[],
     credentials: Credentials,
+    configuration: Configuration | undefined,
   ): Promise<void> {
     const resolvedNodeTitles: SMap<string, string> =
       await this._resolveNodeTitles(
@@ -340,6 +359,7 @@ ORDER BY DESC (
           }, []),
         ),
         credentials,
+        configuration,
       );
     for (const entry of nodes) {
       const key: string | null =

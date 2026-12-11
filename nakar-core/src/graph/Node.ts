@@ -3,16 +3,15 @@ import { PropertyCollection } from './PropertyCollection';
 import { z } from 'zod';
 import { SSet } from 'nakar-core/set';
 import { Range } from 'nakar-core/range';
-import type { GraphEdge } from './GraphEdge';
-import type { LiveCanvasUndoableData } from '../data/LiveCanvasUndoableData';
+import type { Edge } from './Edge';
 import { ElementCreationReason } from './ElementCreationReason';
-import type { ViewSettings } from 'nakar-core/view-settings';
-import type { LabelViewSettings } from 'nakar-core/view-settings';
+import type { LabelViewSettings, ViewSettings } from 'nakar-core/view-settings';
 import type { ElementColor } from './color/ElementColor';
-import type { LiveCanvasNote } from '../data/LiveCanvasNote';
-import { LiveCanvasScenarioGroup } from '../data/LiveCanvasScenarioGroup';
+import { ScenarioGroup } from 'nakar-core/scenario';
+import type { Graph } from './Graph';
+import type { Note } from './Note';
 
-export class GraphNode {
+export class Node {
   public static readonly defaultRadius: number = 40;
 
   // eslint-disable-next-line @typescript-eslint/typedef
@@ -31,7 +30,7 @@ export class GraphNode {
     url: z.string().nullable(),
     coverImageUrl: z.string().nullable(),
     noteReferences: z.array(z.string()),
-    scenarioGroups: z.array(LiveCanvasScenarioGroup.schema),
+    scenarioGroups: z.array(ScenarioGroup.schema),
   });
 
   /** Internal application id */
@@ -52,7 +51,7 @@ export class GraphNode {
   public readonly creationAction: ElementCreationReason;
   public readonly url: URL | null;
   public readonly coverImageUrl: URL | null;
-  public scenarioGroups: LiveCanvasScenarioGroup[];
+  public scenarioGroups: ScenarioGroup[];
 
   private _locked: boolean;
   private _position: ElementPosition;
@@ -75,7 +74,7 @@ export class GraphNode {
     url: URL | null;
     coverImageUrl: URL | null;
     noteReferences: SSet<string>;
-    scenarioGroups: LiveCanvasScenarioGroup[];
+    scenarioGroups: ScenarioGroup[];
   }) {
     this.id = data.id;
     this.nativeId = data.nativeId;
@@ -133,8 +132,8 @@ export class GraphNode {
     this._position = value;
   }
 
-  public static fromPlain(data: z.infer<typeof this.schema>): GraphNode {
-    return new GraphNode({
+  public static fromPlain(data: z.infer<typeof this.schema>): Node {
+    return new Node({
       id: data.id,
       nativeId: data.nativeId,
       labels: new SSet(data.labels),
@@ -152,9 +151,8 @@ export class GraphNode {
         data.coverImageUrl != null ? URL.parse(data.coverImageUrl) : null,
       noteReferences: new SSet(data.noteReferences),
       scenarioGroups: data.scenarioGroups.map(
-        (
-          sg: z.infer<typeof LiveCanvasScenarioGroup.schema>,
-        ): LiveCanvasScenarioGroup => LiveCanvasScenarioGroup.fromPlain(sg),
+        (sg: z.infer<typeof ScenarioGroup.schema>): ScenarioGroup =>
+          ScenarioGroup.fromPlain(sg),
       ),
     });
   }
@@ -205,9 +203,9 @@ export class GraphNode {
   public getRadius(
     viewSettings: ViewSettings,
     degreeRange: Range,
-    graph: LiveCanvasUndoableData,
+    graph: Graph,
   ): number {
-    let radius: number = GraphNode.defaultRadius;
+    let radius: number = Node.defaultRadius;
     for (const label of this.labels) {
       const labelViewSettings: LabelViewSettings =
         viewSettings.getLabelSettings(label);
@@ -239,7 +237,7 @@ export class GraphNode {
     return null;
   }
 
-  public toPlain(): z.infer<typeof GraphNode.schema> {
+  public toPlain(): z.infer<typeof Node.schema> {
     return {
       id: this.id,
       nativeId: this.nativeId,
@@ -255,44 +253,41 @@ export class GraphNode {
       url: this.url?.href ?? null,
       coverImageUrl: this.coverImageUrl?.href ?? null,
       scenarioGroups: this.scenarioGroups.map(
-        (
-          sg: LiveCanvasScenarioGroup,
-        ): z.infer<typeof LiveCanvasScenarioGroup.schema> => sg.toPlain(),
+        (sg: ScenarioGroup): z.infer<typeof ScenarioGroup.schema> =>
+          sg.toPlain(),
       ),
       noteReferences: this._noteReferences.toArray(),
     };
   }
 
-  public degree(graph: LiveCanvasUndoableData): number {
+  public degree(graph: Graph): number {
     return this.inDegree(graph) + this.outDegree(graph);
   }
 
-  public inDegree(graph: LiveCanvasUndoableData): number {
+  public inDegree(graph: Graph): number {
     const inRelsCount: number = graph.edges
       .getByEndNodeId(this.id)
       .reduce(
-        (count: number, rel: GraphEdge): number =>
-          count + rel.representationCount,
+        (count: number, rel: Edge): number => count + rel.representationCount,
         0,
       );
 
     return inRelsCount;
   }
 
-  public outDegree(graph: LiveCanvasUndoableData): number {
+  public outDegree(graph: Graph): number {
     const outRelsCount: number = graph.edges
       .getByStartNodeId(this.id)
       .reduce(
-        (count: number, rel: GraphEdge): number =>
-          count + rel.representationCount,
+        (count: number, rel: Edge): number => count + rel.representationCount,
         0,
       );
 
     return outRelsCount;
   }
 
-  public copy(): GraphNode {
-    return new GraphNode({
+  public copy(): Node {
+    return new Node({
       id: this.id,
       nativeId: this.nativeId,
       labels: new SSet(this.labels),
@@ -308,13 +303,13 @@ export class GraphNode {
       url: this.url,
       coverImageUrl: this.coverImageUrl,
       scenarioGroups: this.scenarioGroups.map(
-        (sg: LiveCanvasScenarioGroup): LiveCanvasScenarioGroup => sg.copy(),
+        (sg: ScenarioGroup): ScenarioGroup => sg.copy(),
       ),
       noteReferences: this._noteReferences.copy(),
     });
   }
 
-  public addNoteReference(note: LiveCanvasNote): void {
+  public addNoteReference(note: Note): void {
     this._noteReferences.add(note.id);
   }
 }
