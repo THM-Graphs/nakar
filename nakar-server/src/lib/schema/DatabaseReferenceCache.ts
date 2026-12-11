@@ -1,3 +1,4 @@
+import type { NodeConfiguration } from 'nakar-core/graph-database';
 import { SMap } from 'nakar-core/map';
 import type { DatabaseService } from '../database/DatabaseService';
 import type { Logger } from '@strapi/logger';
@@ -12,10 +13,7 @@ export class DatabaseReferenceCache {
     Modules.Documents.Result<'api::database-connection.database-connection'>
   >;
 
-  private readonly _nodeConfigurationsCache: SMap<
-    string,
-    Modules.Documents.Result<'api::node-configuration.node-configuration'>[]
-  >;
+  private readonly _nodeConfigurationsCache: SMap<string, NodeConfiguration[]>;
 
   public constructor(private readonly _database: DatabaseService) {
     this._databaseCache = new SMap();
@@ -41,14 +39,11 @@ export class DatabaseReferenceCache {
 
   public async getNodeConfigurations(
     databaseId: string,
-  ): Promise<
-    Modules.Documents.Result<'api::node-configuration.node-configuration'>[]
-  > {
-    const foundNodeConfigurations:
-      | Modules.Documents.Result<'api::node-configuration.node-configuration'>[]
-      | undefined = this._nodeConfigurationsCache.get(databaseId);
-    if (foundNodeConfigurations != null) {
-      return foundNodeConfigurations;
+  ): Promise<NodeConfiguration[]> {
+    const cached: NodeConfiguration[] | undefined =
+      this._nodeConfigurationsCache.get(databaseId);
+    if (cached != null) {
+      return cached;
     }
 
     const database: Modules.Documents.Result<'api::database-connection.database-connection'> | null =
@@ -58,10 +53,28 @@ export class DatabaseReferenceCache {
         `Tried to get node configuration of non-existing database connection: ${databaseId}`,
       );
     }
-    const nodeConfigurations: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =
+    const databaseConfigurations: Modules.Documents.Result<'api::node-configuration.node-configuration'>[] =
       database != null
         ? await this._database.getNodeConfigurationsOfDatabase(database)
         : [];
+    const nodeConfigurations: NodeConfiguration[] = [];
+    for (const config of databaseConfigurations) {
+      const fields: Omit<NodeConfiguration, 'type'> = {
+        label: config.label ?? null,
+        property: config.property ?? null,
+        linkTemplate: config.linkTemplate ?? null,
+        urlEncode: config.urlEncode ?? false,
+      };
+      if (config.type === 'image') {
+        nodeConfigurations.push({
+          ...fields,
+          type: 'image',
+          valueRegex: config.valueRegex ?? null,
+        });
+      } else if (config.type === 'link') {
+        nodeConfigurations.push({ ...fields, type: 'link' });
+      }
+    }
 
     this._nodeConfigurationsCache.set(databaseId, nodeConfigurations);
     return nodeConfigurations;

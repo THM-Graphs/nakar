@@ -3,7 +3,7 @@ import { DatabaseEventsService } from '../database-events/DatabaseEventsService'
 import type { CanvasDeletedEvent } from '../database-events/CanvasDeletedEvent';
 import { Observable, Subject } from 'rxjs';
 import { ExternalGraphDatabaseService } from '../external-database/ExternalGraphDatabaseService';
-import { LiveCanvasUndoableData } from './data/LiveCanvasUndoableData';
+import { Graph } from 'nakar-core/graph';
 import { SMap } from 'nakar-core/map';
 import { CanvasEvent } from './events/CanvasEvent';
 import { CanvasEventEventKick } from './events/CanvasEventEventKick';
@@ -59,15 +59,15 @@ export class LiveCanvasService implements OnModuleInit, OnModuleDestroy {
 
   public getGraph(
     canvas: Modules.Documents.Result<'api::canvas.canvas'>,
-  ): LiveCanvasUndoableData {
+  ): Graph {
     const liveCanvas: LiveCanvas = this.getCanvas(canvas);
-    const graph: LiveCanvasUndoableData = liveCanvas.getGraph();
+    const graph: Graph = liveCanvas.getGraph();
     return graph;
   }
 
   public getGraphOrNull(
     canvas: Modules.Documents.Result<'api::canvas.canvas'>,
-  ): LiveCanvasUndoableData | null {
+  ): Graph | null {
     return this._liveCanvases.get(canvas.documentId)?.getGraph() ?? null;
   }
 

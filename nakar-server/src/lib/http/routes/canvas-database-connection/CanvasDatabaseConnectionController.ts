@@ -18,9 +18,11 @@ import { ApiParam, ApiResponse } from '@nestjs/swagger';
 import { DatabaseService } from '../../../database/DatabaseService';
 import { PostSearchResponseBodyDto } from './dto/PostSearchResponseBodyDto';
 import { PostSearchRequestBodyDto } from './dto/PostSearchRequestBodyDto';
-import { LiveCanvasUndoableData } from '../../../live-canvas/data/LiveCanvasUndoableData';
-import { ElementCreationReason } from '../../../live-canvas/graph/ElementCreationReason';
-import { GraphNode } from '../../../live-canvas/graph/GraphNode';
+import {
+  ElementCreationReason,
+  Graph,
+  Node as GraphNode,
+} from 'nakar-core/graph';
 import { NodePreviewDto } from '../../../schema/dtos/NodePreviewDto';
 import { GetSearchCapabilitiesResponseBodyDto } from './dto/GetSearchCapabilitiesResponseBodyDto';
 import { ExternalGraphDatabaseService } from '../../../external-database/ExternalGraphDatabaseService';
@@ -135,16 +137,16 @@ export class CanvasDatabaseConnectionController {
         throw new BadGatewayException('External database request failed.');
       });
 
-    const graph: LiveCanvasUndoableData = LiveCanvasUndoableData.empty();
+    const graph: Graph = Graph.empty();
     const databaseCache: DatabaseReferenceCache = new DatabaseReferenceCache(
       this._database,
     );
     await Promise.all(
       result.map(async (node: Node): Promise<void> => {
-        await graph.nodes.addGraphNode(
+        graph.nodes.addGraphNode(
           node,
           ElementCreationReason.search,
-          databaseCache,
+          await databaseCache.getNodeConfigurations(node.source.nakarId),
         );
       }),
     );

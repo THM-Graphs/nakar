@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsEnum, IsNotEmpty, IsString } from 'class-validator';
-import { LiveCanvasParameterDataType } from '../../../../live-canvas/graph/LiveCanvasParameterDataType';
+import { ParameterDataType } from 'nakar-core/scenario';
 
 export class UpdateScenarioQueryParameterEntryDto {
   @ApiProperty()
@@ -21,9 +21,9 @@ export class UpdateScenarioQueryParameterEntryDto {
   @IsString()
   public defaultValue!: string;
 
-  @ApiProperty({ enum: LiveCanvasParameterDataType })
-  @IsEnum(LiveCanvasParameterDataType)
-  public dataType!: LiveCanvasParameterDataType;
+  @ApiProperty({ enum: ParameterDataType })
+  @IsEnum(ParameterDataType)
+  public dataType!: ParameterDataType;
 
   @ApiProperty({ type: String, isArray: true })
   @IsString({ each: true })

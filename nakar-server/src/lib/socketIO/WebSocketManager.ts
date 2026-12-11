@@ -67,7 +67,7 @@ import { CanvasEventUserJoined } from '../live-canvas/events/CanvasEventUserJoin
 import { CanvasEventUserLeft } from '../live-canvas/events/CanvasEventUserLeft';
 import { CanvasEventCursorChanged } from '../live-canvas/events/CanvasEventCursorChanged';
 import { CursorMovedWsdto } from './dto/events/CursorMovedWsdto';
-import { LiveCanvasNote } from '../live-canvas/data/LiveCanvasNote';
+import { Note } from 'nakar-core/graph';
 import { getConfig } from '../config/getConfig';
 import { CanvasReadyWsdto } from './dto/events/CanvasReadyWsdto';
 import { RoomCanvasesChangedWsdto } from './dto/events/RoomCanvasesChangedWsdto';
@@ -425,7 +425,7 @@ export class WebSocketManager
                 notes: message.canvas
                   .getGraph()
                   .notes.toValueArray()
-                  .map((note: LiveCanvasNote): NoteDto =>
+                  .map((note: Note): NoteDto =>
                     this._schemaFactory.createSchemaNote(note),
                   ),
               });

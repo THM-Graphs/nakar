@@ -1,6 +1,6 @@
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
-import type { GraphNode } from '../graph/GraphNode';
+import type { Node as GraphNode } from 'nakar-core/graph';
 import type { PhysicsWorker } from '../PhysicsWorker';
 import type { Subject } from 'rxjs';
 import type { CanvasEvent } from '../events/CanvasEvent';

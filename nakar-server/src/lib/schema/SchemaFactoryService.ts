@@ -1,12 +1,19 @@
+import {
+  Edge as GraphEdge,
+  type ElementColor,
+  ElementCreationReason,
+  Graph,
+  GraphMetaData,
+  Node as GraphNode,
+  Note,
+  NoteNodeReference,
+  PropertyCollection,
+} from 'nakar-core/graph';
+import { ColorCustomDto } from './dtos/ColorCustomDto';
 import { ViewSettingsHelper } from '../live-canvas/view-settings/ViewSettingsHelper';
-import { LiveCanvasUndoableData } from '../live-canvas/data/LiveCanvasUndoableData';
-import { GraphNode } from '../live-canvas/graph/GraphNode';
-import { GraphEdge } from '../live-canvas/graph/GraphEdge';
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import { Range } from 'nakar-core/range';
-import { LiveCanvasMetaData } from '../live-canvas/graph/LiveCanvasMetaData';
-import { PropertyCollection } from '../live-canvas/graph/PropertyCollection';
 import { DatabaseService } from '../database/DatabaseService';
 import type { Modules } from '@strapi/strapi';
 import { Logger } from '@strapi/logger';
@@ -37,7 +44,6 @@ import { UserPreviewDto } from './dtos/UserPreviewDto';
 import { EdgePreviewDto } from './dtos/EdgePreviewDto';
 import { NodePreviewDto } from './dtos/NodePreviewDto';
 import { CreationReasonDto } from './dtos/CreationReasonDto';
-import { ElementCreationReason } from '../live-canvas/graph/ElementCreationReason';
 import { LiveCanvasDataDto } from './dtos/LiveCanvasDataDto';
 import { LiveCanvas } from '../live-canvas/LiveCanvas';
 import { HistogramDto } from './dtos/HistogramDto';
@@ -55,14 +61,15 @@ import { ScenarioPostActionLayoutAlgorithmDto } from './dtos/ScenarioPostActionL
 import { CommonPropertyDto } from './dtos/CommonPropertyDto';
 import { NodeConfigurationDto } from './dtos/NodeConfigurationDto';
 import { NodeConfigurationTypeDto } from './dtos/NodeConfigurationTypeDto';
-import { LiveCanvasParameter } from '../live-canvas/graph/LiveCanvasParameter';
+import {
+  Parameter,
+  ParameterDataType,
+  Scenario,
+  ScenarioGroup,
+} from 'nakar-core/scenario';
 import { ScenarioParameterDto } from './dtos/ScenarioParameterDto';
-import { LiveCanvasNote } from '../live-canvas/data/LiveCanvasNote';
-import { LiveCanvasNoteNodeReference } from '../live-canvas/data/LiveCanvasNoteNodeReference';
 import { NodeParameterizedScenarioGroupDto } from './dtos/NodeParameterizedScenarioGroupDto';
 import { NodeParameterizedScenarioDto } from './dtos/NodeParameterizedScenarioDto';
-import { LiveCanvasScenario } from '../live-canvas/data/LiveCanvasScenario';
-import { LiveCanvasScenarioGroup } from '../live-canvas/data/LiveCanvasScenarioGroup';
 import { EdgeViewSettings } from 'nakar-core/view-settings';
 import { LabelViewSettings } from 'nakar-core/view-settings';
 import { DatabaseConnectionDatabaseType } from '../http/routes/database-connection/dto/DatabaseConnectionDatabaseType';
@@ -309,11 +316,27 @@ export class SchemaFactoryService {
     });
   }
 
+  public createScenarioParameter(
+    entry: Modules.Documents.Result<'api::query-parameter.query-parameter'>,
+  ): Parameter {
+    return new Parameter({
+      id: entry.documentId,
+      identifier: entry.identifier ?? '',
+      title: entry.title ?? '',
+      defaultValue: entry.defaultValue ?? null,
+      dataType: ParameterDataType[entry.dataType ?? 'string'],
+      allowedLabels:
+        entry.allowedLabels
+          ?.split(',')
+          .map((label: string): string => label.trim())
+          .filter((label: string): boolean => label.length > 0) ?? [],
+    });
+  }
+
   public createSchemaScenarioParameter(
     scenarioParameter: Modules.Documents.Result<'api::query-parameter.query-parameter'>,
   ): ScenarioParameterDto {
-    const native: LiveCanvasParameter =
-      LiveCanvasParameter.fromDb(scenarioParameter);
+    const native: Parameter = this.createScenarioParameter(scenarioParameter);
     return new ScenarioParameterDto({
       id: native.id,
       identifier: native.identifier,
@@ -346,7 +369,7 @@ export class SchemaFactoryService {
     canvas: LiveCanvas,
   ): LiveCanvasGraphElementsDto {
     const t: Profiler = this._logger.startTimer();
-    const graph: LiveCanvasUndoableData = canvas.getGraph();
+    const graph: Graph = canvas.getGraph();
     const widthRange: Range = graph.edges.getEdgeDegreeRange();
     const degreeRange: Range = graph.nodes.getNodeDegreeRange(graph);
     const labelIndex: SMap<string, LabelDto> = this._createLabelIndex(canvas);
@@ -396,7 +419,7 @@ export class SchemaFactoryService {
   }
 
   public createSchemaLiveCanvasData(liveCanvas: LiveCanvas): LiveCanvasDataDto {
-    const graph: LiveCanvasUndoableData = liveCanvas.getGraph();
+    const graph: Graph = liveCanvas.getGraph();
     return new LiveCanvasDataDto({
       table: this.createSchemaTable(graph.tableData),
       elements: this.createSchemaGraphElements(liveCanvas),
@@ -409,13 +432,13 @@ export class SchemaFactoryService {
       histogram: this.createSchemaHistogram(liveCanvas),
       notes: liveCanvas.data.undoableData.current.notes
         .toValueArray()
-        .map((note: LiveCanvasNote): NoteDto => this.createSchemaNote(note)),
+        .map((note: Note): NoteDto => this.createSchemaNote(note)),
     });
   }
 
   public createSchemaGraphMetaData(canvas: LiveCanvas): LiveCanvasMetaDataDto {
     const t: Profiler = this._logger.startTimer();
-    const metaData: LiveCanvasMetaData = canvas.getGraph().metaData;
+    const metaData: GraphMetaData = canvas.getGraph().metaData;
 
     const result: LiveCanvasMetaDataDto = {
       scenarioId: metaData.scenarioId,
@@ -431,7 +454,7 @@ export class SchemaFactoryService {
         [],
       ),
       parameters: metaData.parameters.map(
-        (liveCanvasParameter: LiveCanvasParameter): ScenarioParameterDto =>
+        (liveCanvasParameter: Parameter): ScenarioParameterDto =>
           ({
             id: liveCanvasParameter.id,
             identifier: liveCanvasParameter.identifier,
@@ -578,7 +601,7 @@ export class SchemaFactoryService {
   }
 
   public createSchemaHistogram(canvas: LiveCanvas): HistogramDto {
-    const graph: LiveCanvasUndoableData = canvas.getGraph();
+    const graph: Graph = canvas.getGraph();
     const t: Profiler = this._logger.startTimer();
 
     const labelCountHistogram: number = graph.nodes.labelIndex.histogram.reduce(
@@ -733,7 +756,7 @@ export class SchemaFactoryService {
     return result;
   }
 
-  public createSchemaNote(note: LiveCanvasNote): NoteDto {
+  public createSchemaNote(note: Note): NoteDto {
     return {
       id: note.id,
       content: note.content,
@@ -745,7 +768,7 @@ export class SchemaFactoryService {
           })
         : null,
       nodes: note.nodes.toArrayBy(
-        (nodeReference: LiveCanvasNoteNodeReference): NodePreviewDto => {
+        (nodeReference: NoteNodeReference): NodePreviewDto => {
           return new NodePreviewDto({
             id: nodeReference.id,
             nativeId: nodeReference.nativeId,
@@ -784,7 +807,7 @@ export class SchemaFactoryService {
     canvas: LiveCanvas,
     degreeRange: Range,
   ): NodeDto {
-    const graph: LiveCanvasUndoableData = canvas.getGraph();
+    const graph: Graph = canvas.getGraph();
     const incomingEdges: GraphEdge[] = graph.edges.getByEndNodeId(node.id);
     const outgoingEdges: GraphEdge[] = graph.edges.getByStartNodeId(node.id);
     const squashToTypeMap = (
@@ -822,7 +845,7 @@ export class SchemaFactoryService {
       outDegree: node.outDegree(graph),
       degree: node.degree(graph),
       namesInQuery: node.namesInQuery.toArray(),
-      customColor: node.getCustomColor()?.toDto() ?? null,
+      customColor: this._createNodeCustomColor(node),
       sourceTitle: node.sourceTitle,
       sourceId: node.sourceId,
       locked: node.locked,
@@ -841,7 +864,7 @@ export class SchemaFactoryService {
       creationReason: this._createSchemaCreationReason(node.creationAction),
       notes: node.noteIds.reduce(
         (notes: NoteDto[], noteId: string): NoteDto[] => {
-          const note: LiveCanvasNote | undefined = graph.notes.get(noteId);
+          const note: Note | undefined = graph.notes.get(noteId);
           if (note == null) {
             return notes;
           }
@@ -850,11 +873,11 @@ export class SchemaFactoryService {
         [],
       ),
       parameterizedScenarios: node.scenarioGroups.map(
-        (sg: LiveCanvasScenarioGroup): NodeParameterizedScenarioGroupDto =>
+        (sg: ScenarioGroup): NodeParameterizedScenarioGroupDto =>
           new NodeParameterizedScenarioGroupDto({
             id: sg.id,
             scenarios: sg.scenarios.map(
-              (s: LiveCanvasScenario): NodeParameterizedScenarioDto =>
+              (s: Scenario): NodeParameterizedScenarioDto =>
                 new NodeParameterizedScenarioDto({ id: s.id }),
             ),
           }),
@@ -864,9 +887,26 @@ export class SchemaFactoryService {
     };
   }
 
+  private _createNodeCustomColor(node: GraphNode): ColorDto | null {
+    const color: ReturnType<ElementColor['toPlain']> | undefined = node
+      .getCustomColor()
+      ?.toPlain();
+    if (color == null) {
+      return null;
+    }
+    return new ColorDto({
+      color:
+        color.type === 'custom'
+          ? new ColorCustomDto(color)
+          : new ColorPresetDto({
+              index: ColorPresetIndexDto[`_${color.index}`],
+            }),
+    });
+  }
+
   private _createSchemaEdge(
     edge: GraphEdge,
-    graph: LiveCanvasUndoableData,
+    graph: Graph,
     viewSettings: ViewSettings,
     edgeWidthRange: Range,
   ): EdgeDto {

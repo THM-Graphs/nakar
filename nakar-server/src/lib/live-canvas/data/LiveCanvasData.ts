@@ -1,4 +1,4 @@
-import { LiveCanvasUndoableData } from './LiveCanvasUndoableData';
+import { Graph } from 'nakar-core/graph';
 import { UndoWrapper } from 'nakar-core/undo';
 import { ViewSettings } from 'nakar-core/view-settings';
 import type { LiveCanvasUser } from './LiveCanvasUser';
@@ -7,18 +7,18 @@ import z from 'zod';
 export class LiveCanvasData {
   // eslint-disable-next-line @typescript-eslint/typedef
   public static readonly schema = z.object({
-    undoableData: LiveCanvasUndoableData.schema,
+    undoableData: Graph.schema,
     viewSettings: ViewSettings.schema,
   });
 
-  private readonly _undoableData: UndoWrapper<LiveCanvasUndoableData>;
+  private readonly _undoableData: UndoWrapper<Graph>;
   private _viewSettings: ViewSettings;
   private readonly _users: LiveCanvasUser[];
 
   public constructor() {
-    this._undoableData = new UndoWrapper<LiveCanvasUndoableData>(
-      LiveCanvasUndoableData.empty(),
-      (dataToCopy: LiveCanvasUndoableData): LiveCanvasUndoableData => {
+    this._undoableData = new UndoWrapper<Graph>(
+      Graph.empty(),
+      (dataToCopy: Graph): Graph => {
         return dataToCopy.copy();
       },
       { maximumStackSize: 10 },
@@ -27,7 +27,7 @@ export class LiveCanvasData {
     this._users = [];
   }
 
-  public get undoableData(): UndoWrapper<LiveCanvasUndoableData> {
+  public get undoableData(): UndoWrapper<Graph> {
     return this._undoableData;
   }
 
@@ -44,9 +44,7 @@ export class LiveCanvasData {
   }
 
   public loadFromPlain(data: z.infer<typeof LiveCanvasData.schema>): void {
-    this.undoableData.reset(
-      LiveCanvasUndoableData.fromPlain(data.undoableData),
-    );
+    this.undoableData.reset(Graph.fromPlain(data.undoableData));
     this.viewSettings = ViewSettings.fromPlain(data.viewSettings);
   }
 

@@ -1,5 +1,9 @@
-import { LiveCanvasArgument } from './graph/LiveCanvasArgument';
-import { LiveCanvasParameter } from './graph/LiveCanvasParameter';
+import {
+  Argument,
+  type Parameter,
+  Scenario,
+  ScenarioGroup,
+} from 'nakar-core/scenario';
 import { SMap } from 'nakar-core/map';
 import { SSet } from 'nakar-core/set';
 import {
@@ -13,7 +17,18 @@ import {
   type TaskQueueState,
   TaskQueueTask,
 } from 'nakar-core/task-queue';
-import type { LiveCanvasUndoableData } from './data/LiveCanvasUndoableData';
+import {
+  Edge as GraphEdge,
+  ElementCreationReason,
+  ElementPosition,
+  type Graph,
+  Node as GraphNode,
+  Note,
+  NoteAuthor,
+  NoteNodeReference,
+  PositionsCache,
+  PropertyCollection,
+} from 'nakar-core/graph';
 import type { Observable, Subscription } from 'rxjs';
 import { Subject } from 'rxjs';
 import type { CanvasEvent } from './events/CanvasEvent';
@@ -21,18 +36,13 @@ import type { DatabaseService } from '../database/DatabaseService';
 import type { WTEvent } from '../live-canvas-worker/worker-events/WTEvent';
 import { match, P } from 'ts-pattern';
 import type { WTEventPhysicsUpdate } from '../live-canvas-worker/worker-events/WTEventPhysicsUpdate';
-import { GraphNode } from './graph/GraphNode';
 import { NotFound } from 'http-errors';
-import { PositionsCache } from './graph/PositionsCache';
 import type { CanvasEventNotAllNodesLoaded } from './events/CanvasEventNotAllNodesLoaded';
-import { ElementCreationReason } from './graph/ElementCreationReason';
-import { GraphEdge } from './graph/GraphEdge';
 import { v4 } from 'uuid';
-import { PropertyCollection } from './graph/PropertyCollection';
-import { ElementPosition } from './graph/ElementPosition';
 import { PhysicsWorker } from './PhysicsWorker';
 import {
   type Edge,
+  type Node as ExternalNode,
   type QueryResult,
   LimitConfig,
   LimitConfigType,
@@ -63,12 +73,9 @@ import type { CanvasEventCursorChanged } from './events/CanvasEventCursorChanged
 import type z from 'zod';
 import { DatabaseReferenceCache } from '../schema/DatabaseReferenceCache';
 import type { IndexedNoteCollection } from '../database/IndexedNoteCollection';
-import { LiveCanvasNote } from './data/LiveCanvasNote';
 import type { ScenarioGroupDto } from '../schema/dtos/ScenarioGroupDto';
 import type { ScenarioDto } from '../schema/dtos/ScenarioDto';
-import { LiveCanvasScenarioGroup } from './data/LiveCanvasScenarioGroup';
 import type { SchemaFactoryService } from '../schema/SchemaFactoryService';
-import { LiveCanvasScenario } from './data/LiveCanvasScenario';
 import type { MonitoringService } from '../monitoring/MonitoringService';
 import type { LayoutSpecificationHierarchyDto } from '../http/routes/canvas-action/dto/LayoutSpecificationHierarchyDto';
 import { ConflictException, NotFoundException } from '@nestjs/common';
@@ -368,7 +375,7 @@ export class LiveCanvas {
     );
   }
 
-  public getGraph(): LiveCanvasUndoableData {
+  public getGraph(): Graph {
     return this.data.undoableData.current;
   }
 
@@ -377,7 +384,7 @@ export class LiveCanvas {
   }
 
   public grabNode(params: { nodeId: string; userId: string }): void {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     const node: GraphNode | null = graph.nodes.get(params.nodeId);
     if (node == null) {
@@ -391,7 +398,7 @@ export class LiveCanvas {
     nodes: readonly NodePosition[];
     userId: string;
   }): void {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
     const nodesToSend: WTPhysicalNode[] = [];
 
     const changeRecorder: LiveCanvasChangeRecorder =
@@ -427,7 +434,7 @@ export class LiveCanvas {
   }
 
   public ungrabNode(params: { userId: string; node: PhysicalNodeDto }): void {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     const node: GraphNode | null = graph.nodes.get(params.node.id);
     if (node == null) {
@@ -445,7 +452,7 @@ export class LiveCanvas {
   }
 
   public reloadScenario(): void {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
     const scenarioId: string | null = graph.metaData.scenarioId;
     if (scenarioId == null) {
       throw new NotFound(`Scenario of canvas ${this.canvasId} not found.`);
@@ -489,8 +496,8 @@ export class LiveCanvas {
         const parameters: Modules.Documents.Result<'api::query-parameter.query-parameter'>[] =
           await this._database.getParametersOfScenario(scenario);
 
-        const queryArguments: LiveCanvasArgument[] = params.arguments
-          .map((value: string, identifier: string): LiveCanvasArgument => {
+        const queryArguments: Argument[] = params.arguments
+          .map((value: string, identifier: string): Argument => {
             const parameter:
               | Modules.Documents.Result<'api::query-parameter.query-parameter'>
               | undefined = parameters.find(
@@ -501,10 +508,11 @@ export class LiveCanvas {
             if (parameter == null) {
               throw new Error(`Parameter ${identifier} not found.`);
             }
-            return new LiveCanvasArgument({
+            return new Argument({
               identifier: identifier,
               value: value,
-              dataType: LiveCanvasParameter.fromDb(parameter).dataType,
+              dataType:
+                this._schemaFactory.createScenarioParameter(parameter).dataType,
             });
           })
           .toValueArray();
@@ -558,19 +566,23 @@ export class LiveCanvas {
 
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Load scenario',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Load scenario', changeRecorder);
 
         const positionsCache: PositionsCache = PositionsCache.fromGraph(graph);
 
         if (!params.additive) {
-          graph.resetFromInitialScenario(
-            scenario,
+          graph.metaData.reset(
+            scenario.documentId,
             params.arguments,
-            parameters,
+            parameters.map(
+              (
+                parameter: Modules.Documents.Result<'api::query-parameter.query-parameter'>,
+              ): Parameter =>
+                this._schemaFactory.createScenarioParameter(parameter),
+            ),
           );
+          graph.nodes.reset();
+          graph.edges.reset();
           await this._mutateRoom(
             room.documentId,
             async (
@@ -592,7 +604,8 @@ export class LiveCanvas {
         const databaseCache: DatabaseReferenceCache =
           new DatabaseReferenceCache(this._database);
         for (const graphElements of graphElementsList) {
-          await graph.nodes.addGraphNodes(
+          await this._addGraphNodes(
+            graph,
             graphElements.nodes.toValueArray(),
             ElementCreationReason.loadScenario,
             databaseCache,
@@ -843,7 +856,7 @@ export class LiveCanvas {
     for (const nodeId of params.nodeIds) {
       this._queue.addTask(
         new TaskQueueTask('Expanding node', async (): Promise<void> => {
-          const oldGraph: LiveCanvasUndoableData = this.getGraph();
+          const oldGraph: Graph = this.getGraph();
 
           const node: GraphNode | null = oldGraph.nodes.get(nodeId);
           if (node == null) {
@@ -869,10 +882,7 @@ export class LiveCanvas {
 
           const changeRecorder: LiveCanvasChangeRecorder =
             new LiveCanvasChangeRecorder();
-          const graph: LiveCanvasUndoableData = this._snapshot(
-            'Expand node',
-            changeRecorder,
-          );
+          const graph: Graph = this._snapshot('Expand node', changeRecorder);
 
           if (node.isCluster) {
             graph.nodes.remove(node);
@@ -886,12 +896,13 @@ export class LiveCanvas {
             new DatabaseReferenceCache(this._database);
           for (const newNode of expandResult.nodes) {
             if (!graph.nodes.hasById(newNode[0])) {
-              const insertedNode: GraphNode | null =
-                await graph.nodes.addGraphNode(
-                  newNode[1],
-                  ElementCreationReason.expand,
-                  databaseCache,
-                );
+              const insertedNode: GraphNode | null = graph.nodes.addGraphNode(
+                newNode[1],
+                ElementCreationReason.expand,
+                await databaseCache.getNodeConfigurations(
+                  newNode[1].source.nakarId,
+                ),
+              );
               if (insertedNode != null) {
                 insertedNode.position = node.position.byJiggling();
                 changeRecorder.didAddOrRemoveGraphElements();
@@ -936,10 +947,7 @@ export class LiveCanvas {
       new TaskQueueTask('Focus nodes', async (): Promise<void> => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Focus nodes',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Focus nodes', changeRecorder);
 
         graph.nodes.nodes
           .filter(
@@ -965,7 +973,7 @@ export class LiveCanvas {
       new TaskQueueTask('Focus relationships', async (): Promise<void> => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
+        const graph: Graph = this._snapshot(
           'Focus relationships',
           changeRecorder,
         );
@@ -1002,7 +1010,7 @@ export class LiveCanvas {
       new TaskQueueTask('Focus relationship type', async (): Promise<void> => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
+        const graph: Graph = this._snapshot(
           'Focus relationship type',
           changeRecorder,
         );
@@ -1036,10 +1044,7 @@ export class LiveCanvas {
 
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Delete elements',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Delete elements', changeRecorder);
 
         for (const nodeId of params.nodeIds) {
           const node: GraphNode | null = graph.nodes.get(nodeId);
@@ -1173,10 +1178,7 @@ export class LiveCanvas {
 
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Run query',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Run query', changeRecorder);
 
         if (params.replace) {
           graph.nodes.reset();
@@ -1191,7 +1193,8 @@ export class LiveCanvas {
         }
         const databaseCache: DatabaseReferenceCache =
           new DatabaseReferenceCache(this._database);
-        await graph.nodes.addGraphNodes(
+        await this._addGraphNodes(
+          graph,
           graphElements.nodes.toValueArray(),
           ElementCreationReason.query,
           databaseCache,
@@ -1232,10 +1235,7 @@ export class LiveCanvas {
       new TaskQueueTask('Unlocking nodes', (): void => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Unlock nodes',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Unlock nodes', changeRecorder);
 
         for (const nodeId of params.nodeIds) {
           const node: GraphNode | null = graph.nodes.get(nodeId);
@@ -1262,10 +1262,7 @@ export class LiveCanvas {
       new TaskQueueTask('Unlocking all nodes', (): void => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Unlock all nodes',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Unlock all nodes', changeRecorder);
 
         for (const node of graph.nodes.nodes) {
           if (node.grabs.size === 0) {
@@ -1287,10 +1284,7 @@ export class LiveCanvas {
       new TaskQueueTask('Flipping canvas', (): void => {
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Flip canvas',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Flip canvas', changeRecorder);
 
         for (const node of graph.nodes.nodes) {
           if (params.axis === 'x') {
@@ -1309,7 +1303,7 @@ export class LiveCanvas {
   public removeDanglingNodes(): void {
     this._queue.addTask(
       new TaskQueueTask('Removing dangling nodes', async (): Promise<void> => {
-        const oldGraph: LiveCanvasUndoableData = this.getGraph();
+        const oldGraph: Graph = this.getGraph();
 
         const ids: readonly string[] = oldGraph.nodes.nodes
           .filter((node: GraphNode): boolean => node.degree(oldGraph) === 0)
@@ -1318,7 +1312,7 @@ export class LiveCanvas {
 
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
+        const graph: Graph = this._snapshot(
           'Remove dangling nodes',
           changeRecorder,
         );
@@ -1358,11 +1352,11 @@ export class LiveCanvas {
       new TaskQueueTask(
         'Expanding relationship cluster',
         async (): Promise<void> => {
-          const oldGraph: LiveCanvasUndoableData = this.getGraph();
+          const oldGraph: Graph = this.getGraph();
 
           const changeRecorder: LiveCanvasChangeRecorder =
             new LiveCanvasChangeRecorder();
-          const graph: LiveCanvasUndoableData = this._snapshot(
+          const graph: Graph = this._snapshot(
             'Expand relationship cluster',
             changeRecorder,
           );
@@ -1475,7 +1469,7 @@ export class LiveCanvas {
           this._logger.debug(
             `Will calculate shortest path of nodes: ${JSON.stringify(params.nodeIds)}`,
           );
-          const oldGraph: LiveCanvasUndoableData = this.getGraph();
+          const oldGraph: Graph = this.getGraph();
 
           const results: QueryResult[] = [];
 
@@ -1526,7 +1520,7 @@ export class LiveCanvas {
 
           const changeRecorder: LiveCanvasChangeRecorder =
             new LiveCanvasChangeRecorder();
-          const graph: LiveCanvasUndoableData = this._snapshot(
+          const graph: Graph = this._snapshot(
             'Show shortest path',
             changeRecorder,
           );
@@ -1534,7 +1528,8 @@ export class LiveCanvas {
           const databaseCache: DatabaseReferenceCache =
             new DatabaseReferenceCache(this._database);
           for (const result of results) {
-            await graph.nodes.addGraphNodes(
+            await this._addGraphNodes(
+              graph,
               result.nodes.toValueArray(),
               ElementCreationReason.expand,
               databaseCache,
@@ -1585,17 +1580,15 @@ export class LiveCanvas {
 
         const changeRecorder: LiveCanvasChangeRecorder =
           new LiveCanvasChangeRecorder();
-        const graph: LiveCanvasUndoableData = this._snapshot(
-          'Load node',
-          changeRecorder,
-        );
+        const graph: Graph = this._snapshot('Load node', changeRecorder);
 
         const databaseCache: DatabaseReferenceCache =
           new DatabaseReferenceCache(this._database);
-        await graph.nodes.addGraphNode(
-          result.nodes.toValueArray()[0],
+        const node: ExternalNode = result.nodes.toValueArray()[0];
+        graph.nodes.addGraphNode(
+          node,
           ElementCreationReason.search,
-          databaseCache,
+          await databaseCache.getNodeConfigurations(node.source.nakarId),
         );
         changeRecorder.didAddOrRemoveGraphElements();
 
@@ -1762,7 +1755,7 @@ export class LiveCanvas {
   }
 
   private _handleWTEventPhysicsUpdate(event: WTEventPhysicsUpdate): void {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
     graph.applyPhysicalGraph(event.graph);
     this._onEvent.next({
       type: 'CanvasEventRoomPhysicsUpdated',
@@ -1779,7 +1772,7 @@ export class LiveCanvas {
     changeRecorder: LiveCanvasChangeRecorder,
   ): void {
     let compressedCount: number = 0;
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     for (const nodeA of graph.nodes.nodes) {
       for (const nodeB of graph.nodes.nodes) {
@@ -1838,7 +1831,7 @@ export class LiveCanvas {
   private async _connectResultNodes(
     changeRecorder: LiveCanvasChangeRecorder,
   ): Promise<void> {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     const edgesToAdd: Edge[] = [];
     for (const source of graph.nodes.getSources()) {
@@ -1890,7 +1883,7 @@ export class LiveCanvas {
     const configs: Modules.Documents.Result<'api::common-property.common-property'>[] =
       await this._database.getCommonPropertyConfigsOfCanvas(canvas);
 
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     for (const mergeConfig of configs) {
       this._logger.info(
@@ -1951,7 +1944,7 @@ export class LiveCanvas {
   }
 
   private _shouldMergeNodes(
-    graph: LiveCanvasUndoableData,
+    graph: Graph,
     leftNode: GraphNode,
     rightNode: GraphNode,
     config: Modules.Documents.Result<'api::common-property.common-property'>,
@@ -2003,10 +1996,10 @@ export class LiveCanvas {
   private _snapshot(
     title: string,
     changeRecorder: LiveCanvasChangeRecorder,
-  ): LiveCanvasUndoableData {
+  ): Graph {
     this.data.undoableData.snapshot(title);
     changeRecorder.didCreateSnapshot();
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
     return graph;
   }
 
@@ -2018,7 +2011,7 @@ export class LiveCanvas {
       await this._database.getCanvas(this.canvasId);
     const project: Modules.Documents.Result<'api::project.project'> =
       await this._database.getProjectOfCanvas(canvas);
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     const removedEdges: number = graph.removeDanglingEdges();
     if (removedEdges > 0) {
@@ -2043,13 +2036,13 @@ export class LiveCanvas {
       ),
     );
     for (const node of this.getGraph().nodes.nodes) {
-      const filtered: LiveCanvasScenarioGroup[] = scenarioGroups
+      const filtered: ScenarioGroup[] = scenarioGroups
         .map(
-          (sceanrioGroup: ScenarioGroupDto): LiveCanvasScenarioGroup =>
-            new LiveCanvasScenarioGroup({
-              id: sceanrioGroup.id,
-              title: sceanrioGroup.title,
-              scenarios: sceanrioGroup.scenarios
+          (scenarioGroup: ScenarioGroupDto): ScenarioGroup =>
+            new ScenarioGroup({
+              id: scenarioGroup.id,
+              title: scenarioGroup.title,
+              scenarios: scenarioGroup.scenarios
                 .filter((scenario: ScenarioDto): boolean => {
                   for (const parameter of scenario.parameters) {
                     if (
@@ -2067,17 +2060,19 @@ export class LiveCanvas {
                   return false;
                 })
                 .map(
-                  (s: ScenarioDto): LiveCanvasScenario =>
-                    new LiveCanvasScenario({
+                  (s: ScenarioDto): Scenario =>
+                    new Scenario({
                       id: s.id,
-                      title: s.title,
+                      title: s.title ?? '',
+                      description: '',
+                      queries: [],
+                      queryParameters: [],
+                      postActions: [],
                     }),
                 ),
             }),
         )
-        .filter(
-          (sg: LiveCanvasScenarioGroup): boolean => sg.scenarios.length > 0,
-        );
+        .filter((sg: ScenarioGroup): boolean => sg.scenarios.length > 0);
 
       node.scenarioGroups = filtered;
     }
@@ -2085,6 +2080,70 @@ export class LiveCanvas {
     task.done({
       level: 'debug',
       message: 'Did post process graph',
+    });
+  }
+
+  private async _addGraphNodes(
+    graph: Graph,
+    nodes: ExternalNode[],
+    reason: ElementCreationReason,
+    databaseCache: DatabaseReferenceCache,
+  ): Promise<void> {
+    for (const node of nodes) {
+      graph.nodes.addGraphNode(
+        node,
+        reason,
+        await databaseCache.getNodeConfigurations(node.source.nakarId),
+      );
+    }
+  }
+
+  private async _createNote(
+    note: Modules.Documents.Result<'api::note.note'>,
+  ): Promise<Note> {
+    const nodes: Modules.Documents.Result<'api::node-reference.node-reference'>[] =
+      await this._database.getReferencedNodesOfNote(note);
+    const author: Modules.Documents.Result<'plugin::users-permissions.user'> | null =
+      await this._database.getAuthorOfNote(note);
+
+    const nodeReferences: NoteNodeReference[] = nodes.reduce<
+      NoteNodeReference[]
+    >(
+      (
+        akku: NoteNodeReference[],
+        next: Modules.Documents.Result<'api::node-reference.node-reference'>,
+      ): NoteNodeReference[] => {
+        if (next.nodeId == null) {
+          return akku;
+        }
+        const node: GraphNode | null = this.getGraph().nodes.get(next.nodeId);
+        if (node == null) {
+          return akku;
+        }
+        const nodeReference: NoteNodeReference = new NoteNodeReference({
+          id: node.id,
+          nativeId: node.nativeId,
+          sourceId: node.sourceId,
+          labels: node.labels,
+          title: node.getTitle(this.data.viewSettings),
+        });
+        return [...akku, nodeReference];
+      },
+      [],
+    );
+
+    return new Note({
+      id: note.documentId,
+      content: note.content ?? '',
+      nodes: new SSet(nodeReferences),
+      author:
+        author != null
+          ? new NoteAuthor({
+              id: author.documentId,
+              username: author.username ?? null,
+            })
+          : null,
+      dateTime: note.updatedAt != null ? new Date(note.updatedAt) : null,
     });
   }
 
@@ -2104,20 +2163,14 @@ export class LiveCanvas {
           .map(
             async (
               dbNote: Modules.Documents.Result<'api::note.note'>,
-            ): Promise<LiveCanvasNote> => {
-              return await LiveCanvasNote.fromDb(dbNote, this._database, this);
+            ): Promise<Note> => {
+              return await this._createNote(dbNote);
             },
           ),
       )
-    ).reduce(
-      (
-        akku: SMap<string, LiveCanvasNote>,
-        next: LiveCanvasNote,
-      ): SMap<string, LiveCanvasNote> => {
-        return akku.bySetting(next.id, next);
-      },
-      new SMap<string, LiveCanvasNote>(),
-    );
+    ).reduce((akku: SMap<string, Note>, next: Note): SMap<string, Note> => {
+      return akku.bySetting(next.id, next);
+    }, new SMap<string, Note>());
     for (const note of this.data.undoableData.current.notes.toValueArray()) {
       for (const nodeReference of note.nodes) {
         const node: GraphNode | null = this.getGraph().nodes.get(
@@ -2137,7 +2190,7 @@ export class LiveCanvas {
   ): void {
     this._logger.debug(`Will check nodes of ${targetLabel} for compressing`);
     let compressCount: number = 0;
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
     for (const node of graph.nodes.getByLabel(targetLabel)) {
       if (node.isCluster) {
         // Do not allow nested node clusters
@@ -2220,7 +2273,7 @@ export class LiveCanvas {
     layoutSpecification: LayoutSpecificationDto,
     changeRecorder: LiveCanvasChangeRecorder,
   ): Promise<void> {
-    const graph: LiveCanvasUndoableData = this.getGraph();
+    const graph: Graph = this.getGraph();
 
     await match(layoutSpecification)
       .returnType<Promise<void> | void>()

@@ -16,7 +16,7 @@ import type { DatabaseConnectionDto } from '../../../schema/dtos/DatabaseConnect
 import { DatabaseConnectionDatabaseType } from '../database-connection/dto/DatabaseConnectionDatabaseType';
 import { NodeConfigurationTypeDto } from '../../../schema/dtos/NodeConfigurationTypeDto';
 import type { ScenarioDto } from '../../../schema/dtos/ScenarioDto';
-import { LiveCanvasParameterDataType } from '../../../live-canvas/graph/LiveCanvasParameterDataType';
+import { ParameterDataType } from 'nakar-core/scenario';
 import { ScenarioPostActionTypeDto } from '../../../schema/dtos/ScenarioPostActionTypeDto';
 import { ScenarioPostActionLayoutAlgorithmDto } from '../../../schema/dtos/ScenarioPostActionLayoutAlgorithmDto';
 
@@ -61,7 +61,7 @@ const scenarioSchema: z.ZodType<ScenarioDto> = z.strictObject({
       identifier: z.string(),
       title: z.string(),
       defaultValue: z.string().nullable(),
-      dataType: z.enum(LiveCanvasParameterDataType),
+      dataType: z.enum(ParameterDataType),
       allowedLabels: z.array(z.string()),
     }),
   ),
@@ -1572,7 +1572,7 @@ describe(
                       identifier: 'name',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: ['Person'],
                     },
                   ],
@@ -1619,7 +1619,7 @@ describe(
               identifier: 'name',
               title: 'Name',
               defaultValue: 'Alice',
-              dataType: LiveCanvasParameterDataType.string,
+              dataType: ParameterDataType.string,
               allowedLabels: ['Person'],
             });
             assert.deepEqual(persisted, result);
@@ -1888,7 +1888,7 @@ describe(
                       identifier: 'updated',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: ['Person'],
                     },
                   ],
@@ -2702,7 +2702,7 @@ describe(
                       identifier: '',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: ['Person'],
                     },
                   ],
@@ -2716,7 +2716,7 @@ describe(
                       identifier: 'name',
                       title: '',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: ['Person'],
                     },
                   ],
@@ -2744,7 +2744,7 @@ describe(
                       identifier: 'name',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: 'Person',
                     },
                   ],
@@ -2758,7 +2758,7 @@ describe(
                       identifier: 'name',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: [''],
                     },
                   ],
@@ -2772,7 +2772,7 @@ describe(
                       identifier: 'name',
                       title: 'Name',
                       defaultValue: 'Alice',
-                      dataType: LiveCanvasParameterDataType.string,
+                      dataType: ParameterDataType.string,
                       allowedLabels: ['Person'],
                       unexpected: true,
                     },

@@ -3,7 +3,7 @@ import {
   GraphDatabase,
   QueryArgument,
   QueryArgumentDataType,
-  type Credentials,
+  type Configuration,
   type LimitConfig,
   type QueryResult,
   type RamenEdgeConfig,
@@ -12,7 +12,7 @@ import {
   type Node,
   type Stats,
 } from 'nakar-core/graph-database';
-import type { LiveCanvasArgument } from '../live-canvas/graph/LiveCanvasArgument';
+import type { Argument } from 'nakar-core/scenario';
 import {
   BadRequestException,
   HttpException,
@@ -73,17 +73,14 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
   public async executeQuery(
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     query: string,
-    queryArguments: LiveCanvasArgument[],
+    queryArguments: Argument[],
     limitConfig: LimitConfig,
   ): Promise<QueryResult> {
     return await this._graphDatabase.executeQuery(
-      await this._queryCredentials(
-        this.parseCredentials(database),
-        limitConfig,
-      ),
+      this.parseCredentials(database),
       query,
       queryArguments.map(
-        (argument: LiveCanvasArgument): QueryArgument =>
+        (argument: Argument): QueryArgument =>
           new QueryArgument({
             identifier: argument.identifier,
             value: argument.value,
@@ -91,6 +88,7 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
           }),
       ),
       limitConfig,
+      await this._queryConfiguration(database, limitConfig),
     );
   }
 
@@ -99,8 +97,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     nodeIds: SSet<string>,
   ): Promise<QueryResult> {
     return await this._graphDatabase.loadConnectingRelationships(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nodeIds,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -113,9 +112,10 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     } | null,
   ): Promise<QueryResult> {
     return await this._graphDatabase.expandNode(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nodeIds,
       limit,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -124,21 +124,22 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     nodeIds: SSet<string>,
   ): Promise<ExpandNodePreviewResult> {
     return await this._graphDatabase.expandNodePreview(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nodeIds,
+      this._wikidataConfiguration(database),
     );
   }
 
   public async getStats(
     credentials: DatabaseConnectionCredentials,
   ): Promise<Stats> {
-    return await this._graphDatabase.getStats(this._toCredentials(credentials));
+    return await this._graphDatabase.getStats(credentials);
   }
 
   public async testConnection(
     credentials: DatabaseConnectionCredentials,
   ): Promise<void> {
-    await this._graphDatabase.testConnection(this._toCredentials(credentials));
+    await this._graphDatabase.testConnection(credentials);
   }
 
   public validateDatabaseConnectionUrl(
@@ -188,7 +189,7 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     database: Modules.Documents.Result<'api::database-connection.database-connection'>,
   ): Promise<SearchCapabilities> {
     return await this._graphDatabase.getSearchCapabilities(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
     );
   }
 
@@ -197,8 +198,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     searchTerm: string,
   ): Promise<Node[]> {
     return await this._graphDatabase.search(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       searchTerm,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -207,8 +209,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     nativeNodeId: string,
   ): Promise<QueryResult> {
     return await this._graphDatabase.findNodeByNativeId(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nativeNodeId,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -218,9 +221,10 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     neighbors: SSet<string>,
   ): Promise<QueryResult> {
     return await this._graphDatabase.expandClusterNode(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nodeIds,
       neighbors,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -229,8 +233,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     relationshipIds: string[],
   ): Promise<QueryResult> {
     return await this._graphDatabase.findRelationshipsByIds(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       relationshipIds,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -239,8 +244,9 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     nodeIds: SSet<string>,
   ): Promise<QueryResult> {
     return await this._graphDatabase.findShortestPath(
-      this._toCredentials(this.parseCredentials(database)),
+      this.parseCredentials(database),
       nodeIds,
+      this._wikidataConfiguration(database),
     );
   }
 
@@ -248,29 +254,31 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
     await this._graphDatabase.shutdown();
   }
 
-  private _toCredentials(
-    credentials: DatabaseConnectionCredentials,
-  ): Credentials {
-    const databaseType: DatabaseType = credentials.databaseType;
-    if (databaseType === DatabaseType.ramen) {
-      return { ...credentials, databaseType, ramenEdgeConfig: [] };
+  private _wikidataConfiguration(
+    database: Modules.Documents.Result<'api::database-connection.database-connection'>,
+  ): Configuration | undefined {
+    if (database.databaseType !== 'wikidata') {
+      return undefined;
     }
-    return { ...credentials, databaseType };
+    return {
+      databaseType: DatabaseType.wikidata,
+      nodeConfigurations: [],
+      wikidataLanguage: database.language ?? null,
+    };
   }
 
-  private async _queryCredentials(
-    database: DatabaseConnectionCredentials,
+  private async _queryConfiguration(
+    database: Modules.Documents.Result<'api::database-connection.database-connection'>,
     limitConfig: LimitConfig,
-  ): Promise<Credentials> {
-    const credentials: Credentials = this._toCredentials(database);
+  ): Promise<Configuration | undefined> {
     if (
-      credentials.databaseType !== DatabaseType.ramen ||
+      database.databaseType !== 'ramen' ||
       !limitConfig.shouldCollectGraphElements()
     ) {
-      return credentials;
+      return this._wikidataConfiguration(database);
     }
     const rules: Modules.Documents.Result<'api::ramen-edge-title-rule.ramen-edge-title-rule'>[] =
-      await this._database.getRamenEdgeTitleRules(credentials.nakarId);
+      await this._database.getRamenEdgeTitleRules(database.documentId);
     const ramenEdgeConfig: RamenEdgeConfig[] = [];
     for (const rule of rules) {
       if (rule.annotationType != null) {
@@ -280,6 +288,10 @@ export class ExternalGraphDatabaseService implements OnModuleDestroy {
         });
       }
     }
-    return { ...credentials, ramenEdgeConfig };
+    return {
+      databaseType: DatabaseType.ramen,
+      nodeConfigurations: [],
+      ramenEdgeTitles: ramenEdgeConfig,
+    };
   }
 }
